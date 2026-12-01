@@ -53,18 +53,6 @@
       "tags": ["travel", "place"]
     },
     {
-      "id": "travel-05",
-      "type": "word",
-      "ru": "вокзал",
-      "tr": "tren garı",
-      "en": "train station",
-      "pronunciationEn": "vak-ZAHL",
-      "exampleRu": "Такси быстро довезло нас до центрального вокзала перед отправлением.",
-      "exampleTr": "Taksi kalkıştan önce bizi hızla merkez tren garına götürdü.",
-      "exampleEn": "The taxi quickly took us to the central train station before departure.",
-      "tags": ["travel", "place"]
-    },
-    {
       "id": "travel-06",
       "type": "word",
       "ru": "чемодан",
@@ -147,18 +135,6 @@
       "exampleTr": "Acele etmemiz gerekiyor çünkü trene geç kalmaya başlıyoruz.",
       "exampleEn": "We need to hurry because we are starting to be late for the train.",
       "tags": ["travel", "verb"]
-    },
-    {
-      "id": "travel-13",
-      "type": "word",
-      "ru": "метро",
-      "tr": "metro",
-      "en": "metro / subway",
-      "pronunciationEn": "mye-TRO",
-      "exampleRu": "В большом городе проще и быстрее всего добраться до вокзала на метро.",
-      "exampleTr": "Büyük bir şehirde tren garına ulaşmanın en kolay ve hızlı yolu metrodur.",
-      "exampleEn": "In a big city, the easiest and fastest way to reach the station is by metro.",
-      "tags": ["travel", "transport"]
     },
     {
       "id": "travel-14",

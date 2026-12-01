@@ -3,6 +3,10 @@
 Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
+## 2026-12-02
+- Uniteler arasinda ayni olan (mukerrer) kelimeler tespit edilip, onceki unitelerde kalacak sekilde sonraki unitelerden temizlendi.
+- unit-01-greetings.json dosyasindan g27 ve g29 idli kelimeler kaldirildi.
+
 ## 2026-12-01
 - Include All Words hatasi giderildi, tum A1 ve A2 uniteleri taraniyor.
 - Gramer tablolarinda sadece secili ceviri dilinin (TR/EN) sutunu gosteriliyor.

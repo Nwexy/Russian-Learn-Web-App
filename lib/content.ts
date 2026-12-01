@@ -69,25 +69,37 @@ export function getUnitById(unitId: string): UnitData | undefined {
  * - Varsa günceller (put aynı id ile üzerine yazar).
  */
 export async function seedDatabase(): Promise<void> {
+  const validIds = new Set<string>();
+
   for (const unit of UNIT_MODULES) {
-    const items: Item[] = unit.items.map((raw) => ({
-      id: raw.id,
-      unitId: unit.id,
-      type: raw.type,
-      ru: raw.ru,
-      tr: raw.tr,
-      en: raw.en,
-      exampleRu: raw.exampleRu,
-      exampleTr: raw.exampleTr,
-      exampleEn: raw.exampleEn,
-      pronunciationEn: raw.pronunciationEn,
-      numberValue: raw.numberValue,
-      hexCode: raw.hexCode,
-      tags: raw.tags,
-    }));
+    const items: Item[] = unit.items.map((raw) => {
+      validIds.add(raw.id);
+      return {
+        id: raw.id,
+        unitId: unit.id,
+        type: raw.type,
+        ru: raw.ru,
+        tr: raw.tr,
+        en: raw.en,
+        exampleRu: raw.exampleRu,
+        exampleTr: raw.exampleTr,
+        exampleEn: raw.exampleEn,
+        pronunciationEn: raw.pronunciationEn,
+        numberValue: raw.numberValue,
+        hexCode: raw.hexCode,
+        tags: raw.tags,
+      };
+    });
 
     // bulkPut: varsa güncelle, yoksa ekle
     await db.items.bulkPut(items);
+  }
+
+  // JSON dosyalarından kaldırılan eski/mükerrer öğeleri Dexie items tablosundan temizle
+  const existingKeys = await db.items.toCollection().primaryKeys();
+  const staleIds = (existingKeys as string[]).filter((id) => !validIds.has(id));
+  if (staleIds.length > 0) {
+    await db.items.bulkDelete(staleIds);
   }
 }
 

@@ -65,18 +65,6 @@
       "tags": ["shopping", "place"]
     },
     {
-      "id": "shopping-06",
-      "type": "word",
-      "ru": "карта",
-      "tr": "kredi kartı",
-      "en": "credit card",
-      "pronunciationEn": "KAR-ta",
-      "exampleRu": "Скажите, пожалуйста, можно ли в вашем кафе оплатить заказ банковской картой?",
-      "exampleTr": "Lütfen söyler misiniz, kafenizde siparişi banka kartıyla ödemek mümkün mü?",
-      "exampleEn": "Could you please tell me if it is possible to pay for the order by bank card in your cafe?",
-      "tags": ["shopping", "money"]
-    },
-    {
       "id": "shopping-07",
       "type": "word",
       "ru": "наличные",

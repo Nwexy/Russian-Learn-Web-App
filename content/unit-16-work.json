@@ -5,18 +5,6 @@
   "level": "A2",
   "items": [
     {
-      "id": "work-01",
-      "type": "word",
-      "ru": "работа",
-      "tr": "iş",
-      "en": "work/job",
-      "pronunciationEn": "ra-BO-ta",
-      "exampleRu": "Моя новая работа находится недалеко от дома и мне очень нравится.",
-      "exampleTr": "Yeni işim evime yakın bir yerde bulunuyor ve çok hoşuma gidiyor.",
-      "exampleEn": "My new job is located near my home and I like it very much.",
-      "tags": ["work"]
-    },
-    {
       "id": "work-02",
       "type": "word",
       "ru": "офис",
@@ -110,18 +98,6 @@
       "exampleRu": "Мой старший брат работает главным инженером на крупном современном заводе.",
       "exampleTr": "Ağabeyim büyük ve modern bir fabrikada baş mühendis olarak çalışıyor.",
       "exampleEn": "My older brother works as a chief engineer at a large modern factory.",
-      "tags": ["work", "profession"]
-    },
-    {
-      "id": "work-10",
-      "type": "word",
-      "ru": "врач",
-      "tr": "doktor",
-      "en": "doctor",
-      "pronunciationEn": "VRAHCH",
-      "exampleRu": "Эта опытная женщина работает детским врачом в городской больнице уже десять лет.",
-      "exampleTr": "Bu deneyimli kadın on yıldır şehir hastanesinde çocuk doktoru olarak çalışıyor.",
-      "exampleEn": "This experienced woman has worked as a pediatrician in the city hospital for ten years.",
       "tags": ["work", "profession"]
     },
     {
