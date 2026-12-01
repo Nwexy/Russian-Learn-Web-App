@@ -18,6 +18,8 @@
 
 import React, { useState, useEffect } from "react";
 import { speak, isTTSSupported, initVoices, hasRussianVoice, notifyTtsFallbackIfNeeded } from "@/lib/tts";
+import { useLang } from "@/lib/lang-context";
+import { getMessages } from "@/lib/i18n";
 
 export interface SpeakButtonProps {
   text: string;
@@ -38,6 +40,8 @@ export function SpeakButton({
   label,
   className = "",
 }: SpeakButtonProps) {
+  const { uiLang } = useLang();
+  const t = getMessages(uiLang);
   const [supported, setSupported] = useState(false);
   const [isActive, setIsActive] = useState(false);
 
@@ -80,15 +84,15 @@ export function SpeakButton({
       type="button"
       className={`speak-btn speak-btn-${size} speak-btn-${variant} ${isActive ? "speak-btn-active" : ""} ${className}`.trim()}
       onClick={handleClick}
-      aria-label="Seslendir"
-      title={isActive ? "..." : "Seslendir"}
+      aria-label={t.speak}
+      title={isActive ? "..." : t.speak}
     >
       <span className="speak-btn-icon" aria-hidden="true">
         {isActive ? "..." : "🔊"}
       </span>
       {showLabel && (
         <span className="speak-btn-text">
-          {isActive ? "..." : (label ?? "Dinle")}
+          {isActive ? "..." : (label ?? t.listen)}
         </span>
       )}
     </button>

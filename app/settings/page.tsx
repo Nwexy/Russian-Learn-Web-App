@@ -522,7 +522,7 @@ export default function SettingsPage() {
                 <a
                   href="tel:+905303757760"
                   title="+90 530 375 77 60"
-                  aria-label="Call"
+                  aria-label={uiLang === "tr" ? "Ara" : "Call"}
                 >
                   <svg
                     style={{ width: "16px", height: "16px" }}
@@ -560,7 +560,7 @@ export default function SettingsPage() {
                 <p>
                   {uiLang === "tr"
                     ? "İyiyim, teşekkürler! Nasıl yardımcı olabilirim?"
-                    : "I'm fine, thanks! How can I help you with?"}
+                    : "I'm fine, thanks! How can I help you?"}
                 </p>
                 <span className="wa-time">
                   10:45{" "}
@@ -612,8 +612,8 @@ export default function SettingsPage() {
                 type="button"
                 className="wa-send-btn"
                 onClick={handleWaSend}
-                title="Send"
-                aria-label="Send"
+                title={uiLang === "tr" ? "Gönder" : "Send"}
+                aria-label={uiLang === "tr" ? "Gönder" : "Send"}
               >
                 <svg
                   style={{ width: "16px", height: "16px" }}
@@ -722,8 +722,8 @@ export default function SettingsPage() {
                   setGmSubject("");
                   setGmBody("");
                 }}
-                title="Clear"
-                aria-label="Clear"
+                title={uiLang === "tr" ? "Temizle" : "Clear"}
+                aria-label={uiLang === "tr" ? "Temizle" : "Clear"}
                 style={{
                   background: "transparent",
                   border: "none",

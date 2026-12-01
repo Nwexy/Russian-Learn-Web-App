@@ -1,0 +1,152 @@
+{
+  "id": "unit-19",
+  "titleTr": "Doğa ve Hayvanlar",
+  "titleEn": "Nature and Animals",
+  "level": "A2",
+  "items": [
+    {
+      "id": "nature-01",
+      "type": "word",
+      "ru": "природа",
+      "tr": "doğa",
+      "en": "nature",
+      "pronunciationEn": "pree-RO-da",
+      "exampleRu": "Весной природа вокруг нашего города становится особенно красивой и яркой.",
+      "exampleTr": "İlkbaharda şehrimizin çevresindeki doğa özellikle güzel ve canlı hale gelir.",
+      "exampleEn": "In spring, nature around our city becomes especially beautiful and vibrant.",
+      "tags": ["nature"]
+    },
+    {
+      "id": "nature-02",
+      "type": "word",
+      "ru": "дерево",
+      "tr": "ağaç",
+      "en": "tree",
+      "pronunciationEn": "DYE-ree-va",
+      "exampleRu": "В центре старого парка растет высокое дерево, которому сто лет.",
+      "exampleTr": "Eski parkın ortasında yüz yaşında yüksek bir ağaç büyüyor.",
+      "exampleEn": "In the center of the old park grows a tall tree that is a hundred years old.",
+      "tags": ["nature", "plant"]
+    },
+    {
+      "id": "nature-03",
+      "type": "word",
+      "ru": "цветок",
+      "tr": "çiçek",
+      "en": "flower",
+      "pronunciationEn": "tsvee-TOK",
+      "exampleRu": "На окне в моей комнате распустился красивый красный цветок.",
+      "exampleTr": "Odamın penceresinde güzel bir kırmızı çiçek açtı.",
+      "exampleEn": "A beautiful red flower bloomed on the windowsill in my room.",
+      "tags": ["nature", "plant"]
+    },
+    {
+      "id": "nature-04",
+      "type": "word",
+      "ru": "река",
+      "tr": "nehir",
+      "en": "river",
+      "pronunciationEn": "ree-KA",
+      "exampleRu": "Летом мы часто отдыхаем с семьей на берегу широкой реки.",
+      "exampleTr": "Yazın ailemle birlikte sık sık geniş bir nehrin kıyısında dinleniriz.",
+      "exampleEn": "In summer, we often relax with our family on the bank of a wide river.",
+      "tags": ["nature", "geography"]
+    },
+    {
+      "id": "nature-05",
+      "type": "word",
+      "ru": "море",
+      "tr": "deniz",
+      "en": "sea",
+      "pronunciationEn": "MO-rye",
+      "exampleRu": "В июле наша семья планирует поехать отдыхать на Черное море.",
+      "exampleTr": "Temmuz ayında ailemiz tatil yapmak için Karadeniz'e gitmeyi planlıyor.",
+      "exampleEn": "In July, our family plans to go on vacation to the Black Sea.",
+      "tags": ["nature", "geography"]
+    },
+    {
+      "id": "nature-06",
+      "type": "word",
+      "ru": "гора",
+      "tr": "dağ",
+      "en": "mountain",
+      "pronunciationEn": "ga-RA",
+      "exampleRu": "С вершины этой высокой горы открывается прекрасный вид на долину.",
+      "exampleTr": "Bu yüksek dağın zirvesinden vadiye doğru harika bir manzara açılıyor.",
+      "exampleEn": "From the peak of this high mountain, a wonderful view of the valley opens up.",
+      "tags": ["nature", "geography"]
+    },
+    {
+      "id": "nature-07",
+      "type": "word",
+      "ru": "лес",
+      "tr": "orman",
+      "en": "forest",
+      "pronunciationEn": "LYES",
+      "exampleRu": "Осенью жители деревни любят собирать грибы в густом сосновом лесу.",
+      "exampleTr": "Sonbaharda köy sakinleri sık çam ormanında mantar toplamayı sever.",
+      "exampleEn": "In autumn, village residents love picking mushrooms in the dense pine forest.",
+      "tags": ["nature", "geography"]
+    },
+    {
+      "id": "nature-08",
+      "type": "word",
+      "ru": "животное",
+      "tr": "hayvan",
+      "en": "animal",
+      "pronunciationEn": "zhi-VOT-na-ye",
+      "exampleRu": "Каждое домашнее животное нуждается в заботе, внимании и правильном уходе.",
+      "exampleTr": "Her evcil hayvan ilgiye, özenli bakıma ve doğru beslenmeye ihtiyaç duyar.",
+      "exampleEn": "Every domestic animal needs care, attention, and proper looking after.",
+      "tags": ["nature", "animal"]
+    },
+    {
+      "id": "nature-09",
+      "type": "word",
+      "ru": "собака",
+      "tr": "köpek",
+      "en": "dog",
+      "pronunciationEn": "sa-BA-ka",
+      "exampleRu": "Наша умная собака каждое утро радостно встречает нас у двери.",
+      "exampleTr": "Akıllı köpeğimiz her sabah bizi kapıda sevinçle karşılıyor.",
+      "exampleEn": "Our smart dog happily greets us at the door every morning.",
+      "tags": ["nature", "animal"]
+    },
+    {
+      "id": "nature-10",
+      "type": "word",
+      "ru": "кошка",
+      "tr": "kedi",
+      "en": "cat",
+      "pronunciationEn": "KOSH-ka",
+      "exampleRu": "Пушистая белая кошка спокойно спит на теплом диване возле окна.",
+      "exampleTr": "Tüylü beyaz kedi pencerenin yanındaki sıcak kanepede sakince uyuyor.",
+      "exampleEn": "The fluffy white cat is sleeping peacefully on the warm sofa near the window.",
+      "tags": ["nature", "animal"]
+    },
+    {
+      "id": "nature-11",
+      "type": "word",
+      "ru": "птица",
+      "tr": "kuş",
+      "en": "bird",
+      "pronunciationEn": "PTEE-tsa",
+      "exampleRu": "Рано утром маленькая птица громко поет на ветке за окном.",
+      "exampleTr": "Sabah erkenden küçük bir kuş pencerenin dışındaki dalda yüksek sesle ötüyor.",
+      "exampleEn": "Early in the morning, a small bird sings loudly on the branch outside the window.",
+      "tags": ["nature", "animal"]
+    },
+    {
+      "id": "nature-12",
+      "type": "word",
+      "ru": "лошадь",
+      "tr": "at",
+      "en": "horse",
+      "pronunciationEn": "LO-shat",
+      "exampleRu": "Красивая черная лошадь быстро бежит по широкому зеленому полю.",
+      "exampleTr": "Güzel siyah bir at geniş yeşil tarlada hızla koşuyor.",
+      "exampleEn": "A beautiful black horse is running fast across the wide green field.",
+      "tags": ["nature", "animal"]
+    }
+  ]
+}

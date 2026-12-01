@@ -147,6 +147,67 @@
       "exampleTr": "Uzun bir iş gününden sonra çok yoruldum ve bir an önce dinlenmek istiyorum.",
       "exampleEn": "I got very tired after a long workday and want to rest soon.",
       "tags": ["work", "verb"]
+    },
+    {
+      "id": "work-13",
+      "type": "word",
+      "ru": "компания",
+      "tr": "şirket",
+      "en": "company",
+      "pronunciationEn": "kam-PA-nee-ya",
+      "exampleRu": "Эта международная компания каждый год открывает новые филиалы в разных странах.",
+      "exampleTr": "Bu uluslararası şirket her yıl farklı ülkelerde yeni şubeler açıyor.",
+      "exampleEn": "This international company opens new branches in different countries every year.",
+      "tags": ["work"]
+    },
+    {
+      "id": "work-14",
+      "type": "word",
+      "ru": "директор",
+      "tr": "müdür / direktör",
+      "en": "director / manager",
+      "pronunciationEn": "dee-RYEK-tar",
+      "exampleRu": "Наш директор провел важное собрание и поблагодарил команду за отличный результат.",
+      "exampleTr": "Müdürümüz önemli bir toplantı yaptı ve mükemmel sonuç için ekibe teşekkür etti.",
+      "exampleEn": "Our director held an important meeting and thanked the team for the excellent result.",
+      "tags": ["work", "profession"]
+    },
+    {
+      "id": "work-15",
+      "type": "word",
+      "ru": "клиент",
+      "tr": "müşteri",
+      "en": "client / customer",
+      "pronunciationEn": "klee-YENT",
+      "exampleRu": "Каждый клиент хочет получить качественный сервис и быстрый ответ на свой вопрос.",
+      "exampleTr": "Her müşteri kaliteli hizmet ve sorusuna hızlı bir yanıt almak ister.",
+      "exampleEn": "Every client wants to receive quality service and a quick answer to their question.",
+      "tags": ["work"]
+    },
+    {
+      "id": "work-16",
+      "type": "word",
+      "ru": "отпуск",
+      "tr": "tatil / yıllık izin",
+      "en": "vacation / leave",
+      "pronunciationEn": "OT-poosk",
+      "exampleRu": "В августе я наконец возьму двухнедельный отпуск и поеду с семьей на море.",
+      "exampleTr": "Ağustos ayında nihayet iki haftalık izin alıp ailemle denize gideceğim.",
+      "exampleEn": "In August I will finally take a two-week vacation and go to the sea with my family.",
+      "tags": ["work"]
+    },
+    {
+      "id": "work-17",
+      "type": "word",
+      "ru": "больничный",
+      "tr": "hastalık izni / rapor",
+      "en": "sick leave",
+      "pronunciationEn": "bal-NEECH-niy",
+      "exampleRu": "Из-за высокой температуры врач выписал моему коллеге больничный на пять дней.",
+      "exampleTr": "Yüksek ateş nedeniyle doktor iş arkadaşıma beş günlük hastalık izni yazdı.",
+      "exampleEn": "Because of a high fever, the doctor gave my colleague five days of sick leave.",
+      "tags": ["work", "health"]
     }
   ]
 }
+

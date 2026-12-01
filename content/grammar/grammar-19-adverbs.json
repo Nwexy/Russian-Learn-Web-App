@@ -1,0 +1,222 @@
+{
+  "id": "grammar-19-adverbs",
+  "level": "A2",
+  "titleTr": "Zarflar",
+  "titleEn": "Adverbs",
+  "summaryTr": "Rusça'da zarflar bir eylemin nasıl, ne zaman veya ne kadar yapıldığını belirtir. Değişmez kelimelerdir (cinsiyet/sayı/hal eki almazlar) ve çoğu sıfatlardan -о veya -е ekiyle türetilir.",
+  "summaryEn": "Russian adverbs describe how, when, or to what extent an action happens. They never change for gender, number, or case, and most are formed from adjectives by adding -о or -е.",
+  "relatedUnits": [
+    "unit-19",
+    "unit-19-nature"
+  ],
+  "sections": [
+    {
+      "type": "text",
+      "bodyTr": "Rusça'da Zarf (Наречие), genellikle bir fiilin nasıl yapıldığını anlatır ve «Как?» (Nasıl?) sorusuna cevap verir. Sıfatların aksine zarflar ASLA çekimlenmez: özne eril, dişil veya çoğul olsa bile zarf hep aynı kalır.\n\nSıfatlardan Zarf Türetme Kuralı:\n1. Sert gövdeli sıfatlarda (-ый, -ой, -ий ekleri atılır) -> sona «-о» getirilir:\n- быстрый (hızlı) -> быстро (hızlıca)\n- медленный (yavaş) -> медленно (yavaşça)\n- тихий (sessiz) -> тихо (sessizce)\n- громкий (yüksek sesli) -> громко (yüksek sesle)\n- красивый (güzel) -> красиво (güzelce)\n- простой (basit) -> просто (basitçe)\n\n2. Yumuşak gövdeli sıfatlarda (örn. -ний ile bitenler) veya vurgusuz ж, ч, ш, щ harflerinden sonra -> sona «-е» getirilir:\n- искренний (samimi) -> искренне (samimiyetle)\n- хороший (iyi) -> хорошо (vurgulu olduğu için -о)\n- свежий (taze/serin) -> свежо (vurgulu -о)\n- горячий (sıcak) -> горячо (vurgulu -о)\n- певучий (ahenkli) -> певуче (vurgusuz -е)",
+      "bodyEn": "An Adverb (Наречие) in Russian usually describes how an action is performed and answers the question «Как?» (How?). Unlike adjectives, adverbs NEVER decline: they stay identical regardless of gender, number, or case.\n\nForming Adverbs from Adjectives:\n1. Drop the hard adjective ending (-ый, -ой, -ий) and add «-о»:\n- быстрый (fast) -> быстро (quickly)\n- медленный (slow) -> медленно (slowly)\n- тихий (quiet) -> тихо (quietly)\n- громкий (loud) -> громко (loudly)\n- красивый (beautiful) -> красиво (beautifully)\n- простой (simple) -> просто (simply)\n\n2. For soft-stem adjectives (such as those ending in -ний) or after unstressed ж, ч, ш, щ -> add «-е»:\n- искренний (sincere) -> искренне (sincerely)\n- хороший (good) -> хорошо (stressed -о)\n- свежий (fresh/crisp) -> свежо (stressed -о)\n- горячий (hot) -> горячо (stressed -о)\n- певучий (melodious) -> певуче (unstressed -е)"
+    },
+    {
+      "type": "text",
+      "bodyTr": "Özel Zarf Yapıları ve Sıfat-Zarf Farkı:\n- Diller ve tarzlar için «по- + ... -ски / -цки / -и» kalıbı kullanılır: русский -> по-русски (Rusça olarak), дружеский -> по-дружески (dostça).\n- Sıfat ile Zarf arasındaki farkı mutlaka ayırt edin:\n  * Sıfat bir İSMİ niteler ve ismin cinsiyetine/sayısına uyar: «быстрая лошадь» (hızlı at), «красивый цветок» (güzel çiçek).\n  * Zarf bir FİİLİ niteler ve hiç değişmez: «лошадь бежит быстро» (at hızlıca koşuyor), «птица поет красиво» (kuş güzelce ötüyor).\n- Zarflar ayrıca «Мне холодно» (Üşüyorum), «На улице тепло» (Dışarısı sıcak) gibi öznesiz durum cümlelerinde de çok sık kullanılır.",
+      "bodyEn": "Special Adverb Patterns and Adjective vs. Adverb:\n- For languages and manner, Russian uses «по- + ... -ски / -цки / -и»: русский -> по-русски (in Russian), дружеский -> по-дружески (in a friendly way).\n- Always distinguish between adjectives and adverbs:\n  * An adjective modifies a NOUN and agrees in gender/number: «быстрая лошадь» (a fast horse), «красивый цветок» (a beautiful flower).\n  * An adverb modifies a VERB and never changes: «лошадь бежит быстро» (the horse runs fast), «птица поет красиво» (the bird sings beautifully).\n- Adverbs are also widely used in impersonal state sentences like «Мне холодно» (I am cold) and «На улице тепло» (It is warm outside)."
+    },
+    {
+      "type": "table",
+      "headersTr": [
+        "Sıfat (Какой?)",
+        "Zarf (Как?)",
+        "Oluşum Kuralı",
+        "Anlamı"
+      ],
+      "headersEn": [
+        "Adjective (Какой?)",
+        "Adverb (Как?)",
+        "Formation Rule",
+        "Meaning"
+      ],
+      "rows": [
+        {
+          "cellsTr": ["быстрый", "быстро", "Sert gövde + -о", "hızlı -> hızlıca"],
+          "cellsEn": ["быстрый", "быстро", "Hard stem + -о", "fast -> quickly"]
+        },
+        {
+          "cellsTr": ["медленный", "медленно", "Sert gövde + -о", "yavaş -> yavaşça"],
+          "cellsEn": ["медленный", "медленно", "Hard stem + -о", "slow -> slowly"]
+        },
+        {
+          "cellsTr": ["хороший", "хорошо", "Vurgulu -о", "iyi -> iyi / güzelce"],
+          "cellsEn": ["хороший", "хорошо", "Stressed -о", "good -> well"]
+        },
+        {
+          "cellsTr": ["громкий", "громко", "Sert gövde + -о", "yüksek sesli -> yüksek sesle"],
+          "cellsEn": ["громкий", "громко", "Hard stem + -о", "loud -> loudly"]
+        },
+        {
+          "cellsTr": ["тихий", "тихо", "Sert gövde + -о", "sessiz -> sessizce"],
+          "cellsEn": ["тихий", "тихо", "Hard stem + -о", "quiet -> quietly"]
+        },
+        {
+          "cellsTr": ["искренний", "искренне", "Yumuşak gövde + -е", "samimi -> samimiyetle"],
+          "cellsEn": ["искренний", "искренне", "Soft stem + -е", "sincere -> sincerely"]
+        },
+        {
+          "cellsTr": ["русский", "по-русски", "по- + -ски", "Rus -> Rusça olarak"],
+          "cellsEn": ["русский", "по-русски", "по- + -ски", "Russian -> in Russian"]
+        },
+        {
+          "cellsTr": ["дружеский", "по-дружески", "по- + -ски", "dostane -> dostça"],
+          "cellsEn": ["дружеский", "по-дружески", "по- + -ски", "friendly -> in a friendly way"]
+        }
+      ]
+    },
+    {
+      "type": "examples",
+      "items": [
+        {
+          "ru": "Эта красивая черная лошадь очень быстро бежит по широкому зеленому полю.",
+          "tr": "Bu güzel siyah at geniş yeşil tarlada çok hızlıca koşuyor.",
+          "en": "This beautiful black horse runs very quickly across the wide green field.",
+          "noteTr": "бежит как? -> быстро (fiili niteleyen zarf)",
+          "noteEn": "runs how? -> быстро (adverb modifying the verb)"
+        },
+        {
+          "ru": "Утром маленькая птица громко и красиво поет на высоком дереве.",
+          "tr": "Sabah küçük kuş yüksek ağaçta yüksek sesle ve güzelce ötüyor.",
+          "en": "In the morning, a small bird sings loudly and beautifully in the tall tree.",
+          "noteTr": "громкий -> громко, красивый -> красиво",
+          "noteEn": "громкий -> громко, красивый -> красиво"
+        },
+        {
+          "ru": "Наш учитель всегда объясняет сложные правила очень понятно и медленно.",
+          "tr": "Öğretmenimiz karmaşık kuralları her zaman çok anlaşılır ve yavaşça açıklar.",
+          "en": "Our teacher always explains complex rules very clearly and slowly.",
+          "noteTr": "понятный -> понятно, медленный -> медленно",
+          "noteEn": "понятный -> понятно, медленный -> медленно"
+        },
+        {
+          "ru": "Мы искренне благодарим всех наших коллег за своевременную помощь с проектом.",
+          "tr": "Tüm iş arkadaşlarımıza projedeki zamanında yardımları için samimiyetle teşekkür ediyoruz.",
+          "en": "We sincerely thank all our colleagues for their timely help with the project.",
+          "noteTr": "искренний (yumuşak gövde) -> искренне (-е eki)",
+          "noteEn": "искренний (soft stem) -> искренне (-е ending)"
+        },
+        {
+          "ru": "После долгой прогулки по лесу дети спокойно спят в своих комнатах.",
+          "tr": "Ormandaki uzun yürüyüşten sonra çocuklar odalarında sakince uyuyorlar.",
+          "en": "After a long walk in the forest, the children are sleeping peacefully in their rooms.",
+          "noteTr": "спокойный -> спокойно (çoğul öznede bile değişmez)",
+          "noteEn": "спокойный -> спокойно (unchanged even with plural subject)"
+        },
+        {
+          "ru": "Мой друг из Турции уже очень свободно и правильно говорит по-русски.",
+          "tr": "Türkiye'den arkadaşım şimdiden çok akıcı ve doğru bir şekilde Rusça konuşuyor.",
+          "en": "My friend from Turkey already speaks Russian very fluently and correctly.",
+          "noteTr": "свободно, правильно (-о) + по-русски (по- ... -ски)",
+          "noteEn": "свободно, правильно (-о) + по-русски (по- ... -ски)"
+        }
+      ]
+    }
+  ],
+  "miniExercises": [
+    {
+      "type": "multipleChoice",
+      "questionTr": "«быстрый» (hızlı) sıfatından türetilen doğru zarf hangisidir?",
+      "questionEn": "Which adverb is correctly formed from the adjective «быстрый» (fast)?",
+      "optionsTr": ["быстра", "быстро", "быстрые", "быстрее"],
+      "optionsEn": ["быстра", "быстро", "быстрые", "быстрее"],
+      "correctIndex": 1,
+      "explanationTr": "Sert gövdeli sıfatlarda -ый atılır ve -о eklenir: «быстро» (hızlıca).",
+      "explanationEn": "Drop -ый from a hard-stem adjective and add -о: «быстро» (quickly)."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Птица поет ... (красивый).» Boşluğa hangi kelime gelmelidir?",
+      "questionEn": "«Птица поет ... (красивый).» Which word fills the blank?",
+      "optionsTr": ["красивая", "красивый", "красиво", "красивые"],
+      "optionsEn": ["красивая", "красивый", "красиво", "красивые"],
+      "correctIndex": 2,
+      "explanationTr": "Fiili (поет - ötüyor) nitelediği için zarf kullanılır: «красиво».",
+      "explanationEn": "Since it modifies the verb (поет - sings), use the adverb: «красиво»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«искренний» (samimi) sıfatından türetilen doğru zarf hangisidir?",
+      "questionEn": "What is the correct adverb formed from «искренний» (sincere)?",
+      "optionsTr": ["искренно", "искренне", "искренна", "по-искренни"],
+      "optionsEn": ["искренно", "искренне", "искренна", "по-искренни"],
+      "correctIndex": 1,
+      "explanationTr": "Yumuşak gövdeli (-ний) sıfatlar zarf olurken -е eki alır: «искренне».",
+      "explanationEn": "Soft-stem (-ний) adjectives take -е to form an adverb: «искренне»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "Rusça zarflar genellikle hangi soruya cevap verir?",
+      "questionEn": "Which question do Russian adverbs of manner usually answer?",
+      "optionsTr": ["Кто?", "Какой?", "Как?", "Чей?"],
+      "optionsEn": ["Кто?", "Какой?", "Как?", "Чей?"],
+      "correctIndex": 2,
+      "explanationTr": "Durum zarfları fiilin nasıl yapıldığını anlatır ve «Как?» (Nasıl?) sorusuna cevap verir.",
+      "explanationEn": "Adverbs of manner describe how an action is done and answer «Как?» (How?)."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Она очень ... (хороший) говорит по-русски.» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«Она очень ... (хороший) говорит по-русски.» Which form is correct?",
+      "optionsTr": ["хорошая", "хорошо", "хороше", "хороший"],
+      "optionsEn": ["хорошая", "хорошо", "хороше", "хороший"],
+      "correctIndex": 1,
+      "explanationTr": "«хороший» sıfatının zarf hali vurgulu -о ile «хорошо» (iyi) şeklindedir.",
+      "explanationEn": "The adverb form of «хороший» is «хорошо» (well) with stressed -о."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "Aşağıdaki cümlelerden hangisinde zarf DOĞRU kullanılmıştır?",
+      "questionEn": "In which sentence is the adverb used CORRECTLY?",
+      "optionsTr": [
+        "Лошадь бежит быстрая.",
+        "Дети тихо читают книги в комнате.",
+        "Он купил быстро билет на поезд.",
+        "Это очень красиво дерево в лесу."
+      ],
+      "optionsEn": [
+        "Лошадь бежит быстрая.",
+        "Дети тихо читают книги в комнате.",
+        "Он купил быстро билет на поезд.",
+        "Это очень красиво дерево в лесу."
+      ],
+      "correctIndex": 1,
+      "explanationTr": "«тихо» zarfı «читают» fiilini doğru biçimde niteler: Çocuklar odada sessizce kitap okuyorlar.",
+      "explanationEn": "The adverb «тихо» correctly modifies the verb «читают»: The children are reading quietly in the room."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Он свободно говорит ...» (O akıcı şekilde Rusça konuşuyor). Boşluğa ne gelir?",
+      "questionEn": "«Он свободно говорит ...» (He speaks Russian fluently). Which form fits?",
+      "optionsTr": ["русский", "русско", "по-русски", "русская"],
+      "optionsEn": ["русский", "русско", "по-русски", "русская"],
+      "correctIndex": 2,
+      "explanationTr": "Bir dilde konuşmak/yazmak için «по-» + «-ски» zarf kalıbı kullanılır: «по-русски».",
+      "explanationEn": "To express speaking or writing in a language, use the «по-» + «-ски» adverb: «по-русски»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "Zarflar cümlede özne çoğul olduğunda (örn. «Они») nasıl değişir?",
+      "questionEn": "How do adverbs change when the subject is plural (e.g., «Они»)?",
+      "optionsTr": [
+        "Sonuna -ы eklenir.",
+        "Sonuna -ие eklenir.",
+        "Hiç değişmez, aynı kalır.",
+        "Sadece geçmiş zamanda değişir."
+      ],
+      "optionsEn": [
+        "Add -ы to the end.",
+        "Add -ие to the end.",
+        "They never change; they stay the same.",
+        "They change only in the past tense."
+      ],
+      "correctIndex": 2,
+      "explanationTr": "Zarflar değişmez (çekimsiz) kelimelerdir; cinsiyet, sayı veya zamana göre ek almazlar.",
+      "explanationEn": "Adverbs are invariable words; they never take endings for gender, number, or tense."
+    }
+  ]
+}

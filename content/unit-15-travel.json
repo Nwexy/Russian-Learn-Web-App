@@ -147,6 +147,67 @@
       "exampleTr": "Acele etmemiz gerekiyor çünkü trene geç kalmaya başlıyoruz.",
       "exampleEn": "We need to hurry because we are starting to be late for the train.",
       "tags": ["travel", "verb"]
+    },
+    {
+      "id": "travel-13",
+      "type": "word",
+      "ru": "метро",
+      "tr": "metro",
+      "en": "metro / subway",
+      "pronunciationEn": "mye-TRO",
+      "exampleRu": "В большом городе проще и быстрее всего добраться до вокзала на метро.",
+      "exampleTr": "Büyük bir şehirde tren garına ulaşmanın en kolay ve hızlı yolu metrodur.",
+      "exampleEn": "In a big city, the easiest and fastest way to reach the station is by metro.",
+      "tags": ["travel", "transport"]
+    },
+    {
+      "id": "travel-14",
+      "type": "word",
+      "ru": "рюкзак",
+      "tr": "sırt çantası",
+      "en": "backpack",
+      "pronunciationEn": "ryook-ZAK",
+      "exampleRu": "Перед походом в горы я сложил воду, карту и теплый свитер в рюкзак.",
+      "exampleTr": "Dağ yürüyüşünden önce su, harita ve sıcak bir kazağı sırt çantasına yerleştirdim.",
+      "exampleEn": "Before hiking in the mountains, I packed water, a map, and a warm sweater into my backpack.",
+      "tags": ["travel"]
+    },
+    {
+      "id": "travel-15",
+      "type": "word",
+      "ru": "палатка",
+      "tr": "çadır",
+      "en": "tent",
+      "pronunciationEn": "pa-LAT-ka",
+      "exampleRu": "Летом мы поставили большую палатку на берегу тихой горной реки в лесу.",
+      "exampleTr": "Yazın ormanda sakin bir dağ nehrinin kıyısına büyük bir çadır kurduk.",
+      "exampleEn": "In summer we set up a large tent on the bank of a quiet mountain river in the forest.",
+      "tags": ["travel", "nature"]
+    },
+    {
+      "id": "travel-16",
+      "type": "word",
+      "ru": "таможня",
+      "tr": "gümrük",
+      "en": "customs",
+      "pronunciationEn": "ta-MOZH-nya",
+      "exampleRu": "После прилета в другую страну все пассажиры должны спокойно пройти таможню.",
+      "exampleTr": "Başka bir ülkeye iniş yaptıktan sonra tüm yolcular sakince gümrükten geçmelidir.",
+      "exampleEn": "After arriving in another country, all passengers must calmly go through customs.",
+      "tags": ["travel"]
+    },
+    {
+      "id": "travel-17",
+      "type": "word",
+      "ru": "маршрут",
+      "tr": "rota / güzergah",
+      "en": "route / itinerary",
+      "pronunciationEn": "mar-SHROOT",
+      "exampleRu": "Мы заранее составили подробный маршрут нашего путешествия по городам России.",
+      "exampleTr": "Rusya şehirleri boyunca yapacağımız seyahatin ayrıntılı rotasını önceden hazırladık.",
+      "exampleEn": "We prepared a detailed itinerary for our trip across Russian cities in advance.",
+      "tags": ["travel"]
     }
   ]
 }
+

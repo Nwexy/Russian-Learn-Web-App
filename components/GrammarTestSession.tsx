@@ -98,7 +98,7 @@ export function GrammarTestSession({ uiLang, onExit }: GrammarTestSessionProps) 
               {score} <span className="text-2xl text-muted-foreground font-semibold">/ {questions.length}</span>
             </div>
             <span className="text-sm font-semibold text-emerald-500">
-              %{percentage} {uiLang === "tr" ? "Başarı" : "Success"}
+              {uiLang === "tr" ? `%${percentage} Başarı` : `${percentage}% Score`}
             </span>
           </div>
 

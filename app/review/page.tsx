@@ -164,7 +164,10 @@ function ReviewContent() {
           let pool = candidateItems.filter((i) => !isNumberItem(i));
           if (includeAll) {
             // Açık olan bu ünitedeki örnek cümlelerden ekstra kelimeleri de havuza ekle (sayılar hariç)
-            const extraWords = extractExtraWords([unitParam]).filter((i) => !isNumberItem(i));
+            const allDbItems = await db.items.toArray();
+            const extraWords = extractExtraWords([unitParam], allDbItems).filter(
+              (i) => !isNumberItem(i)
+            );
             pool = [...pool, ...extraWords];
           }
 
@@ -196,8 +199,10 @@ function ReviewContent() {
 
             let pool = unlockedItems;
             if (includeAll) {
-              // "Include All Words" AÇIK: Ana kelimelere EK OLARAK açık ünitelerin örnek cümlelerindeki ekstra kelimeleri de havuza ekle (sayılar hariç)
-              const extraWords = extractExtraWords(unlockedUnitIds).filter((i) => !isNumberItem(i));
+              // "Include All Words" AÇIK: Ana kelimelere EK OLARAK tamamlanmış tüm A1/A2 ünitelerin cümle içi ekstra kelimelerini ekle
+              const extraWords = extractExtraWords(unlockedUnitIds, allWords).filter(
+                (i) => !isNumberItem(i)
+              );
               pool = [...unlockedItems, ...extraWords];
             }
 

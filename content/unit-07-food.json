@@ -147,6 +147,66 @@
       "exampleTr": "Çayı şekersiz içerim.",
       "exampleEn": "I drink tea without sugar.",
       "tags": ["food"]
+    },
+    {
+      "id": "food-13",
+      "type": "word",
+      "ru": "масло",
+      "tr": "tereyağı / yağ",
+      "en": "butter / oil",
+      "pronunciationEn": "MAS-la",
+      "exampleRu": "На завтрак я ем хлеб с маслом.",
+      "exampleTr": "Kahvaltıda tereyağlı ekmek yerim.",
+      "exampleEn": "For breakfast I eat bread with butter.",
+      "tags": ["food"]
+    },
+    {
+      "id": "food-14",
+      "type": "word",
+      "ru": "яйцо",
+      "tr": "yumurta",
+      "en": "egg",
+      "pronunciationEn": "yay-TSO",
+      "exampleRu": "Утром он готовит вареное яйцо на завтрак.",
+      "exampleTr": "Sabah kahvaltı için haşlanmış yumurta hazırlıyor.",
+      "exampleEn": "In the morning he prepares a boiled egg for breakfast.",
+      "tags": ["food"]
+    },
+    {
+      "id": "food-15",
+      "type": "word",
+      "ru": "картофель",
+      "tr": "patates",
+      "en": "potato",
+      "pronunciationEn": "kar-TO-fyel",
+      "exampleRu": "Мы часто готовим жареный картофель на ужин.",
+      "exampleTr": "Akşam yemeğinde sık sık kızarmış patates yaparız.",
+      "exampleEn": "We often cook fried potatoes for dinner.",
+      "tags": ["food"]
+    },
+    {
+      "id": "food-16",
+      "type": "word",
+      "ru": "овощи",
+      "tr": "sebzeler",
+      "en": "vegetables",
+      "pronunciationEn": "O-va-shchee",
+      "exampleRu": "Свежие овощи очень полезны для здоровья.",
+      "exampleTr": "Taze sebzeler sağlık için çok faydalıdır.",
+      "exampleEn": "Fresh vegetables are very healthy.",
+      "tags": ["food"]
+    },
+    {
+      "id": "food-17",
+      "type": "word",
+      "ru": "фрукты",
+      "tr": "meyveler",
+      "en": "fruits",
+      "pronunciationEn": "FROOK-ti",
+      "exampleRu": "Летом на рынке продаются вкусные сладкие фрукты.",
+      "exampleTr": "Yazın pazarda lezzetli tatlı meyveler satılır.",
+      "exampleEn": "In summer delicious sweet fruits are sold at the market.",
+      "tags": ["food"]
     }
   ]
 }

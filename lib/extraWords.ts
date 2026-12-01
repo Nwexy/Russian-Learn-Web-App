@@ -4,42 +4,9 @@
  * Faz 11.3: Ekstra kelimelerin kendi sözlük anlamı (wordTr, wordEn) ve cümle bağlamı ayrıldı.
  */
 
-import type { Item, UnitData } from "@/types";
-
-// Statik import edilen modüller
-import unitAlphabet from "@/content/unit-00-alphabet.json";
-import unitGreetings from "@/content/unit-01-greetings.json";
-import unitNumbers from "@/content/unit-02-numbers.json";
-import unitColors from "@/content/unit-03-colors.json";
-import unitFamily from "@/content/unit-04-family.json";
-import unitVerbs from "@/content/unit-05-verbs.json";
-import unitAdjectives from "@/content/unit-06-adjectives.json";
-import unitFood from "@/content/unit-07-food.json";
-import unitHobbies from "@/content/unit-08-hobbies.json";
-import unitWeather from "@/content/unit-09-weather.json";
-import unitTime from "@/content/unit-10-time.json";
-import unitHouse from "@/content/unit-11-house.json";
-import unitCity from "@/content/unit-12-city.json";
-import unitClothes from "@/content/unit-13-clothes.json";
-import unitBody from "@/content/unit-14-body.json";
-
-const ALL_UNIT_DATA: UnitData[] = [
-  unitAlphabet as UnitData,
-  unitGreetings as UnitData,
-  unitNumbers as UnitData,
-  unitColors as UnitData,
-  unitFamily as UnitData,
-  unitVerbs as UnitData,
-  unitAdjectives as UnitData,
-  unitFood as UnitData,
-  unitHobbies as UnitData,
-  unitWeather as UnitData,
-  unitTime as UnitData,
-  unitHouse as UnitData,
-  unitCity as UnitData,
-  unitClothes as UnitData,
-  unitBody as UnitData,
-];
+import type { Item } from "@/types";
+import { db } from "@/lib/db";
+import { UNIT_MODULES } from "@/lib/units-registry";
 
 /**
  * Ekstra kelime sözlüğü — Cümlelerde geçen yardımcı kelimelerin kendi tekil anlamları.
@@ -155,7 +122,6 @@ export const EXTRA_WORDS_DICTIONARY: Record<string, { tr: string; en: string }> 
   "отлично": { tr: "harika / mükemmel", en: "great / excellent" },
   "конечно": { tr: "elbette / tabii ki", en: "of course" },
   "сегодня": { tr: "bugün", en: "today" },
-  "завtra": { tr: "yarın", en: "tomorrow" },
   "завтра": { tr: "yarın", en: "tomorrow" },
   "вчера": { tr: "dün", en: "yesterday" },
   "сейчас": { tr: "şimdi", en: "now" },
@@ -349,7 +315,6 @@ export const EXTRA_WORDS_DICTIONARY: Record<string, { tr: string; en: string }> 
   "москве": { tr: "Moskova'da", en: "in Moscow" },
   "школьная": { tr: "okul (sıfat)", en: "school (adj.)" },
   "большая": { tr: "büyük (dişil)", en: "big (fem.)" },
-  "druzhnaia": { tr: "sıcak / uyumlu", en: "friendly" },
   "дружная": { tr: "sıcak / bağlı / uyumlu", en: "friendly / close-knit" },
   "честный": { tr: "dürüst", en: "honest" },
   "думаешь": { tr: "düşünüyorsun", en: "you think" },
@@ -582,95 +547,679 @@ export const EXTRA_WORDS_DICTIONARY: Record<string, { tr: string; en: string }> 
   "суп": { tr: "çorba", en: "soup" },
   "читать": { tr: "okumak", en: "to read" },
   "старый": { tr: "eski / yaşlı", en: "old" },
+
+  // Faz 15.1 — Yeni A1 ve A2 örnek cümlelerinden ekstra kelimeler
+  "страшного": { tr: "korkunç / önemli (bir şey)", en: "terrible / serious (gen.)" },
+  "переживайте": { tr: "endişelenin (emir)", en: "worry (imp. pl.)" },
+  "хотел": { tr: "istedi (eril)", en: "wanted (masc.)" },
+  "беспокоить": { tr: "rahatsız etmek", en: "to disturb / bother" },
+  "тебе": { tr: "sana", en: "to you (informal)" },
+  "экзамене": { tr: "sınavda", en: "at the exam" },
+  "встречу": { tr: "toplantıyı / görüşmeyi", en: "meeting (acc.)" },
+  "деревьях": { tr: "ağaçlarda", en: "on trees" },
+  "зеленые": { tr: "yeşil (çoğul)", en: "green (pl.)" },
+  "листья": { tr: "yapraklar", en: "leaves" },
+  "носит": { tr: "giyer / taşır", en: "wears / carries" },
+  "работу": { tr: "işe / işi", en: "work (acc.)" },
+  "лист": { tr: "yaprak / sayfa", en: "leaf / sheet" },
+  "серебряное": { tr: "gümüş (nötr)", en: "silver (neut.)" },
+  "кольцо": { tr: "yüzük", en: "ring" },
+  "бежевое": { tr: "bej (nötr)", en: "beige (neut.)" },
+  "мои": { tr: "benim (çoğul)", en: "my (pl.)" },
+  "тихом": { tr: "sakin / sessiz (-de hali)", en: "quiet (prep.)" },
+  "зеленом": { tr: "yeşil (-de hali)", en: "green (prep.)" },
+  "городе": { tr: "şehirde", en: "in the city" },
+  "школы": { tr: "okulun / okuldan", en: "of school / from school" },
+  "её": { tr: "onun / onu (dişil)", en: "her / hers" },
+  "врачом": { tr: "doktor olarak", en: "as a doctor" },
+  "вкусно": { tr: "lezzetli şekilde", en: "deliciously / tasty" },
+  "рассказывает": { tr: "anlatıyor", en: "tells / narrates" },
+  "интересные": { tr: "ilginç (çoğul)", en: "interesting (pl.)" },
+  "истории": { tr: "hikayeler", en: "stories" },
+  "приедет": { tr: "gelecek (araçla)", en: "will arrive / come" },
+  "беру": { tr: "alıyorum", en: "I take" },
+  "собой": { tr: "yanında / kendisiyle", en: "with oneself" },
+  "зонт": { tr: "şemsiye", en: "umbrella" },
+  "дает": { tr: "veriyor", en: "gives" },
+  "полезные": { tr: "faydalı (çoğul)", en: "useful (pl.)" },
+  "советы": { tr: "tavsiyeler", en: "advice / tips" },
+  "уроке": { tr: "derste", en: "in class / at the lesson" },
+  "стараюсь": { tr: "çalışıyorum / gayret ediyorum", en: "I try" },
+  "каждую": { tr: "her (dişil belirtme)", en: "every (fem. acc.)" },
+  "обычно": { tr: "genellikle", en: "usually" },
+  "кашу": { tr: "lapa (belirtme)", en: "porridge (acc.)" },
+  "важно": { tr: "önemli / önemlidir", en: "important" },
+  "чистой": { tr: "temiz (dişil)", en: "clean / pure (fem.)" },
+  "воды": { tr: "suyun / su", en: "of water" },
+  "слишком": { tr: "fazla / aşırı", en: "too / overly" },
+  "рынке": { tr: "pazarda", en: "at the market" },
+  "можно": { tr: "mümkün / -ebilir", en: "possible / one can" },
+  "младший": { tr: "küçük (kardeş vb.)", en: "younger / junior" },
+  "ученик": { tr: "öğrenci", en: "pupil / student" },
+  "была": { tr: "idi / oldu (dişil)", en: "was (fem.)" },
+  "глупая": { tr: "saçma / aptal (dişil)", en: "silly / foolish (fem.)" },
+  "ошибка": { tr: "hata", en: "mistake / error" },
+  "простом": { tr: "basit (-de hali)", en: "simple (prep.)" },
+  "тесте": { tr: "testte", en: "on the test" },
+  "сигнал": { tr: "sinyal", en: "signal" },
+  "интернета": { tr: "internetin", en: "of the internet" },
+  "ем": { tr: "yiyorum", en: "I eat" },
+  "маслом": { tr: "tereyağı ile", en: "with butter" },
+  "вареное": { tr: "haşlanmış (nötr)", en: "boiled (neut.)" },
+  "готовим": { tr: "pişiriyoruz / hazırlıyoruz", en: "we cook / prepare" },
+  "жареный": { tr: "kızarmış (eril)", en: "fried (masc.)" },
+  "свежие": { tr: "taze (çoğul)", en: "fresh (pl.)" },
+  "полезны": { tr: "faydalıdırlar", en: "are healthy / useful" },
+  "продаются": { tr: "satılırlar", en: "are sold" },
+  "сладкие": { tr: "tatlı (çoğul)", en: "sweet (pl.)" },
+  "играет": { tr: "oynuyor", en: "plays" },
+  "вечерам": { tr: "akşamları", en: "in the evenings" },
+  "выходные": { tr: "hafta sonları", en: "weekends" },
+  "катаемся": { tr: "sürüyoruz / biniyoruz", en: "we ride" },
+  "велосипеде": { tr: "bisiklette", en: "on a bicycle" },
+  "играть": { tr: "oynamak / çalmak", en: "to play" },
+  "акустической": { tr: "akustik (dişil)", en: "acoustic (fem.)" },
+  "гитаре": { tr: "gitarda", en: "on guitar" },
+  "снять": { tr: "atmak / çıkarmak", en: "to relieve / take off" },
+  "усталость": { tr: "yorgunluk", en: "fatigue / tiredness" },
+  "ездят": { tr: "giderler (araçla)", en: "they go / travel" },
+  "рыбалку": { tr: "balık tutmaya", en: "fishing (acc.)" },
+  "летнего": { tr: "yaz (sıfat, genitif)", en: "summer (gen.)" },
+  "дождя": { tr: "yağmurun / yağmurdan", en: "of rain" },
+  "появилась": { tr: "göründü / ortaya çıktı", en: "appeared (fem.)" },
+  "неожиданно": { tr: "aniden / beklenmedik şekilde", en: "suddenly / unexpectedly" },
+  "пошел": { tr: "yağmaya başladı / gitti", en: "started / went (masc.)" },
+  "крупный": { tr: "iri / büyük", en: "large / heavy" },
+  "моря": { tr: "denizin", en: "of the sea" },
+  "высокая": { tr: "yüksek (dişil)", en: "high / tall (fem.)" },
+  "воздуха": { tr: "havanın", en: "of the air" },
+  "довольно": { tr: "oldukça", en: "quite / fairly" },
+  "самого": { tr: "en / tam (genitif)", en: "very / itself (gen.)" },
+  "утра": { tr: "sabahtan / sabahın", en: "of morning / since morning" },
+  "секунду": { tr: "bir saniye (belirtme)", en: "a second (acc.)" },
+  "приду": { tr: "geleceğim", en: "I will come" },
+  "обедать": { tr: "öğle yemeği yemek", en: "to have lunch" },
+  "улицы": { tr: "sokaklar / caddeler", en: "streets" },
+  "становятся": { tr: "olurlar / haline gelirler", en: "become (pl.)" },
+  "совсем": { tr: "tamamen / büsbütün", en: "completely / quite" },
+  "тихими": { tr: "sessiz (çoğul enstrümantal)", en: "quiet (pl. inst.)" },
+  "встаю": { tr: "kalkıyorum", en: "I get up / wake up" },
+  "каждый": { tr: "her (eril)", en: "every / each (masc.)" },
+  "рабочий": { tr: "çalışma / iş (eril)", en: "working (masc.)" },
+  "вернулись": { tr: "döndüler / döndük", en: "returned (pl.)" },
+  "новой": { tr: "yeni (dişil)", en: "new (fem.)" },
+  "квартире": { tr: "dairede", en: "in the apartment" },
+  "просторная": { tr: "geniş / ferah (dişil)", en: "spacious (fem.)" },
+  "пьем": { tr: "içiyoruz", en: "we drink" },
+  "утренний": { tr: "sabahki (eril)", en: "morning (masc.)" },
+  "балконе": { tr: "balkonda", en: "on the balcony" },
+  "высоком": { tr: "yüksek (-de hali)", en: "tall / high (prep.)" },
+  "стене": { tr: "duvarda", en: "on the wall" },
+  "висит": { tr: "asılı duruyor", en: "hangs / is hanging" },
+  "красивая": { tr: "güzel (dişil)", en: "beautiful (fem.)" },
+  "картина": { tr: "tablo / resim", en: "painting / picture" },
+  "полу": { tr: "yerde / zeminde", en: "on the floor" },
+  "мягкий": { tr: "yumuşak", en: "soft" },
+  "теплый": { tr: "sıcak / ılık (eril)", en: "warm (masc.)" },
+  "ковер": { tr: "halı", en: "carpet / rug" },
+  "коридоре": { tr: "koridorda", en: "in the hallway" },
+  "двери": { tr: "kapının / kapıda", en: "of the door / doors" },
+  "большое": { tr: "büyük (nötr)", en: "big / large (neut.)" },
+  "воскресенье": { tr: "Pazar günü", en: "Sunday" },
+  "пойдем": { tr: "gideceğiz (yürüyerek)", en: "we will go (on foot)" },
+  "исторический": { tr: "tarihi", en: "historical" },
+  "наши": { tr: "bizim (çoğul)", en: "our (pl.)" },
+  "идут": { tr: "gidiyorlar", en: "they go / walk" },
+  "стадионе": { tr: "stadyumda", en: "at the stadium" },
+  "пройдет": { tr: "gerçekleşecek / geçecek", en: "will take place / pass" },
+  "футбольный": { tr: "futbol (sıfat)", en: "football / soccer (adj.)" },
+  "матч": { tr: "maç", en: "match / game" },
+  "красная": { tr: "kırmızı / kızıl (dişil)", en: "red (fem.)" },
+  "является": { tr: "olmaktadır / -dir", en: "is / constitutes" },
+  "главным": { tr: "ana / başlıca (enstrümantal)", en: "main (inst.)" },
+  "символом": { tr: "sembol olarak", en: "as a symbol" },
+  "москвы": { tr: "Moskova'nın", en: "of Moscow" },
+  "широкую": { tr: "geniş (dişil belirtme)", en: "wide (fem. acc.)" },
+  "реку": { tr: "nehri", en: "river (acc.)" },
+  "построен": { tr: "inşa edilmiş", en: "built / constructed" },
+  "каменный": { tr: "taş (sıfat)", en: "stone (adj.)" },
+  "субботу": { tr: "cumartesi günü", en: "Saturday (acc.)" },
+  "носить": { tr: "giymek / taşımak", en: "to wear / carry" },
+  "шерстяной": { tr: "yün (eril)", en: "woolen (masc.)" },
+  "забудь": { tr: "unut (emir)", en: "forget (imperative)" },
+  "надеть": { tr: "giymek / takmak", en: "to put on" },
+  "ветреную": { tr: "rüzgarlı (belirtme)", en: "windy (acc.)" },
+  "новые": { tr: "yeni (çoğul)", en: "new (pl.)" },
+  "черные": { tr: "siyah (çoğul)", en: "black (pl.)" },
+  "офисе": { tr: "ofiste", en: "in the office" },
+  "жаркую": { tr: "sıcak (belirtme)", en: "hot (acc.)" },
+  "летнюю": { tr: "yazlık (belirtme)", en: "summer (acc.)" },
+  "удобно": { tr: "rahat / elverişli", en: "comfortable / convenient" },
+  "легкие": { tr: "hafif (çoğul)", en: "lightweight (pl.)" },
+  "важную": { tr: "önemli (dişil belirtme)", en: "important (fem. acc.)" },
+  "надел": { tr: "giydi (eril)", en: "put on (masc.)" },
+  "строгий": { tr: "resmi / ciddi", en: "formal / strict" },
+  "деловой": { tr: "iş (sıfat)", en: "business (adj.)" },
+  "регулярный": { tr: "düzenli", en: "regular" },
+  "полезен": { tr: "faydalıdır (eril)", en: "is beneficial (masc.)" },
+  "нашего": { tr: "bizim (genitif)", en: "of our" },
+  "сердца": { tr: "kalbin", en: "of the heart" },
+  "компьютером": { tr: "bilgisayar başında", en: "at the computer" },
+  "нужно": { tr: "gerekli / lazım", en: "needed / necessary" },
+  "закрывать": { tr: "kapatmak / örtmek", en: "to cover / close" },
+  "шею": { tr: "boynu (belirtme)", en: "neck (acc.)" },
+  "теплым": { tr: "sıcak (enstrümantal)", en: "warm (inst.)" },
+  "шарфом": { tr: "atkıyla", en: "with a scarf" },
+  "случайно": { tr: "yanlışlıkla / tesadüfen", en: "accidentally / by chance" },
+  "порезал": { tr: "kesti (eril)", en: "cut (masc.)" },
+  "острым": { tr: "keskin (enstrümantal)", en: "sharp (inst.)" },
+  "ножом": { tr: "bıçakla", en: "with a knife" },
+  "ребенок": { tr: "çocuk", en: "child" },
+  "сказал": { tr: "söyledi (eril)", en: "said / told (masc.)" },
+  "маме": { tr: "anneye", en: "to mom" },
+  "хотим": { tr: "istiyoruz", en: "we want" },
+  "поехать": { tr: "gitmek (araçla)", en: "to go (by vehicle)" },
+  "москву": { tr: "Moskova'ya", en: "to Moscow" },
+  "скором": { tr: "hızlı / ekspres (-de hali)", en: "express (prep.)" },
+  "поезде": { tr: "trende / trenle", en: "on the train" },
+  "вылетает": { tr: "kalkıyor (uçak)", en: "departs / takes off" },
+  "стамбула": { tr: "İstanbul'dan", en: "from Istanbul" },
+  "заранее": { tr: "önceden", en: "in advance" },
+  "электронный": { tr: "elektronik", en: "electronic" },
+  "пассажиры": { tr: "yolcular", en: "passengers" },
+  "должны": { tr: "zorundalar / -meliler", en: "must / should (pl.)" },
+  "приехать": { tr: "varmak / gelmek (araçla)", en: "to arrive" },
+  "часа": { tr: "saat (genitif)", en: "hours (gen.)" },
+  "вылета": { tr: "kalkışın", en: "of departure" },
+  "такси": { tr: "taksi", en: "taxi" },
+  "довезло": { tr: "götürdü / ulaştırdı", en: "drove / took (neut.)" },
+  "центрального": { tr: "merkez (genitif)", en: "of central" },
+  "вокзала": { tr: "tren garının", en: "of the train station" },
+  "перед": { tr: "önce / önünde", en: "before / in front of" },
+  "отправлением": { tr: "hareketten / kalkıştan", en: "departure (inst.)" },
+  "тяжелый": { tr: "ağır", en: "heavy" },
+  "сдать": { tr: "teslim etmek / vermek", en: "to check in / hand in" },
+  "багаж": { tr: "bagaj", en: "luggage / baggage" },
+  "стойке": { tr: "bankoda / masada", en: "at the desk / counter" },
+  "регистрации": { tr: "kayıt / check-in", en: "check-in / registration" },
+  "проверяйте": { tr: "kontrol edin", en: "check (imp. pl.)" },
+  "свой": { tr: "kendi (eril)", en: "one's own (masc.)" },
+  "выходом": { tr: "çıkıştan / çıkmadan", en: "leaving / exit (inst.)" },
+  "забронировали": { tr: "rezerve ettik / ettiler", en: "booked / reserved" },
+  "уютную": { tr: "rahat / şirin (belirtme)", en: "cozy (acc.)" },
+  "гостиницу": { tr: "oteli", en: "hotel (acc.)" },
+  "самом": { tr: "tam / en (-de hali)", en: "very (prep.)" },
+  "старого": { tr: "eski (genitif)", en: "of old" },
+  "группы": { tr: "grubun / gruplar", en: "of the group / groups" },
+  "будет": { tr: "olacak", en: "will be" },
+  "музею": { tr: "müzeye / müzede", en: "through the museum" },
+  "туристы": { tr: "turistler", en: "tourists" },
+  "открыли": { tr: "açtılar", en: "opened (pl.)" },
+  "карту": { tr: "haritayı / kartı", en: "map / card (acc.)" },
+  "чтобы": { tr: "-mek için / diye", en: "in order to / so that" },
+  "найти": { tr: "bulmak", en: "to find" },
+  "дорогу": { tr: "yolu", en: "road / way (acc.)" },
+  "площади": { tr: "meydana / meydanın", en: "to/of the square" },
+  "лето": { tr: "yaz", en: "summer" },
+  "берегу": { tr: "kıyıda / sahilde", en: "on the bank / coast" },
+  "черного": { tr: "Kara / siyah (genitif)", en: "of Black (sea)" },
+  "поторопиться": { tr: "acele etmek", en: "to hurry up" },
+  "потому": { tr: "çünkü (потому что)", en: "because (part of потому что)" },
+  "начинаем": { tr: "başlıyoruz", en: "we start / begin" },
+  "большом": { tr: "büyük (-de hali)", en: "big (prep.)" },
+  "проще": { tr: "daha kolay / basit", en: "easier / simpler" },
+  "быстрее": { tr: "daha hızlı", en: "faster" },
+  "добраться": { tr: "ulaşmak / varmak", en: "to reach / get to" },
+  "походом": { tr: "doğa yürüyüşüyle / yürüyüşten", en: "hike (inst.)" },
+  "сложил": { tr: "yerleştirdi / katladı", en: "packed / folded" },
+  "поставили": { tr: "kurdular / koydular", en: "set up / placed" },
+  "большую": { tr: "büyük (dişil belirtme)", en: "big / large (fem. acc.)" },
+  "палатку": { tr: "çadırı", en: "tent (acc.)" },
+  "тихой": { tr: "sakin / sessiz (dişil)", en: "quiet (fem.)" },
+  "горной": { tr: "dağ (dişil sıfat)", en: "mountain (fem. adj.)" },
+  "реки": { tr: "nehrin", en: "of the river" },
+  "прилета": { tr: "inişin / varışın", en: "of arrival / landing" },
+  "другую": { tr: "başka / diğer (dişil belirtme)", en: "another / other (fem. acc.)" },
+  "страну": { tr: "ülkeyi / ülkeye", en: "country (acc.)" },
+  "спокойно": { tr: "sakince / huzurla", en: "calmly / peacefully" },
+  "пройти": { tr: "geçmek", en: "to pass / go through" },
+  "таможню": { tr: "gümrüğü", en: "customs (acc.)" },
+  "составили": { tr: "hazırladık / oluşturduk", en: "compiled / prepared" },
+  "подробный": { tr: "ayrıntılı", en: "detailed" },
+  "путешествия": { tr: "seyahatin / yolculuğun", en: "of the journey" },
+  "городам": { tr: "şehirlere / şehirler boyunca", en: "across cities" },
+  "россии": { tr: "Rusya'nın", en: "of Russia" },
+  "новая": { tr: "yeni (dişil)", en: "new (fem.)" },
+  "недалеко": { tr: "yakında / uzak değil", en: "not far / nearby" },
+  "приезжаю": { tr: "geliyorum / varıyorum", en: "I arrive / come" },
+  "современный": { tr: "modern / çağdaş", en: "modern" },
+  "ровно": { tr: "tam (saat vb.)", en: "exactly / sharp" },
+  "поблагодарил": { tr: "teşekkür etti (eril)", en: "thanked (masc.)" },
+  "всю": { tr: "tüm / bütün (dişil belirtme)", en: "all / whole (fem. acc.)" },
+  "команду": { tr: "ekibi", en: "team (acc.)" },
+  "отличную": { tr: "mükemmel (dişil belirtme)", en: "excellent (fem. acc.)" },
+  "месяце": { tr: "ayda", en: "in the month" },
+  "обеденного": { tr: "öğle (genitif)", en: "of lunch (adj.)" },
+  "перерыва": { tr: "molanın / aranın", en: "of the break" },
+  "коллегой": { tr: "iş arkadaşıyla", en: "with a colleague" },
+  "обсудили": { tr: "tartıştık / görüştük", en: "discussed" },
+  "идеи": { tr: "fikirler", en: "ideas" },
+  "успешного": { tr: "başarılı (genitif)", en: "of successful" },
+  "окончания": { tr: "bitişinin / tamamlanmasının", en: "of completion" },
+  "испытательного": { tr: "deneme (genitif)", en: "of probation" },
+  "срока": { tr: "sürenin", en: "of the period / term" },
+  "повысили": { tr: "artırdılar / zam yaptılar", en: "raised / increased" },
+  "месячную": { tr: "aylık (belirtme)", en: "monthly (acc.)" },
+  "зарплату": { tr: "maaşı", en: "salary (acc.)" },
+  "важная": { tr: "önemli (dişil)", en: "important (fem.)" },
+  "деловая": { tr: "iş (dişil sıfat)", en: "business (fem. adj.)" },
+  "иностранными": { tr: "yabancı (çoğul enstrümantal)", en: "foreign (pl. inst.)" },
+  "клиентами": { tr: "müşterilerle", en: "with clients" },
+  "начнется": { tr: "başlayacak", en: "will start" },
+  "группа": { tr: "grup", en: "group" },
+  "должна": { tr: "zorunda / -meli (dişil)", en: "must / should (fem.)" },
+  "закончить": { tr: "bitirmek", en: "to finish" },
+  "сложный": { tr: "zor / karmaşık", en: "complex / difficult" },
+  "конца": { tr: "sonunun / sonuna", en: "of the end" },
+  "недели": { tr: "haftanın", en: "of the week" },
+  "программист": { tr: "programcı / yazılımcı", en: "programmer" },
+  "мощным": { tr: "güçlü (enstrümantal)", en: "powerful (inst.)" },
+  "почти": { tr: "neredeyse", en: "almost / nearly" },
+  "крупном": { tr: "büyük (-de hali)", en: "large (prep.)" },
+  "современном": { tr: "modern (-de hali)", en: "modern (prep.)" },
+  "заводе": { tr: "fabrikada", en: "at the factory" },
+  "опытная": { tr: "deneyimli (dişil)", en: "experienced (fem.)" },
+  "женщина": { tr: "kadın", en: "woman" },
+  "детским": { tr: "çocuk (enstrümantal)", en: "pediatric / children's (inst.)" },
+  "русского": { tr: "Rusça'nın", en: "of Russian" },
+  "языка": { tr: "dilin", en: "of language" },
+  "понятно": { tr: "anlaşılır şekilde", en: "clearly / understandably" },
+  "объясняет": { tr: "açıklıyor", en: "explains" },
+  "трудные": { tr: "zor (çoğul)", en: "difficult (pl.)" },
+  "правила": { tr: "kurallar", en: "rules" },
+  "устал": { tr: "yoruldu (eril)", en: "got tired (masc.)" },
+  "долгого": { tr: "uzun (genitif)", en: "of long" },
+  "рабочего": { tr: "iş / çalışma (genitif)", en: "of working" },
+  "дня": { tr: "günün", en: "of the day" },
+  "скорее": { tr: "bir an önce / daha çabuk", en: "sooner / quickly" },
+  "отдохнуть": { tr: "dinlenmek (bitmiş)", en: "to rest (perf.)" },
+  "международная": { tr: "uluslararası (dişil)", en: "international (fem.)" },
+  "открывает": { tr: "açıyor", en: "opens" },
+  "филиалы": { tr: "şubeler", en: "branches" },
+  "разных": { tr: "farklı (çoğul -de hali)", en: "different (pl. prep.)" },
+  "странах": { tr: "ülkelerde", en: "in countries" },
+  "провел": { tr: "yaptı / düzenledi", en: "held / conducted" },
+  "важное": { tr: "önemli (nötr)", en: "important (neut.)" },
+  "собрание": { tr: "toplantı", en: "meeting / assembly" },
+  "отличный": { tr: "mükemmel / harika", en: "excellent" },
+  "результат": { tr: "sonuç", en: "result" },
+  "получить": { tr: "almak / elde etmek", en: "to receive / get" },
+  "качественный": { tr: "kaliteli", en: "high-quality" },
+  "сервис": { tr: "hizmet / servis", en: "service" },
+  "ответ": { tr: "cevap / yanıt", en: "answer / reply" },
+  "вопрос": { tr: "soru", en: "question" },
+  "августе": { tr: "Ağustos ayında", en: "in August" },
+  "наконец": { tr: "nihayet / sonunda", en: "finally" },
+  "возьму": { tr: "alacağım", en: "I will take" },
+  "двухнедельный": { tr: "iki haftalık", en: "two-week" },
+  "поеду": { tr: "gideceğim (araçla)", en: "I will go (by vehicle)" },
+  "семьей": { tr: "aileyle", en: "with family" },
+  "высокой": { tr: "yüksek (dişil)", en: "high (fem.)" },
+  "температуры": { tr: "ateşin / sıcaklığın", en: "of fever / temperature" },
+  "моему": { tr: "benim (datif)", en: "to my" },
+  "коллеге": { tr: "iş arkadaşına", en: "to a colleague" },
+  "дней": { tr: "gün (genitif çoğul)", en: "days (gen. pl.)" },
+  "новость": { tr: "haber", en: "news" },
+  "принесла": { tr: "getirdi (dişil)", en: "brought (fem.)" },
+  "всей": { tr: "tüm / bütün (dişil)", en: "all / whole (fem.)" },
+  "дружной": { tr: "samimi / uyumlu (dişil)", en: "close-knit (fem.)" },
+  "семье": { tr: "aileye", en: "to the family" },
+  "наступает": { tr: "geliyor / başlıyor (mevsim)", en: "arrives / begins" },
+  "дождливая": { tr: "yağmurlu (dişil)", en: "rainy (fem.)" },
+  "осень": { tr: "sonbahar", en: "autumn / fall" },
+  "чувствую": { tr: "hissediyorum", en: "I feel" },
+  "легкую": { tr: "hafif (dişil belirtme)", en: "slight / light (fem. acc.)" },
+  "несмотря": { tr: "rağmen (несмотря на)", en: "despite" },
+  "выступлением": { tr: "sunumdan / konuşmadan", en: "speech / performance (inst.)" },
+  "прекрасно": { tr: "harika bir şekilde", en: "wonderfully" },
+  "рассказала": { tr: "anlattı (dişil)", en: "told / presented (fem.)" },
+  "доклад": { tr: "sunum / rapor", en: "report / presentation" },
+  "настоящая": { tr: "gerçek (dişil)", en: "true / real (fem.)" },
+  "взаимное": { tr: "karşılıklı (nötr)", en: "mutual (neut.)" },
+  "уважение": { tr: "saygı", en: "respect" },
+  "помогают": { tr: "yardım ediyorlar", en: "they help" },
+  "людям": { tr: "insanlara", en: "to people" },
+  "преодолевать": { tr: "aşmak / üstesinden gelmek", en: "to overcome" },
+  "любые": { tr: "her türlü / herhangi", en: "any (pl.)" },
+  "трудности": { tr: "zorluklar", en: "difficulties" },
+  "сосед": { tr: "komşu", en: "neighbor" },
+  "сломалась": { tr: "bozuldu (dişil)", en: "broke down (fem.)" },
+  "машина": { tr: "araba", en: "car" },
+  "сдачи": { tr: "vermenin / geçmenin (sınav)", en: "of passing (exam)" },
+  "трудного": { tr: "zor (genitif)", en: "of difficult" },
+  "экзамена": { tr: "sınavın", en: "of the exam" },
+  "чувствовал": { tr: "hissediyordu (eril)", en: "felt (masc.)" },
+  "себя": { tr: "kendini", en: "oneself" },
+  "самым": { tr: "en (enstrümantal)", en: "the most (inst.)" },
+  "счастливым": { tr: "mutlu (enstrümantal)", en: "happy (inst.)" },
+  "человеком": { tr: "insan olarak", en: "as a person" },
+  "такой": { tr: "böyle / bu kadar", en: "such / so" },
+  "говоришь": { tr: "konuşuyorsun", en: "you speak" },
+  "уезжаю": { tr: "gidiyorum / ayrılıyorum", en: "I leave / depart" },
+  "другой": { tr: "başka / diğer (eril)", en: "another / other (masc.)" },
+  "скучаю": { tr: "özlüyorum", en: "I miss" },
+  "ошибки": { tr: "hatalar", en: "mistakes" },
+  "изучаете": { tr: "öğreniyorsunuz", en: "you study / learn" },
+  "иностранный": { tr: "yabancı (eril)", en: "foreign (masc.)" },
+  "язык": { tr: "dil", en: "language" },
+  "громко": { tr: "yüksek sesle", en: "loudly" },
+  "смеялись": { tr: "gülüyorlardı / güldük", en: "laughed (pl.)" },
+  "весь": { tr: "tüm / bütün (eril)", en: "all / whole (masc.)" },
+  "вспоминали": { tr: "hatırlıyorlardı / andık", en: "remembered / recalled" },
+  "веселые": { tr: "neşeli / eğlenceli (çoğul)", en: "fun / cheerful (pl.)" },
+  "школьные": { tr: "okul (çoğul sıfat)", en: "school (pl. adj.)" },
+  "начал": { tr: "başladı (eril)", en: "started / began (masc.)" },
+  "потерял": { tr: "kaybetti (eril)", en: "lost (masc.)" },
+  "свою": { tr: "kendi (dişil belirtme)", en: "one's own (fem. acc.)" },
+  "любимую": { tr: "en sevilen (dişil belirtme)", en: "favorite (fem. acc.)" },
+  "игрушку": { tr: "oyuncağı", en: "toy (acc.)" },
+  "волнуйся": { tr: "endişelen (emir)", en: "worry (imp. sg.)" },
+  "позвоню": { tr: "arayacağım (telefon)", en: "I will call" },
+  "сразу": { tr: "hemen / derhal", en: "immediately / right away" },
+  "испытали": { tr: "hissettiler / yaşadılar", en: "felt / experienced" },
+  "огромную": { tr: "çok büyük / kocaman (belirtme)", en: "huge / tremendous (acc.)" },
+  "успешно": { tr: "başarıyla", en: "successfully" },
+  "окончила": { tr: "bitirdi / mezun oldu (dişil)", en: "graduated / finished (fem.)" },
+  "университет": { tr: "üniversite", en: "university" },
+  "грубых": { tr: "kaba (çoğul genitif)", en: "rude (pl. gen.)" },
+  "слов": { tr: "sözlerin", en: "of words" },
+  "почувствовал": { tr: "hissetti (eril)", en: "felt (masc.)" },
+  "извинился": { tr: "özür diledi (eril)", en: "apologized (masc.)" },
+  "другом": { tr: "arkadaşla / arkadaşın önünde", en: "friend (inst.)" },
+  "необоснованная": { tr: "yersiz / temelsiz (dişil)", en: "unfounded (fem.)" },
+  "мешает": { tr: "engelliyor / mani oluyor", en: "prevents / bothers" },
+  "доверять": { tr: "güvenmek", en: "to trust" },
+  "другу": { tr: "arkadaşa / birbirine", en: "to a friend / each other" },
+  "лице": { tr: "yüzde", en: "on the face" },
+  "появилось": { tr: "belirdi / ortaya çıktı (nötr)", en: "appeared (neut.)" },
+  "искреннее": { tr: "samimi / içten (nötr)", en: "genuine / sincere (neut.)" },
+  "устроили": { tr: "düzenlediler", en: "organized / threw" },
+  "неожиданный": { tr: "beklenmedik / sürpriz", en: "unexpected" },
+  "праздник": { tr: "kutlama / bayram", en: "party / holiday" },
+  "даже": { tr: "bile / hatta", en: "even" },
+  "времена": { tr: "zamanlar / dönemler", en: "times" },
+  "терять": { tr: "kaybetmek", en: "to lose" },
+  "светлую": { tr: "aydınlık (dişil belirtme)", en: "bright (fem. acc.)" },
+  "надежду": { tr: "umudu", en: "hope (acc.)" },
+  "будущее": { tr: "gelecek", en: "future" },
+  "поездкой": { tr: "yolculuktan / seyahatle", en: "trip (inst.)" },
+  "границу": { tr: "yurt dışına / sınırı", en: "abroad / border (acc.)" },
+  "откладываю": { tr: "biriktiriyorum / kenara koyuyorum", en: "I save / set aside" },
+  "непредвиденные": { tr: "beklenmedik (çoğul)", en: "unexpected / unforeseen" },
+  "расходы": { tr: "masraflar / harcamalar", en: "expenses" },
+  "русской": { tr: "Rus (dişil)", en: "Russian (fem.)" },
+  "пятьсот": { tr: "beş yüz", en: "five hundred" },
+  "разумная": { tr: "makul (dişil)", en: "reasonable (fem.)" },
+  "торговом": { tr: "alışveriş / ticaret (-de hali)", en: "shopping (prep.)" },
+  "действует": { tr: "geçerli / yürürlükte", en: "is valid / active" },
+  "зимнюю": { tr: "kışlık (belirtme)", en: "winter (acc.)" },
+  "одежду": { tr: "giysiyi / kıyafeti", en: "clothing (acc.)" },
+  "кассы": { tr: "kasanın / kasalar", en: "of checkout / registers" },
+  "супермаркете": { tr: "süpermarkette", en: "at the supermarket" },
+  "длинная": { tr: "uzun (dişil)", en: "long (fem.)" },
+  "ли": { tr: "mı / mi (soru eki)", en: "whether / if" },
+  "вашем": { tr: "sizin (-de hali)", en: "in your" },
+  "кафе": { tr: "kafe", en: "cafe" },
+  "оплатить": { tr: "ödemek (bitmiş)", en: "to pay for" },
+  "заказ": { tr: "sipariş", en: "order" },
+  "банковской": { tr: "banka (dişil)", en: "bank (fem. adj.)" },
+  "картой": { tr: "kartla", en: "by card" },
+  "кошельке": { tr: "cüzdanda", en: "in the wallet" },
+  "остались": { tr: "kaldılar", en: "remained / were left" },
+  "забыл": { tr: "unuttu (eril)", en: "forgot (masc.)" },
+  "зимнее": { tr: "kışlık (nötr)", en: "winter (neut.)" },
+  "выглядит": { tr: "görünüyor", en: "looks / appears" },
+  "но": { tr: "ama / fakat", en: "but" },
+  "местном": { tr: "yerel (-de hali)", en: "local (prep.)" },
+  "зелень": { tr: "yeşillik", en: "greens / herbs" },
+  "выходным": { tr: "hafta sonları", en: "on weekends" },
+  "ездим": { tr: "gideriz (araçla)", en: "we go / drive" },
+  "продукты": { tr: "yiyecekler / gıda", en: "groceries / products" },
+  "неделю": { tr: "hafta boyunca / haftayı", en: "week (acc.)" },
+  "маленьком": { tr: "küçük (-de hali)", en: "small (prep.)" },
+  "углу": { tr: "köşede", en: "on the corner" },
+  "продают": { tr: "satıyorlar", en: "they sell" },
+  "вовремя": { tr: "zamanında", en: "on time" },
+  "квартиру": { tr: "daireyi", en: "apartment (acc.)" },
+  "электричество": { tr: "elektrik", en: "electricity" },
+  "свободная": { tr: "boş / müsait (dişil)", en: "free / available (fem.)" },
+  "покупателей": { tr: "müşterilerin / alıcıların", en: "of shoppers / customers" },
+  "оплатил": { tr: "ödedi (eril)", en: "paid (masc.)" },
+  "покупку": { tr: "alışverişi / ürünü", en: "purchase (acc.)" },
+  "наличными": { tr: "nakit olarak", en: "in cash" },
+  "деньгами": { tr: "parayla", en: "with money" },
+  "кассир": { tr: "kasiyer", en: "cashier" },
+  "выдал": { tr: "verdi / uzattı", en: "handed / gave" },
+  "точную": { tr: "tam / kesin (belirtme)", en: "exact (acc.)" },
+  "сдачу": { tr: "para üstünü", en: "change (acc.)" },
+  "сохраните": { tr: "saklayın (emir)", en: "keep / save (imp. pl.)" },
+  "бумажный": { tr: "kağıt (sıfat)", en: "paper (adj.)" },
+  "случай": { tr: "durum / ihtimal", en: "case / occasion" },
+  "обмена": { tr: "değişimin", en: "of exchange" },
+  "или": { tr: "veya / ya da", en: "or" },
+  "возврата": { tr: "iadenin", en: "of return" },
+  "товара": { tr: "ürünün", en: "of the product / item" },
+  "положил": { tr: "koydu (eril)", en: "put / placed (masc.)" },
+  "спелые": { tr: "olgun (çoğul)", en: "ripe (pl.)" },
+  "яблоки": { tr: "elmalar", en: "apples" },
+  "корзину": { tr: "sepeti / sepete", en: "basket (acc.)" },
+  "пятницу": { tr: "cuma günü", en: "Friday (acc.)" },
+  "кассой": { tr: "kasayla / kasanın önünde", en: "checkout (inst.)" },
+  "продуктовом": { tr: "gıda / market (-de hali)", en: "grocery (prep.)" },
+  "собралась": { tr: "toplandı / oluştu (dişil)", en: "gathered / formed (fem.)" },
+  "вокруг": { tr: "çevresinde / etrafında", en: "around" },
+  "становится": { tr: "oluyor / hale geliyor", en: "becomes" },
+  "особенно": { tr: "özellikle", en: "especially" },
+  "красивой": { tr: "güzel (dişil)", en: "beautiful (fem.)" },
+  "яркой": { tr: "canlı / parlak (dişil)", en: "bright / vibrant (fem.)" },
+  "парка": { tr: "parkın", en: "of the park" },
+  "растет": { tr: "büyüyor / yetişiyor", en: "grows" },
+  "высокое": { tr: "yüksek / uzun (nötr)", en: "tall / high (neut.)" },
+  "которому": { tr: "ki ona / -dığı", en: "to which / that" },
+  "окне": { tr: "pencerede", en: "on the window / windowsill" },
+  "моей": { tr: "benim (dişil)", en: "my (fem.)" },
+  "распустился": { tr: "açtı (çiçek)", en: "bloomed" },
+  "отдыхаем": { tr: "dinleniyoruz", en: "we rest / relax" },
+  "широкой": { tr: "geniş (dişil)", en: "wide (fem.)" },
+  "июле": { tr: "Temmuz ayında", en: "in July" },
+  "планирует": { tr: "planlıyor", en: "plans" },
+  "вершины": { tr: "zirveden / zirvenin", en: "of the peak" },
+  "открывается": { tr: "açılıyor / görünüyor", en: "opens up" },
+  "долину": { tr: "vadiyi / vadiye", en: "valley (acc.)" },
+  "жители": { tr: "sakinler / yaşayanlar", en: "residents" },
+  "деревни": { tr: "köyün", en: "of the village" },
+  "собирать": { tr: "toplamak", en: "to pick / gather" },
+  "грибы": { tr: "mantarlar", en: "mushrooms" },
+  "густом": { tr: "sık / yoğun (-de hali)", en: "dense / thick (prep.)" },
+  "сосновом": { tr: "çam (-de hali)", en: "pine (prep.)" },
+  "нуждается": { tr: "ihtiyaç duyar", en: "needs" },
+  "заботе": { tr: "ilgiye / bakıma", en: "care (prep.)" },
+  "внимании": { tr: "dikkate / ilgiye", en: "attention (prep.)" },
+  "правильном": { tr: "doğru (-de hali)", en: "proper (prep.)" },
+  "уходе": { tr: "bakımda", en: "care / upkeep (prep.)" },
+  "умная": { tr: "akıllı (dişil)", en: "smart (fem.)" },
+  "радостно": { tr: "sevinçle", en: "joyfully / happily" },
+  "встречает": { tr: "karşılıyor", en: "greets / meets" },
+  "пушистая": { tr: "tüylü / kabarık (dişil)", en: "fluffy (fem.)" },
+  "белая": { tr: "beyaz (dişil)", en: "white (fem.)" },
+  "спит": { tr: "uyuyor", en: "sleeps / is sleeping" },
+  "теплом": { tr: "sıcak (-de hali)", en: "warm (prep.)" },
+  "диване": { tr: "kanepede", en: "on the sofa" },
+  "возле": { tr: "yanında / yakınında", en: "near / next to" },
+  "маленькая": { tr: "küçük (dişil)", en: "small / little (fem.)" },
+  "поет": { tr: "ötüyor / şarkı söylüyor", en: "sings" },
+  "ветке": { tr: "dalda", en: "on a branch" },
+  "окном": { tr: "pencereyle / pencerenin dışında", en: "window (inst.)" },
+  "черная": { tr: "siyah (dişil)", en: "black (fem.)" },
+  "бежит": { tr: "koşuyor", en: "runs / is running" },
+  "широкому": { tr: "geniş (datif)", en: "wide (dat.)" },
+  "зеленому": { tr: "yeşil (datif)", en: "green (dat.)" },
+  "полю": { tr: "tarlada / çayırda", en: "field / meadow (dat.)" },
 };
 
 /**
- * Açık olan ünitelerin örnek cümlelerindeki (exampleRu) ana kelime harici ekstra kelimeleri çıkarır.
+ * Bir Rusça metni (tek veya çok kelimeli) ana kelimeler kümesine ekler.
+ */
+function addToMainWordsSet(ru: string | undefined, target: Set<string>): void {
+  if (!ru) return;
+  const clean = ru.trim().toLowerCase();
+  if (!clean) return;
+  target.add(clean);
+  target.add(clean.replace(/ё/g, "е"));
+
+  // Birden fazla kelimeden oluşuyorsa (örn: "до свидания"), her bir parçayı da ekle
+  const parts = clean.match(/[а-яё]+/gu);
+  if (parts && parts.length > 1) {
+    for (const p of parts) {
+      target.add(p);
+      target.add(p.replace(/ё/g, "е"));
+    }
+  }
+}
+
+/**
+ * Dersi tamamlanmış (lessonDone === true) tüm ünitelerin (A0, A1 ve A2 dahil)
+ * örnek cümlelerindeki (exampleRu) ana kelime listesinde olmayan ekstra kelimeleri çıkarır.
  *
  * @param unlockedUnitIds - Açık/tamamlanmış ünite ID'leri kümesi
+ * @param allDbItems - Opsiyonel olarak Dexie items tablosundan gelen tüm öğeler
  * @returns Ekstra kelimeler listesi (Item formatında, id: "extra_...")
  */
-export function extractExtraWords(unlockedUnitIds: Set<string> | string[]): Item[] {
+export function extractExtraWords(
+  unlockedUnitIds: Set<string> | string[],
+  allDbItems?: Item[]
+): Item[] {
   const allowedSet =
     unlockedUnitIds instanceof Set ? unlockedUnitIds : new Set(unlockedUnitIds);
 
-  // Sadece kilitleri açılmış üniteleri al
-  const activeUnits = ALL_UNIT_DATA.filter((unit) => allowedSet.has(unit.id));
+  if (allowedSet.size === 0) return [];
 
-  // 1. Tüm açık ünitelerdeki ana kelimeleri topla (normalize edilmiş Set)
+  // 1. Ana kelime listesini (items tablosundaki ve kayıtlı tüm ünitelerdeki ru değerleri) topla
   const mainWordsSet = new Set<string>();
 
-  for (const unit of activeUnits) {
-    for (const item of unit.items) {
-      if (item.ru) {
-        const clean = item.ru.trim().toLowerCase();
-        mainWordsSet.add(clean);
-        mainWordsSet.add(clean.replace(/ё/g, "е"));
-
-        // Eğer kelime birden fazla kelimeden oluşuyorsa (örn: "до свидания"), parçalarını da ekle
-        const parts = clean.match(/[а-яё]+/gu);
-        if (parts && parts.length > 1) {
-          for (const p of parts) {
-            mainWordsSet.add(p);
-            mainWordsSet.add(p.replace(/ё/g, "е"));
-          }
-        }
+  if (allDbItems && allDbItems.length > 0) {
+    for (const item of allDbItems) {
+      if (item.type !== "letter") {
+        addToMainWordsSet(item.ru, mainWordsSet);
       }
     }
   }
 
-  // 2. Örnek cümlelerden ekstra kelimeleri ayıkla
+  for (const unit of UNIT_MODULES) {
+    for (const item of unit.items) {
+      if (item.type !== "letter") {
+        addToMainWordsSet(item.ru, mainWordsSet);
+      }
+    }
+  }
+
+  // 2. Tamamlanmış tüm ünitelerin (A0, A1, A2) öğelerini topla (hem DB hem statik kayıt)
+  const sentencesToScan: {
+    unitId: string;
+    exampleRu: string;
+    exampleTr?: string;
+    exampleEn?: string;
+  }[] = [];
+  const scannedItemIds = new Set<string>();
+
+  if (allDbItems && allDbItems.length > 0) {
+    for (const item of allDbItems) {
+      if (!allowedSet.has(item.unitId) || !item.exampleRu) continue;
+      scannedItemIds.add(item.id);
+      sentencesToScan.push({
+        unitId: item.unitId,
+        exampleRu: item.exampleRu,
+        exampleTr: item.exampleTr,
+        exampleEn: item.exampleEn,
+      });
+    }
+  }
+
+  for (const unit of UNIT_MODULES) {
+    if (!allowedSet.has(unit.id)) continue;
+    for (const item of unit.items) {
+      if (!item.exampleRu || scannedItemIds.has(item.id)) continue;
+      scannedItemIds.add(item.id);
+      sentencesToScan.push({
+        unitId: unit.id,
+        exampleRu: item.exampleRu,
+        exampleTr: item.exampleTr,
+        exampleEn: item.exampleEn,
+      });
+    }
+  }
+
+  // 3. Örnek cümlelerden ana kelime olmayan ekstra kelimeleri ayıkla
   const extraWordsMap = new Map<string, Item>();
 
-  for (const unit of activeUnits) {
-    for (const item of unit.items) {
-      if (!item.exampleRu) continue;
+  for (const entry of sentencesToScan) {
+    const wordsInSentence = entry.exampleRu.match(/[а-яА-ЯёЁ]+/gu);
+    if (!wordsInSentence) continue;
 
-      // Cümledeki Kiril harfli kelimeleri ayıkla
-      const wordsInSentence = item.exampleRu.match(/[а-яА-ЯёЁ]+/gu);
-      if (!wordsInSentence) continue;
+    for (const rawWord of wordsInSentence) {
+      const norm = rawWord.trim().toLowerCase();
+      const normNoYo = norm.replace(/ё/g, "е");
 
-      for (const rawWord of wordsInSentence) {
-        const norm = rawWord.trim().toLowerCase();
-        const normNoYo = norm.replace(/ё/g, "е");
+      // En az 2 harfli olmalı (tek harfli edat veya rastgele harfler hariç)
+      if (norm.length < 2) continue;
 
-        // En az 2 harfli olmalı (tek harfli edat veya rastgele harfler hariç)
-        if (norm.length < 2) continue;
+      // Ana kelimeler kümesinde varsa ekstra kelime değildir
+      if (mainWordsSet.has(norm) || mainWordsSet.has(normNoYo)) continue;
 
-        // Ana kelimeler kümesinde varsa ekstra kelime değildir
-        if (mainWordsSet.has(norm) || mainWordsSet.has(normNoYo)) continue;
+      // Zaten bu ekstra kelimeyi eklediysek tekrar ekleme (tekilleştir)
+      if (extraWordsMap.has(norm) || extraWordsMap.has(normNoYo)) continue;
 
-        // Zaten bu ekstra kelimeyi eklediysek tekrar ekleme (tekilleştir)
-        if (extraWordsMap.has(norm) || extraWordsMap.has(normNoYo)) continue;
+      // Sözlükten kelimenin kendi anlamını çek (doğrudan veya e/ё normalizasyonuyla)
+      const dictEntry =
+        EXTRA_WORDS_DICTIONARY[norm] ||
+        EXTRA_WORDS_DICTIONARY[normNoYo] ||
+        EXTRA_WORDS_DICTIONARY[norm.replace(/е/g, "ё")];
+      const wordTr = dictEntry?.tr || "";
+      const wordEn = dictEntry?.en || "";
 
-        // Sözlükten kelimenin kendi anlamını çek (doğrudan veya e/ё normalizasyonuyla)
-        const dictEntry =
-          EXTRA_WORDS_DICTIONARY[norm] ||
-          EXTRA_WORDS_DICTIONARY[normNoYo] ||
-          EXTRA_WORDS_DICTIONARY[norm.replace(/е/g, "ё")];
-        const wordTr = dictEntry?.tr || "";
-        const wordEn = dictEntry?.en || "";
+      const extraItem: Item = {
+        id: `extra_${norm}`,
+        unitId: entry.unitId,
+        type: "word",
+        ru: norm,
+        wordTr,
+        wordEn,
+        tr: wordTr || "",
+        en: wordEn || "",
+        exampleRu: entry.exampleRu,
+        exampleTr: entry.exampleTr,
+        exampleEn: entry.exampleEn,
+        tags: ["extra"],
+      };
 
-        // Yeni ekstra kelime kartı oluştur
-        const extraItem: Item = {
-          id: `extra_${norm}`,
-          unitId: unit.id,
-          type: "word",
-          ru: norm,
-          wordTr,
-          wordEn,
-          tr: wordTr || "",
-          en: wordEn || "",
-          exampleRu: item.exampleRu,
-          exampleTr: item.exampleTr,
-          exampleEn: item.exampleEn,
-          tags: ["extra"],
-        };
-
-        extraWordsMap.set(norm, extraItem);
-      }
+      extraWordsMap.set(norm, extraItem);
     }
   }
 
   return Array.from(extraWordsMap.values());
+}
+
+/**
+ * Dexie veritabanından lessonDone === true olan tüm üniteleri (A1 ve A2 dahil) bulur
+ * ve items tablosu üzerinden ekstra kelimeleri ayıklar.
+ */
+export async function extractExtraWordsFromDb(): Promise<Item[]> {
+  const [allProgress, allDbItems] = await Promise.all([
+    db.progress.toArray(),
+    db.items.toArray(),
+  ]);
+  const completedUnitIds = new Set(
+    allProgress.filter((p) => Boolean(p.lessonDone)).map((p) => p.unitId)
+  );
+  return extractExtraWords(completedUnitIds, allDbItems);
 }

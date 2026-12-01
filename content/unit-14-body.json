@@ -147,6 +147,66 @@
       "exampleTr": "Bu tableti yemekten sonra alın.",
       "exampleEn": "Take this pill after eating.",
       "tags": ["health"]
+    },
+    {
+      "id": "body-13",
+      "type": "word",
+      "ru": "сердце",
+      "tr": "kalp",
+      "en": "heart",
+      "pronunciationEn": "SYER-tse",
+      "exampleRu": "Регулярный спорт очень полезен для нашего сердца.",
+      "exampleTr": "Düzenli spor kalbimiz için çok faydalıdır.",
+      "exampleEn": "Regular exercise is very good for our heart.",
+      "tags": ["body", "health"]
+    },
+    {
+      "id": "body-14",
+      "type": "word",
+      "ru": "спина",
+      "tr": "sırt",
+      "en": "back",
+      "pronunciationEn": "spee-NA",
+      "exampleRu": "После долгой работы за компьютером у него болит спина.",
+      "exampleTr": "Bilgisayar başında uzun süre çalıştıktan sonra sırtı ağrıyor.",
+      "exampleEn": "After working at the computer for a long time, his back hurts.",
+      "tags": ["body", "health"]
+    },
+    {
+      "id": "body-15",
+      "type": "word",
+      "ru": "шея",
+      "tr": "boyun",
+      "en": "neck",
+      "pronunciationEn": "SHE-ya",
+      "exampleRu": "Зимой нужно хорошо закрывать шею теплым шарфом.",
+      "exampleTr": "Kışın boynu sıcak bir atkıyla iyi kapatmak gerekir.",
+      "exampleEn": "In winter you need to cover your neck well with a warm scarf.",
+      "tags": ["body"]
+    },
+    {
+      "id": "body-16",
+      "type": "word",
+      "ru": "палец",
+      "tr": "parmak",
+      "en": "finger / toe",
+      "pronunciationEn": "PA-lyets",
+      "exampleRu": "На кухне он случайно порезал палец острым ножом.",
+      "exampleTr": "Mutfakta yanlışlıkla keskin bıçakla parmağını kesti.",
+      "exampleEn": "In the kitchen he accidentally cut his finger with a sharp knife.",
+      "tags": ["body"]
+    },
+    {
+      "id": "body-17",
+      "type": "word",
+      "ru": "живот",
+      "tr": "karın / mide",
+      "en": "stomach / belly",
+      "pronunciationEn": "zhi-VOT",
+      "exampleRu": "Ребенок сказал маме, что у него болит живот.",
+      "exampleTr": "Çocuk annesine karnının ağrıdığını söyledi.",
+      "exampleEn": "The child told his mother that his stomach hurts.",
+      "tags": ["body", "health"]
     }
   ]
 }

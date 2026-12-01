@@ -346,6 +346,10 @@ export interface Messages {
   // Faz 15.0 — A1 / A2 Seviye Sekmeleri
   a1Level: string;
   a2Level: string;
+
+  // Faz 15.1 — Dil Denetimi Ek Anahtarları
+  previous: string;
+  slide: string;
 }
 
 /** Tüm çeviriler */
@@ -388,7 +392,7 @@ const messages: Record<Lang, Messages> = {
 
     footerText: "Rusça Öğren — Eğlenerek Öğren",
     footerTextExtra: "© 2026 Bu Proje Nwexy Tarafından Yapılmıştır. Tüm Hakları Saklıdır.",
-    footerPortfolio: "Portofolyom",
+    footerPortfolio: "Portföyüm",
 
     // SRS / Review
     todayReview: "Bugünün Tekrarı",
@@ -553,8 +557,8 @@ const messages: Record<Lang, Messages> = {
     goodDesc: "Biraz düşündüm ama doğru yaptım, yaklaşık bir hafta sonra gösterilecek.",
     easyDesc: "Anında bildim, bir ay sonra gösterilecek.",
     includeAllWords: "Tüm Kelimeleri Dahil Et",
-    includeAllWordsDesc: "Kilitli ünitelerin kelimelerini de tekrara dahil eder.",
-    includeAllWordsHelp: "Bu ayar açıkken, bir üniteye dahil olmasalar bile veritabanındaki tüm kelimeleri çalışabilirsiniz. Kapalıyken ise sadece ilgili ünitedeki kelimeler gösterilir.",
+    includeAllWordsDesc: "Tamamlanan ünitelerin örnek cümlelerindeki ekstra kelimeleri de tekrara dahil eder.",
+    includeAllWordsHelp: "Bu ayar açıkken, tamamlanan tüm A1 ve A2 ünitelerinin örnek cümlelerindeki ekstra kelimeler de tekrar havuzuna dahil edilir. Kapalıyken yalnızca ünitelerin ana kelimeleri gösterilir.",
     matchingLimitInfo: "Eşleştirme modu maks. 4 çift gösterir.",
 
     // Faz 11.3 — Ekstra kelime bağlamı
@@ -681,6 +685,10 @@ const messages: Record<Lang, Messages> = {
     // Faz 15.0 — A1 / A2 Seviye Sekmeleri
     a1Level: "A1 Seviyesi",
     a2Level: "A2 Seviyesi",
+
+    // Faz 15.1 — Dil Denetimi Ek Anahtarları
+    previous: "Önceki",
+    slide: "Slayt",
   },
 
   en: {
@@ -721,7 +729,7 @@ const messages: Record<Lang, Messages> = {
 
     footerText: "Learn Russian — Learn & Enjoy",
     footerTextExtra: "© 2026 This Project Was Made By Nwexy. All Rights Reserved.",
-    footerPortfolio: "My Portofolio",
+    footerPortfolio: "My Portfolio",
 
     // SRS / Review
     todayReview: "Today's Review",
@@ -886,8 +894,8 @@ const messages: Record<Lang, Messages> = {
     goodDesc: "Thought a bit but got it right, will be shown in about a week.",
     easyDesc: "Knew it instantly, will be shown in a month.",
     includeAllWords: "Include All Words",
-    includeAllWordsDesc: "Also include words from locked units in review.",
-    includeAllWordsHelp: "When enabled, you can practice all words in the database even if they are not on units lesson. When disabled, only words on the unit that are are shown.",
+    includeAllWordsDesc: "Also include extra words from example sentences of completed units in review.",
+    includeAllWordsHelp: "When enabled, extra words from example sentences of all completed A1 and A2 units are also included in the review pool. When disabled, only the main vocabulary words of units are shown.",
     matchingLimitInfo: "Matching mode shows max 4 pairs.",
 
     // Faz 11.3 — Ekstra kelime bağlamı
@@ -906,7 +914,7 @@ const messages: Record<Lang, Messages> = {
     faqTitle: "Frequently Asked Questions",
     faqSubtitle: "Frequently asked questions about the app and learning process",
     faqQ1: "Where should I start?",
-    faqA1: "Start with the alphabet and progress in units step by step. Follow the Unit Lessons -> Review Cycle -> Go To Practice try all of the question type -> Learn some grammar",
+    faqA1: "Start with the alphabet and progress through units step by step. Follow Unit Lessons -> Daily Review -> Practice all question types -> Study Grammar.",
     faqQ2: "Can I skip units?",
     faqA2: "Yes, when you click on a locked unit, you can confirm to unlock and access it directly.",
     faqQ3: "How do language settings work?",
@@ -916,7 +924,7 @@ const messages: Record<Lang, Messages> = {
     faqQ5: "How does Mistakes work?",
     faqA5: "Questions you answer incorrectly in tests or practice sessions are saved here. They remain until you answer them correctly.",
     faqQ6: "What is the difference between Practice and Test?",
-    faqA6: "Practice is an unlimited free study mode that does not require to complete a unit. Test is the exam you must pass to successfully complete the unit.",
+    faqA6: "Practice is an unlimited free study mode that does not complete a unit. Test is the exam you must pass to successfully complete the unit.",
     faqQ7: "How do I backup my data?",
     faqA7: "You can download a JSON file by clicking 'Export Data' in the Settings page, and restore it on another device using 'Import Data'.",
 
@@ -956,7 +964,7 @@ const messages: Record<Lang, Messages> = {
     welcomeTitle: "Welcome!",
     welcomeDesc: "Click on the units below to start learning.",
     progressTitle: "How to Progress?",
-    progressDesc: "Complete lessons, pass tests, and unlock new units, practice all modes and check your mistakes",
+    progressDesc: "Complete lessons, pass tests, and unlock new units. Practice all modes and check your mistakes.",
     reviewTitle: "Don't Forget to Review!",
     reviewDesc: "Check the Review section daily to retain what you've learned.",
     dismissGuide: "Dismiss Guide",
@@ -1014,6 +1022,10 @@ const messages: Record<Lang, Messages> = {
     // Faz 15.0 — A1 / A2 Level Tabs
     a1Level: "A1 Level",
     a2Level: "A2 Level",
+
+    // Faz 15.1 — Language Audit Additional Keys
+    previous: "Previous",
+    slide: "Slide",
   },
 };
 

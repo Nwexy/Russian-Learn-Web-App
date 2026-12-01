@@ -147,6 +147,66 @@
       "exampleTr": "Kışın ormanda şiddetli bir ayaz var.",
       "exampleEn": "In winter there is severe frost in the forest.",
       "tags": ["weather"]
+    },
+    {
+      "id": "wth-13",
+      "type": "word",
+      "ru": "радуга",
+      "tr": "gökkuşağı",
+      "en": "rainbow",
+      "pronunciationEn": "RA-doo-ga",
+      "exampleRu": "После летнего дождя на небе появилась радуга.",
+      "exampleTr": "Yaz yağmurundan sonra gökyüzünde gökkuşağı çıktı.",
+      "exampleEn": "After the summer rain, a rainbow appeared in the sky.",
+      "tags": ["weather"]
+    },
+    {
+      "id": "wth-14",
+      "type": "word",
+      "ru": "град",
+      "tr": "dolu",
+      "en": "hail",
+      "pronunciationEn": "GRAT",
+      "exampleRu": "Вчера вечером неожиданно пошел крупный град.",
+      "exampleTr": "Dün akşam aniden iri dolu yağdı.",
+      "exampleEn": "Yesterday evening heavy hail suddenly started falling.",
+      "tags": ["weather"]
+    },
+    {
+      "id": "wth-15",
+      "type": "word",
+      "ru": "влажность",
+      "tr": "nem",
+      "en": "humidity",
+      "pronunciationEn": "VLAZH-nast",
+      "exampleRu": "У моря летом всегда высокая влажность воздуха.",
+      "exampleTr": "Deniz kenarında yazın hava nemi her zaman yüksektir.",
+      "exampleEn": "By the sea, air humidity is always high in summer.",
+      "tags": ["weather"]
+    },
+    {
+      "id": "wth-16",
+      "type": "word",
+      "ru": "прохладно",
+      "tr": "serin",
+      "en": "cool / chilly",
+      "pronunciationEn": "pra-KHLA-dna",
+      "exampleRu": "Вечером на улице уже довольно прохладно.",
+      "exampleTr": "Akşam dışarısı artık oldukça serin.",
+      "exampleEn": "In the evening it is already quite cool outside.",
+      "tags": ["weather"]
+    },
+    {
+      "id": "wth-17",
+      "type": "word",
+      "ru": "пасмурно",
+      "tr": "kapalı / bulutlu",
+      "en": "overcast / cloudy",
+      "pronunciationEn": "PAS-moor-na",
+      "exampleRu": "Сегодня с самого утра на улице пасмурно.",
+      "exampleTr": "Bugün sabahtan beri hava kapalı.",
+      "exampleEn": "Today it has been overcast outside since early morning.",
+      "tags": ["weather"]
     }
   ]
 }

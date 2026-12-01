@@ -147,6 +147,78 @@
       "exampleTr": "Ağabeyim şu anda işte.",
       "exampleEn": "My older brother is at work right now.",
       "tags": ["city"]
+    },
+    {
+      "id": "city-13",
+      "type": "word",
+      "ru": "музей",
+      "tr": "müze",
+      "en": "museum",
+      "pronunciationEn": "moo-ZYEY",
+      "exampleRu": "В воскресенье мы пойдем в исторический музей.",
+      "exampleTr": "Pazar günü tarih müzesine gideceğiz.",
+      "exampleEn": "On Sunday we will go to the history museum.",
+      "tags": ["city", "places"]
+    },
+    {
+      "id": "city-14",
+      "type": "word",
+      "ru": "театр",
+      "tr": "tiyatro",
+      "en": "theater",
+      "pronunciationEn": "tye-A-tr",
+      "exampleRu": "Вечером наши друзья идут в Большой театр.",
+      "exampleTr": "Akşam arkadaşlarımız Bolşoy Tiyatrosu'na gidiyor.",
+      "exampleEn": "In the evening our friends are going to the Bolshoi Theater.",
+      "tags": ["city", "places"]
+    },
+    {
+      "id": "city-15",
+      "type": "word",
+      "ru": "стадион",
+      "tr": "stadyum",
+      "en": "stadium",
+      "pronunciationEn": "sta-dee-ON",
+      "exampleRu": "На новом стадионе сегодня пройдет важный футбольный матч.",
+      "exampleTr": "Yeni stadyumda bugün önemli bir futbol maçı yapılacak.",
+      "exampleEn": "An important football match will take place at the new stadium today.",
+      "tags": ["city", "places"]
+    },
+    {
+      "id": "city-16",
+      "type": "word",
+      "ru": "площадь",
+      "tr": "meydan",
+      "en": "square",
+      "pronunciationEn": "PLO-shchat",
+      "exampleRu": "Красная площадь является главным символом Москвы.",
+      "exampleTr": "Kızıl Meydan, Moskova'nın ana sembolüdür.",
+      "exampleEn": "Red Square is the main symbol of Moscow.",
+      "tags": ["city", "places"]
+    },
+    {
+      "id": "city-17",
+      "type": "word",
+      "ru": "мост",
+      "tr": "köprü",
+      "en": "bridge",
+      "pronunciationEn": "MOST",
+      "exampleRu": "Через эту широкую реку построен красивый каменный мост.",
+      "exampleTr": "Bu geniş nehrin üzerine güzel bir taş köprü inşa edilmiş.",
+      "exampleEn": "A beautiful stone bridge is built across this wide river.",
+      "tags": ["city", "places"]
+    },
+    {
+      "id": "city-18",
+      "type": "word",
+      "ru": "рынок",
+      "tr": "pazar / çarşı",
+      "en": "market",
+      "pronunciationEn": "RI-nak",
+      "exampleRu": "Каждую субботу мы покупаем свежие овощи на рынке.",
+      "exampleTr": "Her cumartesi pazardan taze sebze satın alırız.",
+      "exampleEn": "Every Saturday we buy fresh vegetables at the market.",
+      "tags": ["city", "places"]
     }
   ]
 }

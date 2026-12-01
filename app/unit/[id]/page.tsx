@@ -364,7 +364,7 @@ export default function UnitPage() {
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.35rem" }}>
                     <span className="unit-card-level">{gNote.level}</span>
                     <span style={{ fontSize: "0.8rem", color: "var(--accent)", fontWeight: 500 }}>
-                      {t.goToUnit} →
+                      {t.reviewGrammar} →
                     </span>
                   </div>
                   <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "0.25rem" }}>

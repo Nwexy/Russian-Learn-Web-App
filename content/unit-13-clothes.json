@@ -147,6 +147,66 @@
       "exampleTr": "Soğuk havada deri eldiven takarım.",
       "exampleEn": "I wear leather gloves in cold weather.",
       "tags": ["clothes"]
+    },
+    {
+      "id": "clothes-13",
+      "type": "word",
+      "ru": "свитер",
+      "tr": "kazak",
+      "en": "sweater",
+      "pronunciationEn": "SVEE-tyer",
+      "exampleRu": "Зимой я люблю носить теплый шерстяной свитер.",
+      "exampleTr": "Kışın sıcak tutan yün kazak giymeyi severim.",
+      "exampleEn": "In winter I love wearing a warm wool sweater.",
+      "tags": ["clothes"]
+    },
+    {
+      "id": "clothes-14",
+      "type": "word",
+      "ru": "шарф",
+      "tr": "atkı",
+      "en": "scarf",
+      "pronunciationEn": "SHARF",
+      "exampleRu": "Не забудь надеть теплый шарф в ветреную погоду.",
+      "exampleTr": "Rüzgarlı havada sıcak tutan atkını takmayı unutma.",
+      "exampleEn": "Do not forget to put on a warm scarf in windy weather.",
+      "tags": ["clothes"]
+    },
+    {
+      "id": "clothes-15",
+      "type": "word",
+      "ru": "брюки",
+      "tr": "pantolon",
+      "en": "trousers / pants",
+      "pronunciationEn": "BRYOO-kee",
+      "exampleRu": "Он купил новые черные брюки для работы в офисе.",
+      "exampleTr": "Ofiste çalışmak için yeni siyah bir pantolon satın aldı.",
+      "exampleEn": "He bought new black trousers for working in the office.",
+      "tags": ["clothes"]
+    },
+    {
+      "id": "clothes-16",
+      "type": "word",
+      "ru": "шорты",
+      "tr": "şort",
+      "en": "shorts",
+      "pronunciationEn": "SHOR-ti",
+      "exampleRu": "В жаркую летнюю погоду удобно носить легкие шорты.",
+      "exampleTr": "Sıcak yaz havasında hafif şort giymek rahattır.",
+      "exampleEn": "In hot summer weather it is comfortable to wear light shorts.",
+      "tags": ["clothes"]
+    },
+    {
+      "id": "clothes-17",
+      "type": "word",
+      "ru": "костюм",
+      "tr": "takım elbise",
+      "en": "suit",
+      "pronunciationEn": "kas-TYOOM",
+      "exampleRu": "На важную встречу директор надел строгий деловой костюм.",
+      "exampleTr": "Önemli toplantı için müdür resmi bir takım elbise giydi.",
+      "exampleEn": "For the important meeting the director wore a formal business suit.",
+      "tags": ["clothes"]
     }
   ]
 }

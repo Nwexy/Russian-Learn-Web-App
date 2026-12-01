@@ -147,6 +147,78 @@
       "exampleTr": "O çok iyi kalpli ve dürüst bir insandır.",
       "exampleEn": "He is a very kind and honest person.",
       "tags": ["people"]
+    },
+    {
+      "id": "fam13",
+      "type": "word",
+      "ru": "родители",
+      "tr": "ebeveynler / anne ve baba",
+      "en": "parents",
+      "pronunciationEn": "ra-DEE-tee-lee",
+      "exampleRu": "Мои родители живут в тихом зеленом городе.",
+      "exampleTr": "Anne ve babam sakin yeşil bir şehirde yaşıyor.",
+      "exampleEn": "My parents live in a quiet green city.",
+      "tags": ["family"]
+    },
+    {
+      "id": "fam14",
+      "type": "word",
+      "ru": "дети",
+      "tr": "çocuklar",
+      "en": "children",
+      "pronunciationEn": "DYE-tee",
+      "exampleRu": "Дети весело играют во дворе после школы.",
+      "exampleTr": "Çocuklar okuldan sonra bahçede neşeyle oynuyor.",
+      "exampleEn": "Children play happily in the yard after school.",
+      "tags": ["family"]
+    },
+    {
+      "id": "fam15",
+      "type": "word",
+      "ru": "муж",
+      "tr": "koca / eş (erkek)",
+      "en": "husband",
+      "pronunciationEn": "MOOZH",
+      "exampleRu": "Её муж работает врачом в городской больнице.",
+      "exampleTr": "Eşi şehir hastanesinde doktor olarak çalışıyor.",
+      "exampleEn": "Her husband works as a doctor at the city hospital.",
+      "tags": ["family"]
+    },
+    {
+      "id": "fam16",
+      "type": "word",
+      "ru": "жена",
+      "tr": "karı / eş (kadın)",
+      "en": "wife",
+      "pronunciationEn": "zhe-NA",
+      "exampleRu": "Его жена очень вкусно готовит ужин.",
+      "exampleTr": "Eşi çok lezzetli akşam yemeği pişiriyor.",
+      "exampleEn": "His wife cooks very delicious dinner.",
+      "tags": ["family"]
+    },
+    {
+      "id": "fam17",
+      "type": "word",
+      "ru": "дядя",
+      "tr": "amca / dayı",
+      "en": "uncle",
+      "pronunciationEn": "DYA-dya",
+      "exampleRu": "Мой дядя часто рассказывает интересные истории.",
+      "exampleTr": "Amcam sık sık ilginç hikayeler anlatır.",
+      "exampleEn": "My uncle often tells interesting stories.",
+      "tags": ["family"]
+    },
+    {
+      "id": "fam18",
+      "type": "word",
+      "ru": "тетя",
+      "tr": "hala / teyze",
+      "en": "aunt",
+      "pronunciationEn": "TYO-tya",
+      "exampleRu": "Наша тетя приедет к нам в гости завтра.",
+      "exampleTr": "Teyzemiz yarın bize misafirliğe gelecek.",
+      "exampleEn": "Our aunt will come to visit us tomorrow.",
+      "tags": ["family"]
     }
   ]
 }

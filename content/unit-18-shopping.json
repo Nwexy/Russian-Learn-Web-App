@@ -147,6 +147,67 @@
       "exampleTr": "Her ay daire kirası ve elektrik için zamanında ödeme yapmamız gerekiyor.",
       "exampleEn": "Every month we need to pay on time for the apartment and electricity.",
       "tags": ["shopping", "verb"]
+    },
+    {
+      "id": "shopping-13",
+      "type": "word",
+      "ru": "примерочная",
+      "tr": "soyunma kabini / deneme kabini",
+      "en": "fitting room / changing room",
+      "pronunciationEn": "pree-MYE-rach-na-ya",
+      "exampleRu": "Скажите, пожалуйста, где в этом магазине находится свободная примерочная для покупателей?",
+      "exampleTr": "Lütfen söyler misiniz, bu mağazada müşteriler için boş deneme kabini nerede bulunuyor?",
+      "exampleEn": "Please tell me, where is an available fitting room for customers in this store?",
+      "tags": ["shopping"]
+    },
+    {
+      "id": "shopping-14",
+      "type": "word",
+      "ru": "сдача",
+      "tr": "para üstü",
+      "en": "change (money)",
+      "pronunciationEn": "ZDA-cha",
+      "exampleRu": "Я оплатил покупку наличными деньгами, и кассир быстро выдал мне точную сдачу.",
+      "exampleTr": "Alışverişi nakit parayla ödedim ve kasiyer bana tam para üstünü hemen verdi.",
+      "exampleEn": "I paid for the purchase in cash, and the cashier quickly gave me the exact change.",
+      "tags": ["shopping", "money"]
+    },
+    {
+      "id": "shopping-15",
+      "type": "word",
+      "ru": "чек",
+      "tr": "fiş / makbuz",
+      "en": "receipt",
+      "pronunciationEn": "CHEK",
+      "exampleRu": "Пожалуйста, обязательно сохраните бумажный чек на случай обмена или возврата товара.",
+      "exampleTr": "Ürünü değiştirme veya iade etme ihtimaline karşı lütfen kağıt fişi mutlaka saklayın.",
+      "exampleEn": "Please be sure to keep the paper receipt in case of an exchange or return.",
+      "tags": ["shopping"]
+    },
+    {
+      "id": "shopping-16",
+      "type": "word",
+      "ru": "корзина",
+      "tr": "sepet / alışveriş sepeti",
+      "en": "basket / shopping cart",
+      "pronunciationEn": "kar-ZEE-na",
+      "exampleRu": "В супермаркете я положил свежий хлеб, молоко и спелые яблоки в свою корзину.",
+      "exampleTr": "Süpermarkette sepetime taze ekmek, süt ve olgun elmalar koydum.",
+      "exampleEn": "At the supermarket I put fresh bread, milk, and ripe apples into my basket.",
+      "tags": ["shopping"]
+    },
+    {
+      "id": "shopping-17",
+      "type": "word",
+      "ru": "очередь",
+      "tr": "kuyruk / sıra",
+      "en": "queue / line",
+      "pronunciationEn": "O-chee-ryet",
+      "exampleRu": "Вечером в пятницу перед кассой в продуктовом магазине собралась очень длинная очередь.",
+      "exampleTr": "Cuma akşamı marketteki kasanın önünde çok uzun bir kuyruk oluştu.",
+      "exampleEn": "On Friday evening a very long queue formed in front of the checkout at the grocery store.",
+      "tags": ["shopping"]
     }
   ]
 }
+

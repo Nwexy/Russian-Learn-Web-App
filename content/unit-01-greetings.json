@@ -355,6 +355,81 @@
         "phrase",
         "nezaket"
       ]
+    },
+    {
+      "id": "g25",
+      "type": "word",
+      "ru": "ничего",
+      "tr": "hiçbir şey / önemli değil",
+      "en": "nothing / it's nothing",
+      "pronunciationEn": "nee-chee-VO",
+      "exampleRu": "Ничего страшного, не переживайте.",
+      "exampleTr": "Önemli değil, endişelenmeyin.",
+      "exampleEn": "It's nothing to worry about, don't stress.",
+      "tags": [
+        "gunluk",
+        "nezaket"
+      ]
+    },
+    {
+      "id": "g26",
+      "type": "word",
+      "ru": "простите",
+      "tr": "affedersiniz / bağışlayın",
+      "en": "forgive me / excuse me",
+      "pronunciationEn": "pra-STEE-tye",
+      "exampleRu": "Простите, я не хотел вас беспокоить.",
+      "exampleTr": "Affedersiniz, sizi rahatsız etmek istemedim.",
+      "exampleEn": "Excuse me, I did not want to disturb you.",
+      "tags": [
+        "nezaket",
+        "resmi"
+      ]
+    },
+    {
+      "id": "g27",
+      "type": "word",
+      "ru": "добро пожаловать",
+      "tr": "hoş geldiniz",
+      "en": "welcome",
+      "pronunciationEn": "da-BRO pa-ZHA-la-vat",
+      "exampleRu": "Добро пожаловать в наш город!",
+      "exampleTr": "Şehrimize hoş geldiniz!",
+      "exampleEn": "Welcome to our city!",
+      "tags": [
+        "selamlasma",
+        "nezaket"
+      ]
+    },
+    {
+      "id": "g28",
+      "type": "word",
+      "ru": "удачи",
+      "tr": "bol şans / iyi şanslar",
+      "en": "good luck",
+      "pronunciationEn": "oo-DA-chee",
+      "exampleRu": "Удачи тебе на экзамене завтра!",
+      "exampleTr": "Yarınki sınavında sana bol şans!",
+      "exampleEn": "Good luck on your exam tomorrow!",
+      "tags": [
+        "gunluk",
+        "nezaket"
+      ]
+    },
+    {
+      "id": "g29",
+      "type": "word",
+      "ru": "всего хорошего",
+      "tr": "her şey gönlünüzce olsun / hoşça kalın",
+      "en": "all the best",
+      "pronunciationEn": "fsye-VO kha-RO-she-va",
+      "exampleRu": "Спасибо за встречу, всего хорошего!",
+      "exampleTr": "Görüşme için teşekkürler, her şey gönlünüzce olsun!",
+      "exampleEn": "Thank you for the meeting, all the best!",
+      "tags": [
+        "vedalasma",
+        "nezaket"
+      ]
     }
   ]
 }

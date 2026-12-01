@@ -147,6 +147,66 @@
       "exampleTr": "Limonlu çay içmek istiyorum.",
       "exampleEn": "I want to drink tea with lemon.",
       "tags": ["verb"]
+    },
+    {
+      "id": "v13",
+      "type": "word",
+      "ru": "брать",
+      "tr": "almak",
+      "en": "to take",
+      "pronunciationEn": "BRAT",
+      "exampleRu": "Я всегда беру с собой зонт в дождь.",
+      "exampleTr": "Yağmurda yanıma her zaman şemsiye alırım.",
+      "exampleEn": "I always take an umbrella with me in the rain.",
+      "tags": ["verb"]
+    },
+    {
+      "id": "v14",
+      "type": "word",
+      "ru": "давать",
+      "tr": "vermek",
+      "en": "to give",
+      "pronunciationEn": "da-VAT",
+      "exampleRu": "Учитель дает нам полезные советы на уроке.",
+      "exampleTr": "Öğretmen derste bize faydalı tavsiyeler veriyor.",
+      "exampleEn": "The teacher gives us useful advice in class.",
+      "tags": ["verb"]
+    },
+    {
+      "id": "v15",
+      "type": "word",
+      "ru": "спать",
+      "tr": "uyumak",
+      "en": "to sleep",
+      "pronunciationEn": "SPAT",
+      "exampleRu": "Я стараюсь спать восемь часов каждую ночь.",
+      "exampleTr": "Her gece sekiz saat uyumaya çalışıyorum.",
+      "exampleEn": "I try to sleep eight hours every night.",
+      "tags": ["verb"]
+    },
+    {
+      "id": "v16",
+      "type": "word",
+      "ru": "есть",
+      "tr": "yemek yemek",
+      "en": "to eat",
+      "pronunciationEn": "YEST",
+      "exampleRu": "Утром мы обычно едим кашу и фрукты.",
+      "exampleTr": "Sabahları genellikle yulaf lapası ve meyve yeriz.",
+      "exampleEn": "In the morning we usually eat porridge and fruit.",
+      "tags": ["verb"]
+    },
+    {
+      "id": "v17",
+      "type": "word",
+      "ru": "пить",
+      "tr": "içmek",
+      "en": "to drink",
+      "pronunciationEn": "PEET",
+      "exampleRu": "После спорта важно пить много чистой воды.",
+      "exampleTr": "Spordan sonra bol temiz su içmek önemlidir.",
+      "exampleEn": "After sports it is important to drink plenty of clean water.",
+      "tags": ["verb"]
     }
   ]
 }

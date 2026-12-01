@@ -169,8 +169,8 @@ export function HomeGuide() {
                       ? "w-6 h-1.5 sm:h-2 bg-accent shadow-xs shadow-accent/40"
                       : "w-1.5 sm:w-2 h-1.5 sm:h-2 bg-muted-foreground/30 hover:bg-muted-foreground/60"
                   }`}
-                  title={`Slayt ${idx + 1}`}
-                  aria-label={`Slide ${idx + 1}`}
+                  title={`${t.slide} ${idx + 1}`}
+                  aria-label={`${t.slide} ${idx + 1}`}
                 />
               );
             })}
@@ -182,8 +182,8 @@ export function HomeGuide() {
               type="button"
               onClick={() => swiperRef.current?.slidePrev()}
               className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border/80 bg-secondary/60 hover:bg-card hover:border-accent hover:text-accent text-muted-foreground flex items-center justify-center transition-all duration-150 shadow-2xs active:scale-90 cursor-pointer"
-              title="Önceki"
-              aria-label="Previous slide"
+              title={t.previous}
+              aria-label={t.previous}
             >
               <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
@@ -191,8 +191,8 @@ export function HomeGuide() {
               type="button"
               onClick={() => swiperRef.current?.slideNext()}
               className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border/80 bg-secondary/60 hover:bg-card hover:border-accent hover:text-accent text-muted-foreground flex items-center justify-center transition-all duration-150 shadow-2xs active:scale-90 cursor-pointer"
-              title="Sonraki"
-              aria-label="Next slide"
+              title={t.next}
+              aria-label={t.next}
             >
               <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>

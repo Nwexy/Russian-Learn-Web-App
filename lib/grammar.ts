@@ -24,6 +24,7 @@ import grammar15VerbAspect from "@/content/grammar/grammar-15-verb-aspect.json";
 import grammar16VerbsOfMotion from "@/content/grammar/grammar-16-verbs-of-motion.json";
 import grammar17Imperative from "@/content/grammar/grammar-17-imperative.json";
 import grammar18GenitivePlural from "@/content/grammar/grammar-18-genitive-plural.json";
+import grammar19Adverbs from "@/content/grammar/grammar-19-adverbs.json";
 
 /** Tüm gramer notları listesi */
 const GRAMMAR_NOTES: GrammarNote[] = [
@@ -45,6 +46,7 @@ const GRAMMAR_NOTES: GrammarNote[] = [
   grammar16VerbsOfMotion as GrammarNote,
   grammar17Imperative as GrammarNote,
   grammar18GenitivePlural as GrammarNote,
+  grammar19Adverbs as GrammarNote,
 ];
 
 /**

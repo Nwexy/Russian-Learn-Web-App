@@ -9,7 +9,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getAllUnits, getUnitTitle } from "@/lib/content";
+import { getAllUnits, getUnitTitle, extractExtraWords } from "@/lib/content";
 import { useLang } from "@/lib/lang-context";
 import { getMessages } from "@/lib/i18n";
 import { db } from "@/lib/db";
@@ -22,7 +22,8 @@ import { getAllGrammarProgress } from "@/lib/grammar-progress";
 import { FlagRu } from "@/components/icons/flag-icons";
 import { Lock, Map, CheckCircle2, Clock, Circle } from "lucide-react";
 import { RatingGuidePopover } from "@/components/rating-guide-popover";
-import { AlertDialog,
+import {
+  AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
@@ -102,8 +103,17 @@ export default function HomePage() {
             .equals("word")
             .toArray();
           const candidateItems = allItems.filter((item) => !isNumberItem(item));
+          const includeAllSetting = await db.settings.get("reviewAllWords");
+          const includeAll = includeAllSetting?.value === "true";
+          let pool = candidateItems;
+          if (includeAll) {
+            const extraWords = extractExtraWords(unlockedUnitIds, allItems).filter(
+              (item) => !isNumberItem(item)
+            );
+            pool = [...candidateItems, ...extraWords];
+          }
           const reviews: Review[] = await getAllReviews();
-          const due = getDueCards(candidateItems, reviews, new Date(), unlockedUnitIds);
+          const due = getDueCards(pool, reviews, new Date(), unlockedUnitIds);
           setDueCount(due.length);
         }
 
@@ -320,19 +330,17 @@ export default function HomePage() {
               role="tab"
               aria-selected={activeLevel === "A1"}
               onClick={() => setActiveLevel("A1")}
-              className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-                activeLevel === "A1"
+              className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all cursor-pointer ${activeLevel === "A1"
                   ? "bg-accent text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground hover:bg-card/60"
-              }`}
+                }`}
             >
               <span>{t.a1Level}</span>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                  activeLevel === "A1"
+                className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeLevel === "A1"
                     ? "bg-white/20 text-white"
                     : "bg-card text-muted-foreground border border-border/60"
-                }`}
+                  }`}
               >
                 {a1CompletedCount}/{a1Units.length}
               </span>
@@ -343,19 +351,17 @@ export default function HomePage() {
               role="tab"
               aria-selected={activeLevel === "A2"}
               onClick={() => setActiveLevel("A2")}
-              className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
-                activeLevel === "A2"
+              className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all cursor-pointer ${activeLevel === "A2"
                   ? "bg-accent text-white shadow-sm"
                   : "text-muted-foreground hover:text-foreground hover:bg-card/60"
-              }`}
+                }`}
             >
               <span>{t.a2Level}</span>
               <span
-                className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                  activeLevel === "A2"
+                className={`text-xs px-2 py-0.5 rounded-full font-bold ${activeLevel === "A2"
                     ? "bg-white/20 text-white"
                     : "bg-card text-muted-foreground border border-border/60"
-                }`}
+                  }`}
               >
                 {a2CompletedCount}/{a2Units.length}
               </span>
@@ -508,11 +514,10 @@ export default function HomePage() {
                       router.push(`/unit/${unit.id}`);
                     }
                   }}
-                  className={`w-full p-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${
-                    !isUnlocked
+                  className={`w-full p-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${!isUnlocked
                       ? "opacity-60 bg-muted/20 border-border/60 hover:opacity-85"
                       : "bg-card border-border hover:border-accent/60 hover:bg-secondary/50 active:scale-[0.99] shadow-xs"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center shrink-0">

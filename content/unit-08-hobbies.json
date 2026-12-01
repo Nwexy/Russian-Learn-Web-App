@@ -147,6 +147,66 @@
       "exampleTr": "Yemek yapma ona çok neşe getiriyor.",
       "exampleEn": "Cooking brings her much joy.",
       "tags": ["hobby"]
+    },
+    {
+      "id": "hob-13",
+      "type": "word",
+      "ru": "шахматы",
+      "tr": "satranç",
+      "en": "chess",
+      "pronunciationEn": "SHAKH-ma-ti",
+      "exampleRu": "Мой дедушка отлично играет в шахматы по вечерам.",
+      "exampleTr": "Dedem akşamları harika satranç oynar.",
+      "exampleEn": "My grandfather plays chess wonderfully in the evenings.",
+      "tags": ["hobby"]
+    },
+    {
+      "id": "hob-14",
+      "type": "word",
+      "ru": "велосипед",
+      "tr": "bisiklet",
+      "en": "bicycle",
+      "pronunciationEn": "vye-la-see-PYET",
+      "exampleRu": "В выходные мы катаемся на велосипеде в парке.",
+      "exampleTr": "Hafta sonları parkta bisiklet süreriz.",
+      "exampleEn": "On weekends we ride bicycles in the park.",
+      "tags": ["hobby", "sport"]
+    },
+    {
+      "id": "hob-15",
+      "type": "word",
+      "ru": "гитара",
+      "tr": "gitar",
+      "en": "guitar",
+      "pronunciationEn": "gee-TA-ra",
+      "exampleRu": "Мой друг учится играть на акустической гитаре.",
+      "exampleTr": "Arkadaşım akustik gitar çalmayı öğreniyor.",
+      "exampleEn": "My friend is learning to play the acoustic guitar.",
+      "tags": ["hobby", "music"]
+    },
+    {
+      "id": "hob-16",
+      "type": "word",
+      "ru": "пение",
+      "tr": "şarkı söyleme",
+      "en": "singing",
+      "pronunciationEn": "PYE-nee-ye",
+      "exampleRu": "Пение помогает ей снять усталость после работы.",
+      "exampleTr": "Şarkı söylemek işten sonra yorgunluğunu atmasına yardım ediyor.",
+      "exampleEn": "Singing helps her relieve fatigue after work.",
+      "tags": ["hobby", "music"]
+    },
+    {
+      "id": "hob-17",
+      "type": "word",
+      "ru": "рыбалка",
+      "tr": "balık tutma",
+      "en": "fishing",
+      "pronunciationEn": "ri-BAL-ka",
+      "exampleRu": "Папа и брат часто ездят на рыбалку летом.",
+      "exampleTr": "Babam ve ağabeyim yazın sık sık balık tutmaya gider.",
+      "exampleEn": "Dad and my brother often go fishing in summer.",
+      "tags": ["hobby"]
     }
   ]
 }

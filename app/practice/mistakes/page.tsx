@@ -624,7 +624,7 @@ export default function MistakesPage() {
                 speak(ru, "ru-RU");
               }
             }}
-            title="Dinle"
+            title={t.listen}
           >
             <span>{ru}</span>
             <SpeakButton text={ru} size="sm" />

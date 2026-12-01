@@ -4,6 +4,11 @@ Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
 ## 2026-12-01
+- Include All Words hatasi giderildi, tum A1 ve A2 uniteleri taraniyor.
+- Gramer tablolarinda sadece secili ceviri dilinin (TR/EN) sutunu gosteriliyor.
+- Tum unitelere (Sayilar haric) yeni kelimeler eklendi.
+- Doga ve Hayvanlar (A2) unitisi ile Zarflar gramer notu eklendi.
+- Kapsamli dil ve ceviri denetimi yapildi.
 - Ana sayfaya A1 ve A2 seviye sekmeleri eklendi.
 - Seyahat, Is, Duygular ve Alisveris uniteleri eklendi.
 - Fiil Aspekti, Hareket Fiilleri, Emir Kipi ve Genitif Cogul gramer notlari eklendi.

@@ -147,6 +147,78 @@
       "exampleTr": "Bugün internetimiz çok yavaş.",
       "exampleEn": "We have very slow internet today.",
       "tags": ["adjective"]
+    },
+    {
+      "id": "adj13",
+      "type": "word",
+      "ru": "дорогой",
+      "tr": "pahalı / değerli",
+      "en": "expensive / dear",
+      "pronunciationEn": "da-ra-GOY",
+      "exampleRu": "Этот ресторан в центре города слишком дорогой.",
+      "exampleTr": "Şehir merkezindeki bu restoran fazla pahalı.",
+      "exampleEn": "This restaurant in the city center is too expensive.",
+      "tags": ["adjective"]
+    },
+    {
+      "id": "adj14",
+      "type": "word",
+      "ru": "дешевый",
+      "tr": "ucuz",
+      "en": "cheap / inexpensive",
+      "pronunciationEn": "dee-SHO-viy",
+      "exampleRu": "На рынке можно купить дешевый свежий хлеб.",
+      "exampleTr": "Pazardan ucuz ve taze ekmek alınabilir.",
+      "exampleEn": "You can buy cheap fresh bread at the market.",
+      "tags": ["adjective"]
+    },
+    {
+      "id": "adj15",
+      "type": "word",
+      "ru": "умный",
+      "tr": "akıllı / zeki",
+      "en": "smart / clever",
+      "pronunciationEn": "OOM-niy",
+      "exampleRu": "Мой младший брат очень умный ученик.",
+      "exampleTr": "Küçük kardeşim çok akıllı bir öğrencidir.",
+      "exampleEn": "My younger brother is a very smart student.",
+      "tags": ["adjective"]
+    },
+    {
+      "id": "adj16",
+      "type": "word",
+      "ru": "глупый",
+      "tr": "aptal / saçma",
+      "en": "silly / foolish",
+      "pronunciationEn": "GLOO-piy",
+      "exampleRu": "Это была глупая ошибка на простом тесте.",
+      "exampleTr": "Basit bir testte yapılan saçma bir hataydı.",
+      "exampleEn": "That was a silly mistake on a simple test.",
+      "tags": ["adjective"]
+    },
+    {
+      "id": "adj17",
+      "type": "word",
+      "ru": "сильный",
+      "tr": "güçlü / kuvvetli",
+      "en": "strong",
+      "pronunciationEn": "SEEL-niy",
+      "exampleRu": "Сегодня на море дует очень сильный ветер.",
+      "exampleTr": "Bugün denizde çok güçlü bir rüzgar esiyor.",
+      "exampleEn": "Today a very strong wind is blowing on the sea.",
+      "tags": ["adjective"]
+    },
+    {
+      "id": "adj18",
+      "type": "word",
+      "ru": "слабый",
+      "tr": "zayıf / güçsüz",
+      "en": "weak",
+      "pronunciationEn": "SLA-biy",
+      "exampleRu": "В этой комнате очень слабый сигнал интернета.",
+      "exampleTr": "Bu odada internet sinyali çok zayıf.",
+      "exampleEn": "The internet signal is very weak in this room.",
+      "tags": ["adjective"]
     }
   ]
 }

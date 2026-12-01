@@ -147,6 +147,78 @@
       "exampleTr": "Onların çok aydınlık ve ferah bir dairesi var.",
       "exampleEn": "They have a very bright and cozy apartment.",
       "tags": ["house"]
+    },
+    {
+      "id": "house-13",
+      "type": "word",
+      "ru": "ванная",
+      "tr": "banyo",
+      "en": "bathroom",
+      "pronunciationEn": "VAN-na-ya",
+      "exampleRu": "В нашей новой квартире очень просторная ванная.",
+      "exampleTr": "Yeni dairemizde çok geniş bir banyo var.",
+      "exampleEn": "Our new apartment has a very spacious bathroom.",
+      "tags": ["house"]
+    },
+    {
+      "id": "house-14",
+      "type": "word",
+      "ru": "балкон",
+      "tr": "balkon",
+      "en": "balcony",
+      "pronunciationEn": "bal-KON",
+      "exampleRu": "Летом мы пьем утренний кофе на балконе.",
+      "exampleTr": "Yazın sabah kahvemizi balkonda içeriz.",
+      "exampleEn": "In summer we drink morning coffee on the balcony.",
+      "tags": ["house"]
+    },
+    {
+      "id": "house-15",
+      "type": "word",
+      "ru": "лифт",
+      "tr": "asansör",
+      "en": "elevator / lift",
+      "pronunciationEn": "LEEFT",
+      "exampleRu": "В этом высоком доме работает быстрый лифт.",
+      "exampleTr": "Bu yüksek binada hızlı bir asansör çalışıyor.",
+      "exampleEn": "A fast elevator operates in this tall building.",
+      "tags": ["house"]
+    },
+    {
+      "id": "house-16",
+      "type": "word",
+      "ru": "стена",
+      "tr": "duvar",
+      "en": "wall",
+      "pronunciationEn": "stye-NA",
+      "exampleRu": "На стене в гостиной висит красивая картина.",
+      "exampleTr": "Oturma odasındaki duvarda güzel bir tablo asılı.",
+      "exampleEn": "A beautiful painting hangs on the wall in the living room.",
+      "tags": ["house"]
+    },
+    {
+      "id": "house-17",
+      "type": "word",
+      "ru": "пол",
+      "tr": "zemin / yer",
+      "en": "floor",
+      "pronunciationEn": "POHL",
+      "exampleRu": "В спальне на полу лежит мягкий теплый ковер.",
+      "exampleTr": "Yatak odasında yerde yumuşak ve sıcak bir halı var.",
+      "exampleEn": "A soft warm rug lies on the floor in the bedroom.",
+      "tags": ["house"]
+    },
+    {
+      "id": "house-18",
+      "type": "word",
+      "ru": "зеркало",
+      "tr": "ayna",
+      "en": "mirror",
+      "pronunciationEn": "ZYER-ka-la",
+      "exampleRu": "В коридоре около двери стоит большое зеркало.",
+      "exampleTr": "Koridorda kapının yanında büyük bir ayna duruyor.",
+      "exampleEn": "A large mirror stands in the hallway near the door.",
+      "tags": ["house", "furniture"]
     }
   ]
 }

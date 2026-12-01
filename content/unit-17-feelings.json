@@ -147,6 +147,67 @@
       "exampleTr": "Lütfen benim için endişelenme, inişten hemen sonra seni arayacağım.",
       "exampleEn": "Please do not worry about me, I will call right after landing.",
       "tags": ["feelings", "verb"]
+    },
+    {
+      "id": "feelings-13",
+      "type": "word",
+      "ru": "гордость",
+      "tr": "gurur",
+      "en": "pride",
+      "pronunciationEn": "GOR-dast",
+      "exampleRu": "Родители испытали огромную гордость, когда их дочь успешно окончила университет.",
+      "exampleTr": "Ebeveynler kızları üniversiteyi başarıyla bitirdiğinde büyük bir gurur duydu.",
+      "exampleEn": "The parents felt tremendous pride when their daughter successfully graduated from university.",
+      "tags": ["feelings"]
+    },
+    {
+      "id": "feelings-14",
+      "type": "word",
+      "ru": "стыд",
+      "tr": "utanç",
+      "en": "shame / embarrassment",
+      "pronunciationEn": "STIT",
+      "exampleRu": "После грубых слов он почувствовал сильный стыд и сразу извинился перед другом.",
+      "exampleTr": "Kaba sözlerinden sonra büyük bir utanç duydu ve arkadaşından hemen özür diledi.",
+      "exampleEn": "After his rude words, he felt deep shame and immediately apologized to his friend.",
+      "tags": ["feelings"]
+    },
+    {
+      "id": "feelings-15",
+      "type": "word",
+      "ru": "ревность",
+      "tr": "kıskançlık",
+      "en": "jealousy",
+      "pronunciationEn": "RYEV-nast",
+      "exampleRu": "Необоснованная ревность часто мешает людям доверять друг другу и жить спокойно.",
+      "exampleTr": "Yersiz kıskançlık çoğu zaman insanların birbirine güvenmesini ve huzurla yaşamasını engeller.",
+      "exampleEn": "Unfounded jealousy often prevents people from trusting each other and living peacefully.",
+      "tags": ["feelings"]
+    },
+    {
+      "id": "feelings-16",
+      "type": "word",
+      "ru": "удивление",
+      "tr": "şaşkınlık",
+      "en": "surprise / astonishment",
+      "pronunciationEn": "oo-dee-VLYE-nee-ye",
+      "exampleRu": "На ее лице появилось искреннее удивление, когда друзья устроили неожиданный праздник.",
+      "exampleTr": "Arkadaşları sürpriz bir kutlama düzenlediğinde yüzünde samimi bir şaşkınlık belirdi.",
+      "exampleEn": "Genuine surprise appeared on her face when her friends threw an unexpected party.",
+      "tags": ["feelings"]
+    },
+    {
+      "id": "feelings-17",
+      "type": "word",
+      "ru": "надежда",
+      "tr": "umut",
+      "en": "hope",
+      "pronunciationEn": "na-DYEZH-da",
+      "exampleRu": "Даже в трудные времена важно никогда не терять светлую надежду на будущее.",
+      "exampleTr": "Zor zamanlarda bile geleceğe dair aydınlık umudu asla kaybetmemek önemlidir.",
+      "exampleEn": "Even in difficult times it is important never to lose bright hope for the future.",
+      "tags": ["feelings"]
     }
   ]
 }
+

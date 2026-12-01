@@ -68,10 +68,52 @@ function prepareShuffledExercises(exercises: MiniExercise[]): MiniExercise[] {
   });
 }
 
+/**
+ * Tablo sütun başlıklarının yalnızca Türkçe çeviriye ait olup olmadığını kontrol eder.
+ */
+function isTurkishOnlyColumn(headerTr: string, headerEn: string): boolean {
+  const hTr = headerTr.trim().toLocaleLowerCase("tr-TR");
+  const hEn = headerEn.trim().toLowerCase();
+  return (
+    hTr === "türkçe" ||
+    hTr.startsWith("türkçe ") ||
+    hEn === "turkish" ||
+    hEn.startsWith("turkish ")
+  );
+}
+
+/**
+ * Tablo sütun başlıklarının yalnızca İngilizce çeviriye ait olup olmadığını kontrol eder.
+ */
+function isEnglishOnlyColumn(headerTr: string, headerEn: string): boolean {
+  const hTr = headerTr.trim().toLocaleLowerCase("tr-TR");
+  const hEn = headerEn.trim().toLowerCase();
+  return (
+    hTr === "ingilizce" ||
+    hTr.startsWith("ingilizce ") ||
+    hEn === "english" ||
+    hEn.startsWith("english ")
+  );
+}
+
+/**
+ * Tekil "Anlam / Meaning" sütununu tespit eder; böylece hücre değeri translationLang'e göre gösterilir.
+ */
+function isMeaningColumn(headerTr: string, headerEn: string): boolean {
+  const hTr = headerTr.trim().toLocaleLowerCase("tr-TR");
+  const hEn = headerEn.trim().toLowerCase();
+  return (
+    hTr === "anlam" ||
+    hTr === "anlamı" ||
+    hEn === "meaning" ||
+    hEn === "translation"
+  );
+}
+
 export default function GrammarDetailPage() {
   const params = useParams<{ id: string }>();
   const note = getGrammarNote(params.id);
-  const { uiLang } = useLang();
+  const { uiLang, translationLang } = useLang();
   const t = getMessages(uiLang);
 
   const [progress, setProgress] = useState<GrammarProgress | null>(null);
@@ -207,26 +249,49 @@ export default function GrammarDetailPage() {
           }
 
           if (sec.type === "table") {
-            const headers = uiLang === "tr" ? sec.headersTr : sec.headersEn;
+            const rawHeaders = uiLang === "tr" ? sec.headersTr : sec.headersEn;
+            const visibleColumnIndices = rawHeaders
+              .map((_, idx) => idx)
+              .filter((idx) => {
+                const hTr = sec.headersTr[idx] ?? "";
+                const hEn = sec.headersEn[idx] ?? "";
+                if (translationLang === "en" && isTurkishOnlyColumn(hTr, hEn)) {
+                  return false;
+                }
+                if (translationLang === "tr" && isEnglishOnlyColumn(hTr, hEn)) {
+                  return false;
+                }
+                return true;
+              });
+
             return (
               <section key={secIdx} className="grammar-section">
                 <div className="grammar-table-container">
                   <table className="grammar-table">
                     <thead>
                       <tr>
-                        {headers.map((h, hIdx) => (
-                          <th key={hIdx}>{h}</th>
+                        {visibleColumnIndices.map((colIdx) => (
+                          <th key={colIdx}>{rawHeaders[colIdx]}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
                       {sec.rows.map((row, rIdx) => {
-                        const cells = uiLang === "tr" ? row.cellsTr : row.cellsEn;
+                        const uiCells = uiLang === "tr" ? row.cellsTr : row.cellsEn;
+                        const transCells =
+                          translationLang === "tr" ? row.cellsTr : row.cellsEn;
                         return (
                           <tr key={rIdx}>
-                            {cells.map((cell, cIdx) => (
-                              <td key={cIdx}>{cell}</td>
-                            ))}
+                            {visibleColumnIndices.map((colIdx) => {
+                              const hTr = sec.headersTr[colIdx] ?? "";
+                              const hEn = sec.headersEn[colIdx] ?? "";
+                              const cellValue =
+                                isMeaningColumn(hTr, hEn) &&
+                                transCells[colIdx] !== undefined
+                                  ? transCells[colIdx]
+                                  : uiCells[colIdx];
+                              return <td key={colIdx}>{cellValue}</td>;
+                            })}
                           </tr>
                         );
                       })}
@@ -252,7 +317,7 @@ export default function GrammarDetailPage() {
                 </h3>
                 <div className="grammar-examples-grid">
                   {sec.items.map((item, itemIdx) => {
-                    const translation = uiLang === "tr" ? item.tr : item.en;
+                    const translation = translationLang === "tr" ? item.tr : item.en;
                     const noteText = uiLang === "tr" ? item.noteTr : item.noteEn;
                     return (
                       <div key={itemIdx} className="grammar-example-card">

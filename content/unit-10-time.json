@@ -171,6 +171,66 @@
       "exampleTr": "O her zaman sadece doğruyu söyler.",
       "exampleEn": "He always speaks only the truth.",
       "tags": ["time"]
+    },
+    {
+      "id": "time-15",
+      "type": "word",
+      "ru": "секунда",
+      "tr": "saniye",
+      "en": "second",
+      "pronunciationEn": "sye-KOON-da",
+      "exampleRu": "Подождите одну секунду, я сейчас приду.",
+      "exampleTr": "Bir saniye bekleyin, hemen geliyorum.",
+      "exampleEn": "Wait one second, I am coming right now.",
+      "tags": ["time"]
+    },
+    {
+      "id": "time-16",
+      "type": "word",
+      "ru": "полдень",
+      "tr": "öğle vakti",
+      "en": "noon / midday",
+      "pronunciationEn": "POL-dyen",
+      "exampleRu": "В полдень мы обычно идем обедать вместе.",
+      "exampleTr": "Öğle vaktinde genellikle birlikte öğle yemeğine gideriz.",
+      "exampleEn": "At noon we usually go to have lunch together.",
+      "tags": ["time"]
+    },
+    {
+      "id": "time-17",
+      "type": "word",
+      "ru": "полночь",
+      "tr": "gece yarısı",
+      "en": "midnight",
+      "pronunciationEn": "POL-nach",
+      "exampleRu": "В полночь улицы города становятся совсем тихими.",
+      "exampleTr": "Gece yarısı şehrin sokakları tamamen sessizleşir.",
+      "exampleEn": "At midnight the city streets become completely quiet.",
+      "tags": ["time"]
+    },
+    {
+      "id": "time-18",
+      "type": "word",
+      "ru": "рано",
+      "tr": "erken",
+      "en": "early",
+      "pronunciationEn": "RA-na",
+      "exampleRu": "Я встаю очень рано каждый рабочий день.",
+      "exampleTr": "Her iş günü çok erken kalkarım.",
+      "exampleEn": "I wake up very early every workday.",
+      "tags": ["time"]
+    },
+    {
+      "id": "time-19",
+      "type": "word",
+      "ru": "поздно",
+      "tr": "geç",
+      "en": "late",
+      "pronunciationEn": "POZ-na",
+      "exampleRu": "Вчера вечером мы вернулись домой слишком поздно.",
+      "exampleTr": "Dün akşam eve çok geç döndük.",
+      "exampleEn": "Yesterday evening we returned home too late.",
+      "tags": ["time"]
     }
   ]
 }
