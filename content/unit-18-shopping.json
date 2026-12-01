@@ -1,0 +1,152 @@
+{
+  "id": "unit-18",
+  "titleTr": "Alışveriş ve Para",
+  "titleEn": "Shopping and Money",
+  "level": "A2",
+  "items": [
+    {
+      "id": "shopping-01",
+      "type": "word",
+      "ru": "деньги",
+      "tr": "para",
+      "en": "money",
+      "pronunciationEn": "DYEN'-gee",
+      "exampleRu": "Перед поездкой за границу я всегда откладываю деньги на непредвиденные расходы.",
+      "exampleTr": "Yurt dışına çıkmadan önce beklenmedik harcamalar için her zaman para ayırırım.",
+      "exampleEn": "Before traveling abroad, I always set aside money for unexpected expenses.",
+      "tags": ["shopping", "money"]
+    },
+    {
+      "id": "shopping-02",
+      "type": "word",
+      "ru": "рубль",
+      "tr": "ruble",
+      "en": "ruble",
+      "pronunciationEn": "ROOBL'",
+      "exampleRu": "Эта красивая книга о русской истории стоит ровно пятьсот рублей.",
+      "exampleTr": "Rus tarihi hakkındaki bu güzel kitap tam beş yüz ruble tutuyor.",
+      "exampleEn": "This beautiful book about Russian history costs exactly five hundred rubles.",
+      "tags": ["shopping", "money"]
+    },
+    {
+      "id": "shopping-03",
+      "type": "word",
+      "ru": "цена",
+      "tr": "fiyat",
+      "en": "price",
+      "pronunciationEn": "tse-NAH",
+      "exampleRu": "В этом большом магазине цена на свежие фрукты всегда очень разумная.",
+      "exampleTr": "Bu büyük mağazada taze meyvelerin fiyatı her zaman çok makuldür.",
+      "exampleEn": "In this large store the price for fresh fruit is always very reasonable.",
+      "tags": ["shopping"]
+    },
+    {
+      "id": "shopping-04",
+      "type": "word",
+      "ru": "скидка",
+      "tr": "indirim",
+      "en": "discount",
+      "pronunciationEn": "SKEED-ka",
+      "exampleRu": "Сегодня в торговом центре действует большая скидка на зимнюю одежду.",
+      "exampleTr": "Bugün alışveriş merkezinde kışlık kıyafetlerde büyük bir indirim geçerli.",
+      "exampleEn": "Today there is a big discount on winter clothes at the shopping mall.",
+      "tags": ["shopping"]
+    },
+    {
+      "id": "shopping-05",
+      "type": "word",
+      "ru": "касса",
+      "tr": "kasa",
+      "en": "checkout/cashier",
+      "pronunciationEn": "KAH-sa",
+      "exampleRu": "Вечером после работы около кассы в супермаркете часто бывает длинная очередь.",
+      "exampleTr": "Akşam işten sonra süpermarkette kasanın yanında sık sık uzun bir kuyruk olur.",
+      "exampleEn": "In the evening after work there is often a long line near the supermarket checkout.",
+      "tags": ["shopping", "place"]
+    },
+    {
+      "id": "shopping-06",
+      "type": "word",
+      "ru": "карта",
+      "tr": "kredi kartı",
+      "en": "credit card",
+      "pronunciationEn": "KAR-ta",
+      "exampleRu": "Скажите, пожалуйста, можно ли в вашем кафе оплатить заказ банковской картой?",
+      "exampleTr": "Lütfen söyler misiniz, kafenizde siparişi banka kartıyla ödemek mümkün mü?",
+      "exampleEn": "Could you please tell me if it is possible to pay for the order by bank card in your cafe?",
+      "tags": ["shopping", "money"]
+    },
+    {
+      "id": "shopping-07",
+      "type": "word",
+      "ru": "наличные",
+      "tr": "nakit",
+      "en": "cash",
+      "pronunciationEn": "na-LEECH-ni-ye",
+      "exampleRu": "У меня в кошельке остались только наличные, потому что я забыл карту дома.",
+      "exampleTr": "Kartımı evde unuttuğum için cüzdanımda sadece nakit kaldı.",
+      "exampleEn": "I only have cash left in my wallet because I forgot my card at home.",
+      "tags": ["shopping", "money"]
+    },
+    {
+      "id": "shopping-08",
+      "type": "word",
+      "ru": "дорого",
+      "tr": "pahalı",
+      "en": "expensive",
+      "pronunciationEn": "DO-ra-ga",
+      "exampleRu": "Это зимнее пальто выглядит отлично, но стоит слишком дорого для меня.",
+      "exampleTr": "Bu kışlık palto harika görünüyor ama benim için fazla pahalı.",
+      "exampleEn": "This winter coat looks great, but it costs too much for me.",
+      "tags": ["shopping", "adverb"]
+    },
+    {
+      "id": "shopping-09",
+      "type": "word",
+      "ru": "дешево",
+      "tr": "ucuz",
+      "en": "cheap",
+      "pronunciationEn": "DYO-she-va",
+      "exampleRu": "На местном рынке можно очень дешево купить свежие овощи и зелень.",
+      "exampleTr": "Yerel pazarda taze sebze ve yeşillikleri çok ucuza satın alabilirsiniz.",
+      "exampleEn": "At the local market you can buy fresh vegetables and herbs very cheaply.",
+      "tags": ["shopping", "adverb"]
+    },
+    {
+      "id": "shopping-10",
+      "type": "word",
+      "ru": "покупать",
+      "tr": "satın almak",
+      "en": "to buy",
+      "pronunciationEn": "pa-koo-PAHT'",
+      "exampleRu": "По выходным мы обычно ездим на рынок покупать продукты на всю неделю.",
+      "exampleTr": "Hafta sonları genellikle tüm haftanın gıda ürünlerini satın almak için pazara gideriz.",
+      "exampleEn": "On weekends we usually go to the market to buy groceries for the whole week.",
+      "tags": ["shopping", "verb"]
+    },
+    {
+      "id": "shopping-11",
+      "type": "word",
+      "ru": "продавать",
+      "tr": "satmak",
+      "en": "to sell",
+      "pronunciationEn": "pra-da-VAHT'",
+      "exampleRu": "В этом маленьком магазине на углу продают вкусный свежий хлеб каждое утро.",
+      "exampleTr": "Köşedeki bu küçük dükkanda her sabah lezzetli taze ekmek satıyorlar.",
+      "exampleEn": "In this small shop on the corner they sell delicious fresh bread every morning.",
+      "tags": ["shopping", "verb"]
+    },
+    {
+      "id": "shopping-12",
+      "type": "word",
+      "ru": "платить",
+      "tr": "ödemek",
+      "en": "to pay",
+      "pronunciationEn": "pla-TEET'",
+      "exampleRu": "Каждый месяц нам нужно вовремя платить за квартиру и за электричество.",
+      "exampleTr": "Her ay daire kirası ve elektrik için zamanında ödeme yapmamız gerekiyor.",
+      "exampleEn": "Every month we need to pay on time for the apartment and electricity.",
+      "tags": ["shopping", "verb"]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "id": "grammar-18-genitive-plural",
+  "level": "A2",
+  "titleTr": "İsimlerin Genitif Çoğulu",
+  "titleEn": "Genitive Plural of Nouns",
+  "summaryTr": "5 ve üzerindeki sayılarla, miktar kelimeleriyle (много, мало, сколько) ve 'yok' (нет) ifadesiyle kullanılan Genitif (İlgi Hali) Çoğul eklerini (-ов, -ев, -ей ve sıfır ek) öğrenin.",
+  "summaryEn": "Learn the Genitive Plural noun endings (-ов, -ев, -ей, and zero ending) used after numbers 5+, quantity words (много, мало, сколько), and negation (нет).",
+  "relatedUnits": [
+    "unit-18",
+    "unit-18-shopping"
+  ],
+  "sections": [
+    {
+      "type": "text",
+      "bodyTr": "Rusça'da Genitif Çoğul (Родительный падеж множественного числа) özellikle alışverişte, fiyat söylerken ve miktar belirtirken her gün kullanılır. Başlıca kullanım alanları:\n\n1. 5'ten 20'ye kadar olan sayılar ve 0, 5, 6, 7, 8, 9 ile biten sayılarla:\n- пять рублей (5 ruble), десять билетов (10 bilet), сто столов (100 masa), двадцать минут (20 dakika).\n*(Not: 1 ile bitenler nominatif tekil -> 21 рубль; 2, 3, 4 ile bitenler genitif tekil -> 2 рубля, 4 билета).* \n\n2. Miktar sözcüklerinden sonra (много - çok, мало - az, сколько - kaç tane, несколько - birkaç):\n- Сколько стоит пять билетов? (5 bilet ne kadar?), У меня мало денег. (Az param var.), В магазине много скидок. (Mağazada çok indirim var.)\n\n3. Çoğul nesnelerin yokluğunu bildirirken («нет» + Genitif Çoğul):\n- В кошельке нет наличных денег. (Cüzdanda nakit para yok.), Сегодня в гостинице нет свободных мест. (Bugün otelde boş yer yok.)",
+      "bodyEn": "In Russian, the Genitive Plural (Родительный падеж множественного числа) is essential for shopping, prices, quantities, and expressing absence. Main uses:\n\n1. After numbers 5 through 20 and numbers ending in 0, 5, 6, 7, 8, or 9:\n- пять рублей (5 rubles), десять билетов (10 tickets), сто столов (100 tables), двадцать минут (20 minutes).\n*(Note: numbers ending in 1 take Nominative Singular -> 21 рубль; numbers ending in 2, 3, 4 take Genitive Singular -> 2 рубля, 4 билета).*\n\n2. After quantity adverbs (много - many/much, мало - few/little, сколько - how many, несколько - several):\n- Сколько стоит пять билетов? (How much are 5 tickets?), У меня мало денег. (I have little money.), В магазине много скидок. (There are many discounts in the store.)\n\n3. Expressing the absence of plural things («нет» + Genitive Plural):\n- В кошельке нет наличных денег. (There is no cash in the wallet.), Сегодня в гостинице нет свободных мест. (There are no free rooms in the hotel today.)"
+    },
+    {
+      "type": "text",
+      "bodyTr": "Genitif Çoğul Ekleri Cinsiyete Göre 3 Temel Grupta Toplanır:\n\n1. -ов / -ев (Çoğunlukla sert ünsüz veya -й ile biten eril isimler):\n- стол -> столов, билет -> билетов, чемодан -> чемоданов, магазин -> магазинов.\n- музей -> музеев (ünsüz yerine -й ile bittiği için -ев).\n\n2. -ей (ж, ш, щ, ч veya -ь ile biten eril ve dişil isimler):\n- рубль -> рублей, врач -> врачей, учитель -> учителей, ночь -> ночей, площадь -> площадей.\n\n3. Sıfır Ek — Ø (Sondaki -а / -о düşer; çoğu dişil ve nötr isim):\n- книга -> книг, цена -> цен, карта -> карт, минута -> минут, место -> мест, дело -> дел.\n- Eğer son harf düşünce iki ünsüz yan yana kalırsa araya 'о' veya 'е' kaçak ünlüsü girer:\n  окно -> окон, скидка -> скидок, деньги -> денег, чашка -> чашек.\n- -ия / -ие ile bitenler -ий olur: экскурсия -> экскурсий, здание -> зданий.\n- Düzensiz önemli çoğullar: человек -> человек (пять человек), друг -> друзей, ребенок -> детей.",
+      "bodyEn": "Genitive Plural endings fall into three main patterns based on the singular ending:\n\n1. -ов / -ев (most masculine nouns ending in a hard consonant or -й):\n- стол -> столов, билет -> билетов, чемодан -> чемоданов, магазин -> магазинов.\n- музей -> музеев (ending in -й takes -ев).\n\n2. -ей (masculine/feminine nouns ending in ж, ш, щ, ч, or soft sign -ь):\n- рубль -> рублей, врач -> врачей, учитель -> учителей, ночь -> ночей, площадь -> площадей.\n\n3. Zero Ending — Ø (drop final -а / -о; most feminine and neuter nouns):\n- книга -> книг, цена -> цен, карта -> карт, минута -> минут, место -> мест, дело -> дел.\n- When dropping the vowel leaves a consonant cluster, insert a fleeting vowel 'о' or 'е':\n  окно -> окон, скидка -> скидок, деньги -> денег, чашка -> чашек.\n- Nouns ending in -ия / -ие become -ий: экскурсия -> экскурсий, здание -> зданий.\n- Key irregulars: человек -> человек (пять человек), друг -> друзей, ребенок -> детей."
+    },
+    {
+      "type": "table",
+      "headersTr": [
+        "Tekil Sonu / Cinsiyet",
+        "Genitif Çoğul Eki",
+        "Tekil -> Genitif Çoğul",
+        "Örnek İfade"
+      ],
+      "headersEn": [
+        "Singular Ending / Gender",
+        "Genitive Plural Ending",
+        "Singular -> Genitive Plural",
+        "Example Phrase"
+      ],
+      "rows": [
+        {
+          "cellsTr": ["Eril (sert ünsüz)", "-ов", "стол -> столов, билет -> билетов", "пять билетов"],
+          "cellsEn": ["Masculine (hard consonant)", "-ов", "стол -> столов, билет -> билетов", "пять билетов"]
+        },
+        {
+          "cellsTr": ["Eril (-й)", "-ев", "музей -> музеев", "много музеев"],
+          "cellsEn": ["Masculine (-й)", "-ев", "музей -> музеев", "много музеев"]
+        },
+        {
+          "cellsTr": ["Eril/Dişil (-ь, ж, ш, ч, щ)", "-ей", "рубль -> рублей, врач -> врачей", "пятьсот рублей"],
+          "cellsEn": ["Masc./Fem. (-ь, ж, ш, ч, щ)", "-ей", "рубль -> рублей, врач -> врачей", "пятьсот рублей"]
+        },
+        {
+          "cellsTr": ["Dişil (-а)", "Sıfır ek (Ø)", "книга -> книг, цена -> цен", "десять книг"],
+          "cellsEn": ["Feminine (-а)", "Zero ending (Ø)", "книга -> книг, цена -> цен", "десять книг"]
+        },
+        {
+          "cellsTr": ["Nötr (-о)", "Sıfır ek (Ø / kaçak ünlü)", "окно -> окон, место -> мест", "много окон"],
+          "cellsEn": ["Neuter (-о)", "Zero ending (Ø / fleeting)", "окно -> окон, место -> мест", "много окон"]
+        },
+        {
+          "cellsTr": ["Kaçak ünlülü (-ка / çoğul)", "о / е eklenir", "скидка -> скидок, деньги -> денег", "нет денег, много скидок"],
+          "cellsEn": ["Fleeting vowel (-ка / plural)", "insert о / е", "скидка -> скидок, деньги -> денег", "нет денег, много скидок"]
+        },
+        {
+          "cellsTr": ["Dişil/Nötr (-ия / -ие)", "-ий", "экскурсия -> экскурсий", "несколько экскурсий"],
+          "cellsEn": ["Fem./Neut. (-ия / -ие)", "-ий", "экскурсия -> экскурсий", "несколько экскурсий"]
+        }
+      ]
+    },
+    {
+      "type": "examples",
+      "items": [
+        {
+          "ru": "Эта интересная книга о Москве стоит ровно шестьсот рублей.",
+          "tr": "Moskova hakkındaki bu ilginç kitap tam altı yüz ruble tutuyor.",
+          "en": "This interesting book about Moscow costs exactly six hundred rubles.",
+          "noteTr": "600 + рубль (-ь) -> рублей",
+          "noteEn": "600 + рубль (-ь) -> рублей"
+        },
+        {
+          "ru": "У меня сейчас нет наличных денег, поэтому я заплачу картой на кассе.",
+          "tr": "Şu an nakit param yok, bu yüzden kasada kartla ödeyeceğim.",
+          "en": "I do not have cash right now, so I will pay by card at the checkout.",
+          "noteTr": "нет + деньги -> денег (kaçak 'е')",
+          "noteEn": "нет + деньги -> денег (fleeting 'е')"
+        },
+        {
+          "ru": "В этом большом торговом центре сейчас много сезонных скидок на одежду.",
+          "tr": "Bu büyük alışveriş merkezinde şu anda kıyafetlerde çok sezonluk indirim var.",
+          "en": "In this large shopping center there are currently many seasonal discounts on clothes.",
+          "noteTr": "много + скидка -> скидок (kaçak 'о')",
+          "noteEn": "много + скидка -> скидок (fleeting 'о')"
+        },
+        {
+          "ru": "В нашей светлой комнате есть четыре больших стола и шесть широких окон.",
+          "tr": "Aydınlık odamızda dört büyük masa ve altı geniş pencere var.",
+          "en": "In our bright room there are four big tables and six wide windows.",
+          "noteTr": "6 + окно -> окон (kaçak 'о')",
+          "noteEn": "6 + окно -> окон (fleeting 'о')"
+        },
+        {
+          "ru": "Сколько книг вы успели прочитать за прошлый учебный год?",
+          "tr": "Geçen eğitim yılında kaç kitap okuyup bitirmeyi başardınız?",
+          "en": "How many books did you manage to read over the last academic year?",
+          "noteTr": "сколько + книга -> книг (sıfır ek)",
+          "noteEn": "сколько + книга -> книг (zero ending)"
+        },
+        {
+          "ru": "В новом офисе работает много опытных врачей, инженеров и учителей.",
+          "tr": "Yeni ofiste çok sayıda deneyimli doktor, mühendis ve öğretmen çalışıyor.",
+          "en": "Many experienced doctors, engineers, and teachers work in the new office.",
+          "noteTr": "врач -> врачей, инженер -> инженеров, учитель -> учителей",
+          "noteEn": "врач -> врачей, инженер -> инженеров, учитель -> учителей"
+        }
+      ]
+    }
+  ],
+  "miniExercises": [
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Эта куртка стоит пять тысяч ... (рубль).» Boşluğa hangi Genitif Çoğul formu gelmelidir?",
+      "questionEn": "«Эта куртка стоит пять тысяч ... (рубль).» Which Genitive Plural form fits?",
+      "optionsTr": ["рублов", "рублей", "рубля", "рубль"],
+      "optionsEn": ["рублов", "рублей", "рубля", "рубль"],
+      "correctIndex": 1,
+      "explanationTr": "'рубль' yumuşatma işareti (-ь) ile bittiği için Genitif Çoğul eki -ей olur: «рублей».",
+      "explanationEn": "'рубль' ends in a soft sign (-ь), so its Genitive Plural takes -ей: «рублей»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Извините, у меня совсем нет ... (деньги) с собой.» Doğru form hangisidir?",
+      "questionEn": "«Извините, у меня совсем нет ... (деньги) с собой.» Which form is correct?",
+      "optionsTr": ["деньгов", "деньгей", "денег", "деньги"],
+      "optionsEn": ["деньгов", "деньгей", "денег", "деньги"],
+      "correctIndex": 2,
+      "explanationTr": "'нет' (yok) kelimesinden sonra 'деньги' kelimesi kaçak 'е' alarak «денег» olur.",
+      "explanationEn": "After 'нет', 'деньги' takes a fleeting 'е' in Genitive Plural: «денег»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«В библиотеке очень много интересных ... (книга).» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«В библиотеке очень много интересных ... (книга).» Which form completes the sentence?",
+      "optionsTr": ["книгов", "книг", "книгей", "книги"],
+      "optionsEn": ["книгов", "книг", "книгей", "книги"],
+      "correctIndex": 1,
+      "explanationTr": "-а ile biten dişil isimlerde Genitif Çoğulda -а düşer (sıfır ek): книга -> «книг».",
+      "explanationEn": "Feminine nouns ending in -а drop the -а (zero ending): книга -> «книг»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«В зале ресторана стоит десять больших ... (стол).» Doğru seçenek hangisidir?",
+      "questionEn": "«В зале ресторана стоит десять больших ... (стол).» Which option is correct?",
+      "optionsTr": ["столы", "столей", "столов", "стола"],
+      "optionsEn": ["столы", "столей", "столов", "стола"],
+      "correctIndex": 2,
+      "explanationTr": "Sert ünsüzle biten eril isimler 5+ sayılardan sonra -ов alır: стол -> «столов».",
+      "explanationEn": "Hard-stem masculine nouns take -ов after numbers 5+: стол -> «столов»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«В этом новом здании очень много больших ... (окно).» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«В этом новом здании очень много больших ... (окно).» Which form fits?",
+      "optionsTr": ["окнов", "окн", "окон", "окней"],
+      "optionsEn": ["окнов", "окн", "окон", "окней"],
+      "correctIndex": 2,
+      "explanationTr": "'окно' nötr isminde -о düşer ve к-н arasına kaçak 'о' girer: «окон».",
+      "explanationEn": "In the neuter noun 'окно', final -о drops and a fleeting 'о' is inserted: «окон»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Сегодня в магазине действует много ... (скидка) на товары.» Doğru form hangisidir?",
+      "questionEn": "«Сегодня в магазине действует много ... (скидка) на товары.» Which form is correct?",
+      "optionsTr": ["скидков", "скидок", "скидк", "скидки"],
+      "optionsEn": ["скидков", "скидок", "скидк", "скидки"],
+      "correctIndex": 1,
+      "explanationTr": "'скидка' (-ка ile biten dişil isim) Genitif Çoğulda kaçak 'о' alır: «скидок».",
+      "explanationEn": "'скидка' drops -а and inserts a fleeting 'о' before -к: «скидок»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Сколько ... (билет) нам нужно купить на завтрашний поезд?» Hangisi doğrudur?",
+      "questionEn": "«Сколько ... (билет) нам нужно купить на завтрашний поезд?» Which form is correct?",
+      "optionsTr": ["билетов", "билета", "билеты", "билетей"],
+      "optionsEn": ["билетов", "билета", "билеты", "билетей"],
+      "correctIndex": 0,
+      "explanationTr": "'Сколько' (kaç tane) kelimesinden sonra Genitif Çoğul kullanılır: билет -> «билетов».",
+      "explanationEn": "'Сколько' (how many) requires Genitive Plural: билет -> «билетов»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«В этой городской больнице работает много хороших ... (врач).» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«В этой городской больнице работает много хороших ... (врач).» Which form fits?",
+      "optionsTr": ["врачов", "врачев", "врачей", "врачи"],
+      "optionsEn": ["врачов", "врачев", "врачей", "врачи"],
+      "correctIndex": 2,
+      "explanationTr": "ж, ш, щ, ч ile biten isimler Genitif Çoğulda -ей eki alır: врач -> «врачей».",
+      "explanationEn": "Nouns ending in ж, ш, щ, or ч take -ей in the Genitive Plural: врач -> «врачей»."
+    }
+  ]
+}

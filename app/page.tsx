@@ -58,7 +58,14 @@ export default function HomePage() {
   const [selectedLockedUnitId, setSelectedLockedUnitId] = useState<string | null>(null);
   const [unlockDialogOpen, setUnlockDialogOpen] = useState<boolean>(false);
   const [mobileJumpOpen, setMobileJumpOpen] = useState<boolean>(false);
+  const [activeLevel, setActiveLevel] = useState<"A1" | "A2">("A1");
   const [loading, setLoading] = useState(true);
+
+  const a1Units = units.filter((u) => u.level === "A0" || u.level === "A1");
+  const a2Units = units.filter((u) => u.level === "A2");
+  const displayedUnits = activeLevel === "A1" ? a1Units : a2Units;
+  const a1CompletedCount = a1Units.filter((u) => unitStatuses[u.id] === "completed").length;
+  const a2CompletedCount = a2Units.filter((u) => unitStatuses[u.id] === "completed").length;
 
   const handleLockedClick = (unitId: string) => {
     setSelectedLockedUnitId(unitId);
@@ -301,14 +308,69 @@ export default function HomePage() {
           );
         })()}
 
-        {units.length === 0 ? (
+        {/* Seviye sekmeleri (A1 / A2) */}
+        {units.length > 0 && (
+          <div
+            role="tablist"
+            aria-label={t.level}
+            className="grid grid-cols-2 gap-2 p-1.5 mb-5 rounded-xl bg-secondary/70 border border-border"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeLevel === "A1"}
+              onClick={() => setActiveLevel("A1")}
+              className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                activeLevel === "A1"
+                  ? "bg-accent text-white shadow-sm"
+                  : "text-muted-foreground hover:text-foreground hover:bg-card/60"
+              }`}
+            >
+              <span>{t.a1Level}</span>
+              <span
+                className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                  activeLevel === "A1"
+                    ? "bg-white/20 text-white"
+                    : "bg-card text-muted-foreground border border-border/60"
+                }`}
+              >
+                {a1CompletedCount}/{a1Units.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeLevel === "A2"}
+              onClick={() => setActiveLevel("A2")}
+              className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                activeLevel === "A2"
+                  ? "bg-accent text-white shadow-sm"
+                  : "text-muted-foreground hover:text-foreground hover:bg-card/60"
+              }`}
+            >
+              <span>{t.a2Level}</span>
+              <span
+                className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                  activeLevel === "A2"
+                    ? "bg-white/20 text-white"
+                    : "bg-card text-muted-foreground border border-border/60"
+                }`}
+              >
+                {a2CompletedCount}/{a2Units.length}
+              </span>
+            </button>
+          </div>
+        )}
+
+        {displayedUnits.length === 0 ? (
           <div className="empty-state">
             <div className="empty-state-icon">--</div>
             <p className="empty-state-text">{t.noContent}</p>
           </div>
         ) : (
           <div className="units-list">
-            {units.map((unit) => {
+            {displayedUnits.map((unit) => {
               const status = unitStatuses[unit.id] || "notStarted";
               const isUnlocked = isUnitUnlocked(unit.id, units, allProgress);
 

@@ -342,6 +342,10 @@ export interface Messages {
   raceTie: string;
   raceRussian: string;
   raceEnglish: string;
+
+  // Faz 15.0 — A1 / A2 Seviye Sekmeleri
+  a1Level: string;
+  a2Level: string;
 }
 
 /** Tüm çeviriler */
@@ -673,6 +677,10 @@ const messages: Record<Lang, Messages> = {
     raceTie: "BERABERE",
     raceRussian: "RU Rusça",
     raceEnglish: "EN İngilizce",
+
+    // Faz 15.0 — A1 / A2 Seviye Sekmeleri
+    a1Level: "A1 Seviyesi",
+    a2Level: "A2 Seviyesi",
   },
 
   en: {
@@ -1002,6 +1010,10 @@ const messages: Record<Lang, Messages> = {
     raceTie: "TIE",
     raceRussian: "RU Russian",
     raceEnglish: "EN English",
+
+    // Faz 15.0 — A1 / A2 Level Tabs
+    a1Level: "A1 Level",
+    a2Level: "A2 Level",
   },
 };
 

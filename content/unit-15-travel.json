@@ -1,0 +1,152 @@
+{
+  "id": "unit-15",
+  "titleTr": "Seyahat ve Ulaşım",
+  "titleEn": "Travel and Transport",
+  "level": "A2",
+  "items": [
+    {
+      "id": "travel-01",
+      "type": "word",
+      "ru": "поезд",
+      "tr": "tren",
+      "en": "train",
+      "pronunciationEn": "PO-yezd",
+      "exampleRu": "Мы хотим поехать в Москву на скором поезде завтра.",
+      "exampleTr": "Yarın hızlı trenle Moskova'ya gitmek istiyoruz.",
+      "exampleEn": "We want to travel to Moscow by express train tomorrow.",
+      "tags": ["travel", "transport"]
+    },
+    {
+      "id": "travel-02",
+      "type": "word",
+      "ru": "самолет",
+      "tr": "uçak",
+      "en": "airplane",
+      "pronunciationEn": "sa-ma-LYOT",
+      "exampleRu": "Наш самолет вылетает из Стамбула рано утром в субботу.",
+      "exampleTr": "Uçağımız cumartesi günü sabah erkenden İstanbul'dan kalkıyor.",
+      "exampleEn": "Our airplane departs from Istanbul early Saturday morning.",
+      "tags": ["travel", "transport"]
+    },
+    {
+      "id": "travel-03",
+      "type": "word",
+      "ru": "билет",
+      "tr": "bilet",
+      "en": "ticket",
+      "pronunciationEn": "bee-LYET",
+      "exampleRu": "Я заранее купил электронный билет на поезд через интернет.",
+      "exampleTr": "İnternet üzerinden tren için önceden elektronik bilet aldım.",
+      "exampleEn": "I bought an electronic train ticket online in advance.",
+      "tags": ["travel"]
+    },
+    {
+      "id": "travel-04",
+      "type": "word",
+      "ru": "аэропорт",
+      "tr": "havalimanı",
+      "en": "airport",
+      "pronunciationEn": "a-eh-ra-PORT",
+      "exampleRu": "Пассажиры должны приехать в аэропорт за два часа до вылета.",
+      "exampleTr": "Yolcular kalkıştan iki saat önce havalimanına varmalıdır.",
+      "exampleEn": "Passengers should arrive at the airport two hours before departure.",
+      "tags": ["travel", "place"]
+    },
+    {
+      "id": "travel-05",
+      "type": "word",
+      "ru": "вокзал",
+      "tr": "tren garı",
+      "en": "train station",
+      "pronunciationEn": "vak-ZAHL",
+      "exampleRu": "Такси быстро довезло нас до центрального вокзала перед отправлением.",
+      "exampleTr": "Taksi kalkıştan önce bizi hızla merkez tren garına götürdü.",
+      "exampleEn": "The taxi quickly took us to the central train station before departure.",
+      "tags": ["travel", "place"]
+    },
+    {
+      "id": "travel-06",
+      "type": "word",
+      "ru": "чемодан",
+      "tr": "bavul",
+      "en": "suitcase",
+      "pronunciationEn": "che-ma-DAHN",
+      "exampleRu": "Этот тяжелый чемодан нужно сдать в багаж на стойке регистрации.",
+      "exampleTr": "Bu ağır bavulu check-in bankosunda bagaja teslim etmek gerekiyor.",
+      "exampleEn": "This heavy suitcase needs to be checked in at the desk.",
+      "tags": ["travel"]
+    },
+    {
+      "id": "travel-07",
+      "type": "word",
+      "ru": "паспорт",
+      "tr": "pasaport",
+      "en": "passport",
+      "pronunciationEn": "PAHS-part",
+      "exampleRu": "Пожалуйста, всегда проверяйте свой паспорт перед выходом из дома.",
+      "exampleTr": "Lütfen evden çıkmadan önce pasaportunuzu her zaman kontrol edin.",
+      "exampleEn": "Please always check your passport before leaving home.",
+      "tags": ["travel", "document"]
+    },
+    {
+      "id": "travel-08",
+      "type": "word",
+      "ru": "гостиница",
+      "tr": "otel",
+      "en": "hotel",
+      "pronunciationEn": "gas-TEE-nee-tsa",
+      "exampleRu": "Мы забронировали уютную гостиницу в самом центре старого города.",
+      "exampleTr": "Eski şehrin tam merkezinde rahat bir otel rezerve ettik.",
+      "exampleEn": "We booked a cozy hotel right in the center of the old town.",
+      "tags": ["travel", "place"]
+    },
+    {
+      "id": "travel-09",
+      "type": "word",
+      "ru": "экскурсия",
+      "tr": "tur/gezi",
+      "en": "excursion/tour",
+      "pronunciationEn": "eks-KOOR-see-ya",
+      "exampleRu": "Завтра утром у нашей группы будет интересная экскурсия по музею.",
+      "exampleTr": "Yarın sabah grubumuzun müzede ilginç bir gezisi olacak.",
+      "exampleEn": "Tomorrow morning our group will have an interesting tour of the museum.",
+      "tags": ["travel"]
+    },
+    {
+      "id": "travel-10",
+      "type": "word",
+      "ru": "карта",
+      "tr": "harita",
+      "en": "map",
+      "pronunciationEn": "KAR-ta",
+      "exampleRu": "Туристы открыли карту города, чтобы найти дорогу к площади.",
+      "exampleTr": "Turistler meydana giden yolu bulmak için şehir haritasını açtılar.",
+      "exampleEn": "The tourists opened the city map to find the way to the square.",
+      "tags": ["travel"]
+    },
+    {
+      "id": "travel-11",
+      "type": "word",
+      "ru": "отдыхать",
+      "tr": "dinlenmek",
+      "en": "to rest/vacation",
+      "pronunciationEn": "at-di-KHAT'",
+      "exampleRu": "Каждое лето наша семья любит отдыхать на берегу Черного моря.",
+      "exampleTr": "Her yaz ailemiz Karadeniz kıyısında dinlenmeyi sever.",
+      "exampleEn": "Every summer our family loves to vacation on the Black Sea coast.",
+      "tags": ["travel", "verb"]
+    },
+    {
+      "id": "travel-12",
+      "type": "word",
+      "ru": "опаздывать",
+      "tr": "geç kalmak",
+      "en": "to be late",
+      "pronunciationEn": "a-PAHZ-di-vat'",
+      "exampleRu": "Нам нужно поторопиться, потому что мы начинаем опаздывать на поезд.",
+      "exampleTr": "Acele etmemiz gerekiyor çünkü trene geç kalmaya başlıyoruz.",
+      "exampleEn": "We need to hurry because we are starting to be late for the train.",
+      "tags": ["travel", "verb"]
+    }
+  ]
+}

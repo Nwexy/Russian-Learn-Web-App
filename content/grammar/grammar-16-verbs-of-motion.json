@@ -1,0 +1,196 @@
+{
+  "id": "grammar-16-verbs-of-motion",
+  "level": "A2",
+  "titleTr": "Hareket Fiilleri",
+  "titleEn": "Verbs of Motion",
+  "summaryTr": "Rusça'da yürüyerek gitmek (идти / ходить) ile araçla gitmek (ехать / ездить) ayrı fiillerle ifade edilir. Ayrıca tek yönlü ve çok yönlü hareket ayrımı yapılır.",
+  "summaryEn": "Russian distinguishes going on foot (идти / ходить) from going by vehicle (ехать / ездить), as well as unidirectional versus multidirectional movement.",
+  "relatedUnits": [
+    "unit-15",
+    "unit-15-travel"
+  ],
+  "sections": [
+    {
+      "type": "text",
+      "bodyTr": "Rusça'da 'gitmek' eylemi, hareketin şekline (yürüyerek mi, araçla mı, uçarak mı) ve yönüne göre farklı fiil çiftleriyle ifade edilir:\n\n1. Yürüyerek Gitmek:\n- идти (tek yönlü): Şu anda belirli bir yöne doğru yürümek. Örnek: Сейчас я иду на вокзал пешком.\n- ходить (çok yönlü): Düzenli/tekrarlanan gidiş-gelişler, gidip dönmek veya amaçsız dolaşmak. Örnek: Каждое утро я хожу в офис пешком.\n\n2. Araçla Gitmek (tren, otobüs, araba, metro):\n- ехать (tek yönlü): Şu anda bir araçla belirli bir hedefe gitmek. Örnek: Мы сейчас едем в аэропорт на такси.\n- ездить (çok yönlü): Düzenli olarak araçla gidip gelmek veya geçmişte bir yere gidip dönmüş olmak. Örnek: Каждое лето наша семья ездит отдыхать на море.",
+      "bodyEn": "In Russian, the verb 'to go' depends both on how you travel (on foot vs. by vehicle) and on the direction of movement:\n\n1. Going on Foot:\n- идти (unidirectional): Walking in one specific direction right now. Example: Сейчас я иду на вокзал пешком.\n- ходить (multidirectional): Regular round-trips, habitual walking, or moving around without a single direction. Example: Каждое утро я хожу в офис пешком.\n\n2. Going by Vehicle (train, bus, car, metro):\n- ехать (unidirectional): Traveling in one direction by vehicle right now. Example: Мы сейчас едем в аэропорт на такси.\n- ездить (multidirectional): Regular trips by vehicle or completed round-trips in the past. Example: Каждое лето наша семья ездит отдыхать на море."
+    },
+    {
+      "type": "text",
+      "bodyTr": "Önemli Kullanım İpuçları ve Yön Belirtme:\n\n- Nereye? (Куда?): Hareket fiilleriyle yön bildirirken «в / на + Akuzatif (Belirtme Hali)» kullanılır: ехать в Москву (Moskova'ya gitmek), идти на вокзал (gara yürümek), ехать в аэропорт (havalimanına gitmek).\n- Ne ile? (На чём?): Ulaşım aracını söylerken «на + Prepositional (Bulunma Hali)» kullanılır: ехать на поезде (trenle gitmek), ехать на автобусе (otobüsle gitmek), лететь на самолете (uçakla uçmak).\n- Geçmiş zamanda 'gidip geldim' demek için çok yönlü fiiller kullanılır: Вчера мы ходили на интересную экскурсию в музей (Dün müzeye geziye gidip geldik). «ездили в Москву» ise 'Moskova'ya gidip döndük' anlamına gelir.\n- Gelecek planlarında tek yönlü fiiller (идти / ехать) sıklıkla şimdiki zaman çekimiyle kullanılır: Завтра утром мы едем в Санкт-Петербург на поезде.",
+      "bodyEn": "Important Usage Tips and Direction Patterns:\n\n- Where to? (Куда?): With verbs of motion, destination takes «в / на + Accusative Case»: ехать в Москву (to go to Moscow), идти на вокзал (to walk to the station), ехать в аэропорт (to go to the airport).\n- By what transport? (На чём?): Mode of transport uses «на + Prepositional Case»: ехать на поезде (by train), ехать на автобусе (by bus), лететь на самолете (by plane).\n- Round-trips in the past use multidirectional verbs: Вчера мы ходили на интересную экскурсию в музей (Yesterday we went to the museum tour and came back). Similarly, «ездили в Москву» means 'went to Moscow and returned'.\n- For definite near-future plans, unidirectional present forms are very natural: Завтра утром мы едем в Санкт-Петербург на поезде."
+    },
+    {
+      "type": "table",
+      "headersTr": [
+        "Şahıs",
+        "идти (yürümek - tek yön)",
+        "ходить (yürümek - çok yön)",
+        "ехать (araç - tek yön)",
+        "ездить (araç - çok yön)"
+      ],
+      "headersEn": [
+        "Person",
+        "идти (foot - 1-way)",
+        "ходить (foot - multi)",
+        "ехать (vehicle - 1-way)",
+        "ездить (vehicle - multi)"
+      ],
+      "rows": [
+        {
+          "cellsTr": ["Я", "иду", "хожу", "еду", "езжу"],
+          "cellsEn": ["Я", "иду", "хожу", "еду", "езжу"]
+        },
+        {
+          "cellsTr": ["Ты", "идешь", "ходишь", "едешь", "ездишь"],
+          "cellsEn": ["Ты", "идешь", "ходишь", "едешь", "ездишь"]
+        },
+        {
+          "cellsTr": ["Он / Она", "идет", "ходит", "едет", "ездит"],
+          "cellsEn": ["Он / Она", "идет", "ходит", "едет", "ездит"]
+        },
+        {
+          "cellsTr": ["Мы", "идем", "ходим", "едем", "ездим"],
+          "cellsEn": ["Мы", "идем", "ходим", "едем", "ездим"]
+        },
+        {
+          "cellsTr": ["Вы", "идете", "ходите", "едете", "ездите"],
+          "cellsEn": ["Вы", "идете", "ходите", "едете", "ездите"]
+        },
+        {
+          "cellsTr": ["Они", "идут", "ходят", "едут", "ездят"],
+          "cellsEn": ["Они", "идут", "ходят", "едут", "ездят"]
+        }
+      ]
+    },
+    {
+      "type": "examples",
+      "items": [
+        {
+          "ru": "Прямо сейчас мы идем пешком в нашу гостиницу по центральной улице.",
+          "tr": "Tam şu anda ana caddeden yürüyerek otelimize gidiyoruz.",
+          "en": "Right now we are walking on foot to our hotel along the main street.",
+          "noteTr": "şu anda tek yön yürüyerek -> идем (идти)",
+          "noteEn": "right now one-way on foot -> идем (идти)"
+        },
+        {
+          "ru": "Каждую субботу туристы ходят на разные экскурсии по историческому центру города.",
+          "tr": "Her cumartesi turistler şehrin tarihi merkezinde farklı turlara giderler.",
+          "en": "Every Saturday tourists go on different excursions around the historic city center.",
+          "noteTr": "her cumartesi tekrarlanan yürüyüş -> ходят (ходить)",
+          "noteEn": "repeated walking every Saturday -> ходят (ходить)"
+        },
+        {
+          "ru": "Сегодня вечером мой друг едет на вокзал, чтобы встретить своих родителей.",
+          "tr": "Bu akşam arkadaşım anne babasını karşılamak için tren garına gidiyor.",
+          "en": "This evening my friend is going by transport to the train station to meet his parents.",
+          "noteTr": "tek yön araçla gidiş -> едет (ехать)",
+          "noteEn": "one-way by vehicle -> едет (ехать)"
+        },
+        {
+          "ru": "Обычно я езжу на работу на метро, потому что утром бывают пробки.",
+          "tr": "Sabahları trafik olduğu için işe genellikle metroyla gidip gelirim.",
+          "en": "Usually I commute to work by metro because there are traffic jams in the morning.",
+          "noteTr": "düzenli araçla gidip gelme -> езжу (ездить)",
+          "noteEn": "regular commute by transport -> езжу (ездить)"
+        },
+        {
+          "ru": "В прошлом году мы ездили в Казань на поезде и прекрасно отдохнули.",
+          "tr": "Geçen yıl trenle Kazan'a gidip geldik ve harika dinlendik.",
+          "en": "Last year we traveled to Kazan by train and had a wonderful rest.",
+          "noteTr": "geçmişte araçla gidip dönme -> ездили (ездить)",
+          "noteEn": "past round-trip by vehicle -> ездили (ездить)"
+        },
+        {
+          "ru": "Куда ты так быстро идешь с большим тяжелым чемоданом в руках?",
+          "tr": "Elinde büyük ve ağır bir bavulla bu kadar hızlı nereye gidiyorsun?",
+          "en": "Where are you walking so fast with a big heavy suitcase in your hands?",
+          "noteTr": "anlık tek yönlü hareket -> идешь (идти)",
+          "noteEn": "immediate one-way motion -> идешь (идти)"
+        }
+      ]
+    }
+  ],
+  "miniExercises": [
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Сейчас мы ... в аэропорт на такси, потому что скоро вылет.» Boşluğa hangi fiil gelmelidir?",
+      "questionEn": "«Сейчас мы ... в аэропорт на такси, потому что скоро вылет.» Which verb fits the blank?",
+      "optionsTr": ["идем", "ходим", "едем", "ездим"],
+      "optionsEn": ["идем", "ходим", "едем", "ездим"],
+      "correctIndex": 2,
+      "explanationTr": "Şu anda (сейчас) taksiyle tek yöne gidildiği için «едем» (ехать) kullanılır.",
+      "explanationEn": "Traveling right now by taxi in one direction requires «едем» (ехать)."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Каждое лето наша семья ... отдыхать на море на поезде.» Doğru seçenek hangisidir?",
+      "questionEn": "«Каждое лето наша семья ... отдыхать на море на поезде.» Which option is correct?",
+      "optionsTr": ["едет", "ездит", "идет", "ходит"],
+      "optionsEn": ["едет", "ездит", "идет", "ходит"],
+      "correctIndex": 1,
+      "explanationTr": "'Каждое лето' (her yaz) düzenli tekrarlanan araç yolculuğunu bildirdiği için «ездит» (ездить) kullanılır.",
+      "explanationEn": "'Каждое лето' (every summer) describes repeated vehicle travel, so «ездит» (ездить) is used."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Смотри, вон Анна ... по улице к нашей гостинице.» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«Смотри, вон Анна ... по улице к нашей гостинице.» Which verb fits?",
+      "optionsTr": ["идет", "ходит", "ездит", "едет"],
+      "optionsEn": ["идет", "ходит", "ездит", "едет"],
+      "correctIndex": 0,
+      "explanationTr": "Şu an gözlemlenen tek yönlü yürüme eylemi için «идет» (идти) kullanılır.",
+      "explanationEn": "An observed one-way walk happening right now uses «идет» (идти)."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Вчера мы ... пешком на интересную экскурсию в центр города.» Geçmişte gidip gelme için hangisi doğrudur?",
+      "questionEn": "«Вчера мы ... пешком на интересную экскурсию в центр города.» Which verb expresses a past round-trip on foot?",
+      "optionsTr": ["шли", "ходили", "ехали", "ездили"],
+      "optionsEn": ["шли", "ходили", "ехали", "ездили"],
+      "correctIndex": 1,
+      "explanationTr": "Yürüyerek gidip dönülen geçmiş bir eylem için çok yönlü «ходили» (ходить) kullanılır.",
+      "explanationEn": "A completed round-trip on foot in the past uses the multidirectional «ходили» (ходить)."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«ездить» fiilinin «Я» (ben) şahsına göre doğru çekimi hangisidir?",
+      "questionEn": "What is the correct «Я» (I) conjugation of the verb «ездить»?",
+      "optionsTr": ["езду", "ездию", "езжу", "еду"],
+      "optionsEn": ["езду", "ездию", "езжу", "еду"],
+      "correctIndex": 2,
+      "explanationTr": "'ездить' fiilinde д -> ж ünsüz değişimi olur: Я езжу.",
+      "explanationEn": "In 'ездить', the consonant cluster зд shifts to зж in the first person singular: Я езжу."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Мы путешествуем по России ... (trenle).» Ulaşım aracı nasıl ifade edilir?",
+      "questionEn": "«Мы путешествуем по России ... (by train).» How is the transport expressed?",
+      "optionsTr": ["в поезд", "на поезде", "с поездом", "у поезда"],
+      "optionsEn": ["в поезд", "на поезде", "с поездом", "у поезда"],
+      "correctIndex": 1,
+      "explanationTr": "Ulaşım aracıyla seyahat «на + Prepositional (Bulunma Hali)» ile söylenir: «на поезде».",
+      "explanationEn": "Traveling by a vehicle uses «на + Prepositional Case»: «на поезде»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Я часто ... в библиотеку, потому что она рядом с моим домом.» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«Я часто ... в библиотеку, потому что она рядом с моим домом.» Which form fits?",
+      "optionsTr": ["иду", "хожу", "еду", "езжу"],
+      "optionsEn": ["иду", "хожу", "еду", "езжу"],
+      "correctIndex": 1,
+      "explanationTr": "Evine yakın (yürüme mesafesi) bir yere sık sık gidip gelmek için «хожу» (ходить) kullanılır.",
+      "explanationEn": "Going frequently to a nearby place on foot requires the multidirectional «хожу» (ходить)."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Завтра утром наш поезд отправляется, и мы ... в Санкт-Петербург.» Hangisi doğrudur?",
+      "questionEn": "«Завтра утром наш поезд отправляется, и мы ... в Санкт-Петербург.» Which verb fits?",
+      "optionsTr": ["едем", "ездим", "идем", "ходим"],
+      "optionsEn": ["едем", "ездим", "идем", "ходим"],
+      "correctIndex": 0,
+      "explanationTr": "Yakın gelecekteki tek yönlü tren yolculuğu planı için «едем» (ехать) kullanılır.",
+      "explanationEn": "A definite near-future one-way trip by train uses «едем» (ехать)."
+    }
+  ]
+}

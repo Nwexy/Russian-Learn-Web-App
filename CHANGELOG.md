@@ -3,6 +3,11 @@
 Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
+## 2026-12-01
+- Ana sayfaya A1 ve A2 seviye sekmeleri eklendi.
+- Seyahat, Is, Duygular ve Alisveris uniteleri eklendi.
+- Fiil Aspekti, Hareket Fiilleri, Emir Kipi ve Genitif Cogul gramer notlari eklendi.
+
 ## 2026-11-27
 - Buy Me a Coffee reklam tiklamalarina cihaz/sistem (device, os, browser, screen_size), tekil ziyaretci (visitor_id), oturum suresi (session_duration_sec) ve Netlify uzerinden ulke/sehir (country, city) takibi eklendi (/api/ad-click).
 - Practice ve Unite Testlerindeki tum soru tiplerine "Skip" (Gec) butonu eklendi.

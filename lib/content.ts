@@ -33,6 +33,10 @@ import unitHouse from "@/content/unit-11-house.json";
 import unitCity from "@/content/unit-12-city.json";
 import unitClothes from "@/content/unit-13-clothes.json";
 import unitBody from "@/content/unit-14-body.json";
+import unitTravel from "@/content/unit-15-travel.json";
+import unitWork from "@/content/unit-16-work.json";
+import unitFeelings from "@/content/unit-17-feelings.json";
+import unitShopping from "@/content/unit-18-shopping.json";
 
 const UNIT_MODULES: UnitData[] = [
   unitAlphabet as UnitData,
@@ -50,6 +54,10 @@ const UNIT_MODULES: UnitData[] = [
   unitCity as UnitData,
   unitClothes as UnitData,
   unitBody as UnitData,
+  unitTravel as UnitData,
+  unitWork as UnitData,
+  unitFeelings as UnitData,
+  unitShopping as UnitData,
 ];
 
 /**

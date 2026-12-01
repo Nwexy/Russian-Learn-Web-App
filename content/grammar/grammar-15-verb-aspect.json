@@ -1,0 +1,202 @@
+{
+  "id": "grammar-15-verb-aspect",
+  "level": "A2",
+  "titleTr": "Fiil Aspekti (Bitmiş / Bitmemiş)",
+  "titleEn": "Verb Aspect (Perfective / Imperfective)",
+  "summaryTr": "A2 seviyesinde fiillerin süreç (bitmemiş / НСВ) ve sonuç (bitmiş / СВ) çiftlerini iş, alışveriş ve günlük yaşam bağlamında doğru seçmeyi öğrenin.",
+  "summaryEn": "Learn to distinguish imperfective (process/habit) and perfective (completed result) verb pairs in A2 work, shopping, and everyday contexts.",
+  "relatedUnits": [
+    "unit-16",
+    "unit-16-work"
+  ],
+  "sections": [
+    {
+      "type": "text",
+      "bodyTr": "Rusça'da A2 düzeyinde en önemli konulardan biri Fiil Aspekti (Вид глагола) sistemidir. Bir eylemi anlatırken fiilin sadece zamanını değil, sürecini mi yoksa tamamlanmış sonucunu mu kastettiğinizi seçersiniz:\n\n1. Bitmemiş Aspekt (Несовершенный вид - НСВ):\n- Devam eden süreçler: Вчера я три часа готовил презентацию для встречи.\n- Tekrarlanan alışkanlıklar: Каждый день коллеги обсуждают новый проект в офисе.\n- Eşzamanlı eylemler: Пока он писал отчет, я проверял электронную почту.\n\n2. Bitmiş Aspekt (Совершенный вид - СВ):\n- Tamamlanmış somut sonuç: Наконец я закончил сложный проект и отправил его начальнику.\n- Ardışık tek seferlik olaylar: Он пришел в офис, включил компьютер и сразу позвонил клиенту.\n- Gelecekte kesin tamamlanacak eylem: Завтра утром мы обязательно подпишем новый контракт.",
+      "bodyEn": "At the A2 level, Verb Aspect (Вид глагола) is one of the most essential structures in Russian. Every time you use a verb, you choose whether to highlight the ongoing process or the completed result:\n\n1. Imperfective Aspect (НСВ):\n- Ongoing process or duration: Вчера я три часа готовил презентацию для встречи.\n- Habitual or repeated actions: Каждый день коллеги обсуждают новый проект в офисе.\n- Simultaneous actions: Пока он писал отчет, я проверял электронную почту.\n\n2. Perfective Aspect (СВ):\n- Concrete completed result: Наконец я закончил сложный проект и отправил его начальнику.\n- Sequential single events: Он пришел в офис, включил компьютер и сразу позвонил клиенту.\n- Definite completed future action: Завтра утром мы обязательно подпишем новый контракт."
+    },
+    {
+      "type": "text",
+      "bodyTr": "Aspekt çiftleri yalnızca önek (префикс) alarak oluşmaz; A2 seviyesinde gövde değişimi, son ek değişimi ve tamamen farklı kökten oluşan çiftleri de bilmek gerekir:\n\n- Önek ekleme: читать / прочитать, писать / написать, делать / сделать, готовить / приготовить.\n- Son ek değişimi (-ать / -ить veya -ывать / -ать): решать / решить (karar vermek), получать / получить (almak/elde etmek), опаздывать / опоздать (geç kalmak), уставать / устать (yorulmak), покупать / купить (satın almak).\n- Farklı kök (suppletive çiftler): говорить / сказать (söylemek), брать / взять (almak), класть / положить (koymak).\n\nÖnemli Kural: «начинать» (başlamak), «продолжать» (devam etmek) ve «заканчивать» (bitirmek) fiillerinden sonra HER ZAMAN bitmemiş (НСВ) mastar gelir: Я начал работать в новой компании.",
+      "bodyEn": "Aspectual pairs are not formed only by adding prefixes. At A2 level, you also need to recognize suffix changes and stem changes:\n\n- Adding a prefix: читать / прочитать, писать / написать, делать / сделать, готовить / приготовить.\n- Suffix change (-ать / -ить or -ывать / -ать): решать / решить (to decide), получать / получить (to receive), опаздывать / опоздать (to be late), уставать / устать (to get tired), покупать / купить (to buy).\n- Completely different stems: говорить / сказать (to say/tell), брать / взять (to take), класть / положить (to put).\n\nKey Rule: After phase verbs like «начинать» (to start), «продолжать» (to continue), and «заканчивать» (to finish), you MUST always use an imperfective (НСВ) infinitive: Я начал работать в новой компании."
+    },
+    {
+      "type": "table",
+      "headersTr": [
+        "Bitmemiş (НСВ - Süreç)",
+        "Bitmiş (СВ - Sonuç)",
+        "Oluşum Tipi",
+        "Anlamı"
+      ],
+      "headersEn": [
+        "Imperfective (Process)",
+        "Perfective (Result)",
+        "Formation Type",
+        "Meaning"
+      ],
+      "rows": [
+        {
+          "cellsTr": ["читать", "прочитать", "Önek (про-)", "okumak / okuyup bitirmek"],
+          "cellsEn": ["читать", "прочитать", "Prefix (про-)", "to read / finish reading"]
+        },
+        {
+          "cellsTr": ["писать", "написать", "Önek (на-)", "yazmak / yazıp bitirmek"],
+          "cellsEn": ["писать", "написать", "Prefix (на-)", "to write / finish writing"]
+        },
+        {
+          "cellsTr": ["делать", "сделать", "Önek (с-)", "yapmak / tamamlayıp bitirmek"],
+          "cellsEn": ["делать", "сделать", "Prefix (с-)", "to do / accomplish"]
+        },
+        {
+          "cellsTr": ["покупать", "купить", "Son ek / Gövde", "satın almak (tekrar / tek sefer)"],
+          "cellsEn": ["покупать", "купить", "Suffix / Stem", "to buy (habit / once)"]
+        },
+        {
+          "cellsTr": ["уставать", "устать", "Son ek (-ва-)", "yorulmak (süreç / yorulmuş olmak)"],
+          "cellsEn": ["уставать", "устать", "Suffix (-ва-)", "to get tired"]
+        },
+        {
+          "cellsTr": ["получать", "получить", "Son ek (-а-/-и-)", "almak / elde etmek (maaş, mektup)"],
+          "cellsEn": ["получать", "получить", "Suffix (-а-/-и-)", "to receive (salary, letter)"]
+        },
+        {
+          "cellsTr": ["говорить", "сказать", "Farklı kök", "konuşmak / söylemek"],
+          "cellsEn": ["говорить", "сказать", "Different stem", "to speak / to say"]
+        },
+        {
+          "cellsTr": ["брать", "взять", "Farklı kök", "almak (süreç / tek seferlik almak)"],
+          "cellsEn": ["брать", "взять", "Different stem", "to take"]
+        }
+      ]
+    },
+    {
+      "type": "examples",
+      "items": [
+        {
+          "ru": "Вчера весь день наш инженер готовил важный отчет для начальника.",
+          "tr": "Dün bütün gün mühendisimiz patron için önemli bir rapor hazırladı.",
+          "en": "Yesterday all day our engineer was preparing an important report for the boss.",
+          "noteTr": "весь день (süreç) -> готовил (НСВ)",
+          "noteEn": "весь день (duration) -> готовил (Imperfective)"
+        },
+        {
+          "ru": "К пяти часам вечера он полностью подготовил отчет и отправил его.",
+          "tr": "Akşam saat beşe kadar raporu tamamen hazırladı ve gönderdi.",
+          "en": "By five in the evening he completely finished the report and sent it.",
+          "noteTr": "ardışık tamamlanmış sonuçlar -> подготовил, отправил (СВ)",
+          "noteEn": "sequential completed results -> подготовил, отправил (Perfective)"
+        },
+        {
+          "ru": "Каждый месяц сотрудники нашей компании вовремя получают достойную зарплату.",
+          "tr": "Şirketimizin çalışanları her ay zamanında iyi bir maaş alırlar.",
+          "en": "Every month the employees of our company receive a good salary on time.",
+          "noteTr": "каждый месяц (düzenli tekrar) -> получают (НСВ)",
+          "noteEn": "каждый месяц (regular repetition) -> получают (Imperfective)"
+        },
+        {
+          "ru": "На прошлой неделе я наконец получил повышение и новую должность в офисе.",
+          "tr": "Geçen hafta sonunda ofiste terfi ve yeni bir pozisyon aldım.",
+          "en": "Last week I finally received a promotion and a new position in the office.",
+          "noteTr": "наконец (tek seferlik sonuç) -> получил (СВ)",
+          "noteEn": "наконец (single result) -> получил (Perfective)"
+        },
+        {
+          "ru": "Моя коллега всегда долго отдыхает в выходные после тяжелой рабочей недели.",
+          "tr": "İş arkadaşım ağır bir çalışma haftasından sonra hafta sonları her zaman uzun dinlenir.",
+          "en": "My colleague always rests for a long time on weekends after a hard workweek.",
+          "noteTr": "всегда, долго -> отдыхает (НСВ)",
+          "noteEn": "всегда, долго -> отдыхает (Imperfective)"
+        },
+        {
+          "ru": "Мы начали обсуждать новый проект сразу после утренней встречи с клиентами.",
+          "tr": "Müşterilerle sabah toplantısından hemen sonra yeni projeyi tartışmaya başladık.",
+          "en": "We started discussing the new project right after the morning meeting with clients.",
+          "noteTr": "начать + daima НСВ mastar (обсуждать)",
+          "noteEn": "начать + always Imperfective infinitive (обсуждать)"
+        }
+      ]
+    }
+  ],
+  "miniExercises": [
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Вчера мы три часа ... новый проект с коллегами в офисе.» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«Вчера мы три часа ... новый проект с коллегами в офисе.» Which verb fits the blank?",
+      "optionsTr": ["обсуждали", "обсудили", "обсудим", "решили"],
+      "optionsEn": ["обсуждали", "обсудили", "обсудим", "решили"],
+      "correctIndex": 0,
+      "explanationTr": "'три часа' (üç saat boyunca) süre belirttiği için bitmemiş (НСВ) fiil olan «обсуждали» kullanılır.",
+      "explanationEn": "'три часа' (for three hours) expresses duration, so the imperfective «обсуждали» is required."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Наконец наш инженер ... сложную задачу и пошел домой отдыхать.» Doğru fiil hangisidir?",
+      "questionEn": "«Наконец наш инженер ... сложную задачу и пошел домой отдыхать.» Which verb is correct?",
+      "optionsTr": ["решал", "решил", "решает", "будет решать"],
+      "optionsEn": ["решал", "решил", "решает", "будет решать"],
+      "correctIndex": 1,
+      "explanationTr": "'Наконец' (nihayet) tamamlanmış bir sonucu gösterir, bu nedenle bitmiş (СВ) «решил» kullanılır.",
+      "explanationEn": "'Наконец' (finally) marks a completed outcome, requiring the perfective «решил»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«покупать» fiilinin bitmiş (Perfective / СВ) karşılığı hangisidir?",
+      "questionEn": "What is the perfective counterpart of the verb «покупать»?",
+      "optionsTr": ["покупить", "купить", "выкупать", "скупать"],
+      "optionsEn": ["покупить", "купить", "выкупать", "скупать"],
+      "correctIndex": 1,
+      "explanationTr": "'покупать' (süreç/tekrar) fiilinin bitmiş (СВ) çifti «купить» fiilidir.",
+      "explanationEn": "The perfective partner of 'покупать' is «купить»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«После перерыва команда продолжила ... над важным проектом.» Hangisi doğrudur?",
+      "questionEn": "«После перерыва команда продолжила ... над важным проектом.» Which infinitive is correct?",
+      "optionsTr": ["поработать", "работать", "сработать", "отработать"],
+      "optionsEn": ["поработать", "работать", "сработать", "отработать"],
+      "correctIndex": 1,
+      "explanationTr": "'продолжать' (devam etmek) fiilinden sonra daima bitmemiş (НСВ) mastar («работать») gelir.",
+      "explanationEn": "After 'продолжать' (to continue), only an imperfective infinitive («работать») can be used."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Он открыл ноутбук, проверил почту и ... письмо начальнику.» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«Он открыл ноутбук, проверил почту и ... письмо начальнику.» Which verb completes the sequence?",
+      "optionsTr": ["писал", "пишет", "написал", "будет писать"],
+      "optionsEn": ["писал", "пишет", "написал", "будет писать"],
+      "correctIndex": 2,
+      "explanationTr": "Birbirini takip eden ardışık tamamlanmış eylemler bitmiş (СВ) aspekt ile anlatılır: открыл, проверил, написал.",
+      "explanationEn": "A sequence of completed consecutive actions uses perfective verbs: открыл, проверил, написал."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«брать» (almak) fiilinin bitmiş (Perfective) çifti hangisidir?",
+      "questionEn": "What is the perfective partner of the verb «брать» (to take)?",
+      "optionsTr": ["побрать", "взять", "сбрать", "набрать"],
+      "optionsEn": ["побрать", "взять", "сбрать", "набрать"],
+      "correctIndex": 1,
+      "explanationTr": "'брать / взять' farklı köklere sahip (suppletive) temel bir aspekt çiftidir.",
+      "explanationEn": "'брать / взять' is a core suppletive aspectual pair with different stems."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Каждый пятничный вечер я сильно ... после долгой рабочей недели.» Boşluğa hangisi uygundur?",
+      "questionEn": "«Каждый пятничный вечер я сильно ... после долгой рабочей недели.» Which form fits best?",
+      "optionsTr": ["устаю", "устану", "устал", "устать"],
+      "optionsEn": ["устаю", "устану", "устал", "устать"],
+      "correctIndex": 0,
+      "explanationTr": "'Каждый пятничный вечер' düzenli tekrarlanan bir durum olduğu için bitmemiş şimdiki zaman «устаю» kullanılır.",
+      "explanationEn": "'Каждый пятничный вечер' describes a recurring habit, requiring the imperfective present «устаю»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Завтра утром мы точно ... все документы и отправим их клиенту.» Gelecek zaman için hangisi doğrudur?",
+      "questionEn": "«Завтра утром мы точно ... все документы и отправим их клиенту.» Which future form is correct?",
+      "optionsTr": ["будем подписать", "подпишем", "подписываем", "подписали"],
+      "optionsEn": ["будем подписать", "подпишем", "подписываем", "подписали"],
+      "correctIndex": 1,
+      "explanationTr": "Bitmiş fiil (подписать) tek kelimeyle gelecek zaman yapar: «подпишем». 'будем + СВ mastar' dilbilgisi açısından yanlıştır.",
+      "explanationEn": "A perfective verb forms the simple future in one word: «подпишем». 'будем + perfective infinitive' is ungrammatical."
+    }
+  ]
+}

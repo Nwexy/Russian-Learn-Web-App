@@ -1,0 +1,152 @@
+{
+  "id": "unit-17",
+  "titleTr": "Duygular ve Hisler",
+  "titleEn": "Feelings and Emotions",
+  "level": "A2",
+  "items": [
+    {
+      "id": "feelings-01",
+      "type": "word",
+      "ru": "радость",
+      "tr": "sevinç",
+      "en": "joy",
+      "pronunciationEn": "RAH-dast'",
+      "exampleRu": "Эта хорошая новость принесла большую радость всей нашей дружной семье.",
+      "exampleTr": "Bu güzel haber tüm samimi ailemize büyük bir sevinç getirdi.",
+      "exampleEn": "This good news brought great joy to our entire close-knit family.",
+      "tags": ["feelings"]
+    },
+    {
+      "id": "feelings-02",
+      "type": "word",
+      "ru": "грусть",
+      "tr": "hüzün",
+      "en": "sadness",
+      "pronunciationEn": "GROOST'",
+      "exampleRu": "Когда наступает дождливая осень, я иногда чувствую легкую грусть по вечерам.",
+      "exampleTr": "Yağmurlu sonbahar geldiğinde bazen akşamları hafif bir hüzün hissediyorum.",
+      "exampleEn": "When rainy autumn arrives, I sometimes feel a light sadness in the evenings.",
+      "tags": ["feelings"]
+    },
+    {
+      "id": "feelings-03",
+      "type": "word",
+      "ru": "страх",
+      "tr": "korku",
+      "en": "fear",
+      "pronunciationEn": "STRAHKH",
+      "exampleRu": "Несмотря на сильный страх перед выступлением, она прекрасно рассказала свой доклад.",
+      "exampleTr": "Sunum öncesindeki güçlü korkuya rağmen raporunu harika bir şekilde anlattı.",
+      "exampleEn": "Despite strong fear before speaking, she delivered her presentation wonderfully.",
+      "tags": ["feelings"]
+    },
+    {
+      "id": "feelings-04",
+      "type": "word",
+      "ru": "любовь",
+      "tr": "aşk",
+      "en": "love",
+      "pronunciationEn": "lyoo-BOF'",
+      "exampleRu": "Настоящая любовь и взаимное уважение помогают людям преодолевать любые трудности.",
+      "exampleTr": "Gerçek aşk ve karşılıklı saygı insanların her türlü zorluğu aşmasına yardım eder.",
+      "exampleEn": "True love and mutual respect help people overcome any difficulties.",
+      "tags": ["feelings"]
+    },
+    {
+      "id": "feelings-05",
+      "type": "word",
+      "ru": "злой",
+      "tr": "kızgın",
+      "en": "angry",
+      "pronunciationEn": "ZLOY",
+      "exampleRu": "Сегодня наш сосед был очень злой, потому что сломалась его машина.",
+      "exampleTr": "Bugün komşumuz çok kızgındı çünkü arabası bozuldu.",
+      "exampleEn": "Today our neighbor was very angry because his car broke down.",
+      "tags": ["feelings", "adjective"]
+    },
+    {
+      "id": "feelings-06",
+      "type": "word",
+      "ru": "счастливый",
+      "tr": "mutlu",
+      "en": "happy",
+      "pronunciationEn": "schas-LEE-viy",
+      "exampleRu": "После сдачи трудного экзамена студент чувствовал себя самым счастливым человеком.",
+      "exampleTr": "Zor sınavı geçtikten sonra öğrenci kendini en mutlu insan gibi hissetti.",
+      "exampleEn": "After passing the difficult exam, the student felt like the happiest person.",
+      "tags": ["feelings", "adjective"]
+    },
+    {
+      "id": "feelings-07",
+      "type": "word",
+      "ru": "грустный",
+      "tr": "üzgün",
+      "en": "sad",
+      "pronunciationEn": "GROOST-niy",
+      "exampleRu": "Почему ты сегодня такой грустный и почти ничего не говоришь?",
+      "exampleTr": "Bugün neden bu kadar üzgünsün ve neredeyse hiçbir şey söylemiyorsun?",
+      "exampleEn": "Why are you so sad today and saying almost nothing?",
+      "tags": ["feelings", "adjective"]
+    },
+    {
+      "id": "feelings-08",
+      "type": "word",
+      "ru": "скучать",
+      "tr": "özlemek",
+      "en": "to miss",
+      "pronunciationEn": "skoo-CHAHT'",
+      "exampleRu": "Когда я уезжаю в другой город, я сильно скучаю по родителям.",
+      "exampleTr": "Başka bir şehre gittiğimde anne babamı çok özlüyorum.",
+      "exampleEn": "When I leave for another city, I miss my parents very much.",
+      "tags": ["feelings", "verb"]
+    },
+    {
+      "id": "feelings-09",
+      "type": "word",
+      "ru": "бояться",
+      "tr": "korkmak",
+      "en": "to be afraid",
+      "pronunciationEn": "ba-YAT'-sya",
+      "exampleRu": "Не нужно бояться делать ошибки, когда вы изучаете новый иностранный язык.",
+      "exampleTr": "Yeni bir yabancı dil öğrenirken hata yapmaktan korkmaya gerek yoktur.",
+      "exampleEn": "There is no need to be afraid of making mistakes when learning a new language.",
+      "tags": ["feelings", "verb"]
+    },
+    {
+      "id": "feelings-10",
+      "type": "word",
+      "ru": "смеяться",
+      "tr": "gülmek",
+      "en": "to laugh",
+      "pronunciationEn": "smye-YAT'-sya",
+      "exampleRu": "Мы громко смеялись весь вечер, когда вспоминали наши веселые школьные истории.",
+      "exampleTr": "Eğlenceli okul hikayelerimizi hatırlarken bütün akşam yüksek sesle güldük.",
+      "exampleEn": "We laughed loudly all evening when remembering our funny school stories.",
+      "tags": ["feelings", "verb"]
+    },
+    {
+      "id": "feelings-11",
+      "type": "word",
+      "ru": "плакать",
+      "tr": "ağlamak",
+      "en": "to cry",
+      "pronunciationEn": "PLAH-kat'",
+      "exampleRu": "Маленький ребенок начал плакать, потому что потерял свою любимую игрушку в парке.",
+      "exampleTr": "Küçük çocuk parkta en sevdiği oyuncağını kaybettiği için ağlamaya başladı.",
+      "exampleEn": "The small child started to cry because he lost his favorite toy in the park.",
+      "tags": ["feelings", "verb"]
+    },
+    {
+      "id": "feelings-12",
+      "type": "word",
+      "ru": "волноваться",
+      "tr": "endişelenmek",
+      "en": "to worry",
+      "pronunciationEn": "val-na-VAHT'-sya",
+      "exampleRu": "Пожалуйста, не волнуйся за меня, я позвоню сразу после прилета.",
+      "exampleTr": "Lütfen benim için endişelenme, inişten hemen sonra seni arayacağım.",
+      "exampleEn": "Please do not worry about me, I will call right after landing.",
+      "tags": ["feelings", "verb"]
+    }
+  ]
+}

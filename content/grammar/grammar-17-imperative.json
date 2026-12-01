@@ -1,0 +1,204 @@
+{
+  "id": "grammar-17-imperative",
+  "level": "A2",
+  "titleTr": "Emir Kipi",
+  "titleEn": "Imperative Mood",
+  "summaryTr": "Rusça'da rica, tavsiye veya emir vermek için fiil gövdesine -й, -и veya -ь ekleri getirilir. Nazik veya çoğul hitap (Вы) için sona -те eklenir.",
+  "summaryEn": "To give instructions, requests, or advice in Russian, add -й, -и, or -ь to the present-tense stem. Add -те for polite or plural (Вы) forms.",
+  "relatedUnits": [
+    "unit-05",
+    "unit-05-verbs"
+  ],
+  "sections": [
+    {
+      "type": "text",
+      "bodyTr": "Rusça'da Emir Kipi (Повелительное наклонение) hem günlük ricalarda (Пожалуйста, скажите...) hem de talimat ve tavsiyelerde çok sık kullanılır. Emir kipini oluşturmak için fiilin şimdiki/gelecek zaman 'они' (onlar) gövdesine (son ek atılarak) bakılır ve 3 temel kural uygulanır:\n\n1. Gövde ÜNLÜ ile bitiyorsa -> -й (Вы için -йте):\n- читать -> чита-ют -> Читай! / Читайте! (Oku! / Okuyun!)\n- думать -> дума-ют -> Думай! / Думайте! (Düşün! / Düşünün!)\n- отдыхать -> отдыха-ют -> Отдыхай! / Отдыхайте! (Dinlen! / Dinlenin!)\n\n2. Gövde ÜNSÜZ ile bitiyorsa ve «я» çekiminde vurgu SONDA ise (veya gövde sonunda çift ünsüz varsa) -> -и (Вы için -ите):\n- говорить -> говор-ят (я говорю́) -> Говори! / Говорите! (Konuş! / Konuşun!)\n- сказать -> скаж-ут (я скажу́) -> Скажи! / Скажите! (Söyle! / Söyleyin!)\n- писать -> пиш-ут (я пишу́) -> Пиши! / Пишите! (Yaz! / Yazın!)\n- помнить -> помн-ят (çift ünsüz) -> Помни! / Помните! (Hatırla! / Hatırlayın!)",
+      "bodyEn": "The Imperative Mood (Повелительное наклонение) in Russian is used for requests, advice, and instructions. To form it, take the present/future 'они' stem (drop the personal ending) and apply three core rules:\n\n1. If the stem ends in a VOWEL -> add -й (and -йте for Вы):\n- читать -> чита-ют -> Читай! / Читайте! (Read!)\n- думать -> дума-ют -> Думай! / Думайте! (Think!)\n- отдыхать -> отдыха-ют -> Отдыхай! / Отдыхайте! (Rest!)\n\n2. If the stem ends in a CONSONANT and the 'я' form has end stress (or the stem ends in a consonant cluster) -> add -и (and -ите for Вы):\n- говорить -> говор-ят (я говорю́) -> Говори! / Говорите! (Speak!)\n- сказать -> скаж-ут (я скажу́) -> Скажи! / Скажите! (Tell!)\n- писать -> пиш-ут (я пишу́) -> Пиши! / Пишите! (Write!)\n- помнить -> помн-ят (consonant cluster) -> Помни! / Помните! (Remember!)"
+    },
+    {
+      "type": "text",
+      "bodyTr": "3. Gövde tek bir ÜNSÜZ ile bitiyor ve «я» çekiminde vurgu GÖVDEDE ise -> -ь (Вы için -ьте):\n- готовить -> готов-ят (я гото́влю) -> Готовь! / Готовьте! (Hazırla! / Hazırlayın!)\n- проверить -> провер-ят (я прове́рю) -> Проверь! / Проверьте! (Kontrol et! / Kontrol edin!)\n- встать -> встан-ут (я вста́ну) -> Встань! / Встаньте! (Ayağa kalk! / Kalkın!)\n\nOlumsuz Emir ve Özel İstisnalar:\n- Olumsuz emirlerde (yasaklama/tavsiye) genellikle «не + bitmemiş (НСВ) emir» kullanılır: Не волнуйся! (Endişelenme!), Не опаздывайте на встречу! (Toplantıya geç kalmayın!).\n- Dönüşlü fiillerde (-ся) tekil emirden sonra -ся, çoğul -те'den sonra -сь gelir: волноваться -> Не волнуйся! / Не волнуйтесь!\n- Sık kullanılan düzensiz emirler: дать -> Дай! / Дайте! (Ver!), есть -> Ешь! / Ешьте! (Ye!), пить -> Пей! / Пейте! (İç!), ехать -> Поезжай! / Поезжайте! (Git!).",
+      "bodyEn": "3. If the stem ends in a SINGLE CONSONANT and the 'я' form has stem stress -> add -ь (and -ьте for Вы):\n- готовить -> готов-ят (я гото́влю) -> Готовь! / Готовьте! (Prepare!)\n- проверить -> провер-ят (я прове́рю) -> Проверь! / Проверьте! (Check!)\n- встать -> встан-ут (я вста́ну) -> Встань! / Встаньте! (Stand up!)\n\nNegative Imperatives and Irregular Forms:\n- Negative commands and advice normally use «не + Imperfective imperative»: Не волнуйся! (Do not worry!), Не опаздывайте на встречу! (Do not be late for the meeting!).\n- For reflexive verbs (-ся), keep -ся after a consonant/й and change to -сь after -те: волноваться -> Не волнуйся! / Не волнуйтесь!\n- Common irregular imperatives: дать -> Дай! / Дайте! (Give!), есть -> Ешь! / Ешьте! (Eat!), пить -> Пей! / Пейте! (Drink!), ехать -> Поезжай! / Поезжайте! (Go by vehicle!)."
+    },
+    {
+      "type": "table",
+      "headersTr": [
+        "Mastar Fiil",
+        "Ek Kuralı",
+        "Ты (Sen - Tekil)",
+        "Вы (Siz - Nazik / Çoğul)",
+        "Anlamı"
+      ],
+      "headersEn": [
+        "Infinitive",
+        "Ending Rule",
+        "Ты (Singular)",
+        "Вы (Polite / Plural)",
+        "Meaning"
+      ],
+      "rows": [
+        {
+          "cellsTr": ["читать", "Ünlü + -й", "Читай!", "Читайте!", "Oku! / Okuyun!"],
+          "cellsEn": ["читать", "Vowel + -й", "Читай!", "Читайте!", "Read!"]
+        },
+        {
+          "cellsTr": ["отдыхать", "Ünlü + -й", "Отдыхай!", "Отдыхайте!", "Dinlen! / Dinlenin!"],
+          "cellsEn": ["отдыхать", "Vowel + -й", "Отдыхай!", "Отдыхайте!", "Rest!"]
+        },
+        {
+          "cellsTr": ["сказать", "Son vurgu + -и", "Скажи!", "Скажите!", "Söyle! / Söyleyin!"],
+          "cellsEn": ["сказать", "End stress + -и", "Скажи!", "Скажите!", "Say! / Tell!"]
+        },
+        {
+          "cellsTr": ["писать", "Son vurgu + -и", "Пиши!", "Пишите!", "Yaz! / Yazın!"],
+          "cellsEn": ["писать", "End stress + -и", "Пиши!", "Пишите!", "Write!"]
+        },
+        {
+          "cellsTr": ["проверить", "Gövde vurgu + -ь", "Проверь!", "Проверьте!", "Kontrol et! / Edin!"],
+          "cellsEn": ["проверить", "Stem stress + -ь", "Проверь!", "Проверьте!", "Check!"]
+        },
+        {
+          "cellsTr": ["готовить", "Gövde vurgu + -ь", "Готовь!", "Готовьте!", "Hazırla! / Hazırlayın!"],
+          "cellsEn": ["готовить", "Stem stress + -ь", "Готовь!", "Готовьте!", "Prepare!"]
+        },
+        {
+          "cellsTr": ["дать (düzensiz)", "Özel", "Дай!", "Дайте!", "Ver! / Verin!"],
+          "cellsEn": ["дать (irregular)", "Special", "Дай!", "Дайте!", "Give!"]
+        },
+        {
+          "cellsTr": ["волноваться", "Dönüşlü (-ся/-сь)", "Не волнуйся!", "Не волнуйтесь!", "Endişelenme! / Endişelenmeyin!"],
+          "cellsEn": ["волноваться", "Reflexive (-ся/-сь)", "Не волнуйся!", "Не волнуйтесь!", "Do not worry!"]
+        }
+      ]
+    },
+    {
+      "type": "examples",
+      "items": [
+        {
+          "ru": "Скажите, пожалуйста, где находится ближайшая станция метро в этом районе?",
+          "tr": "Lütfen söyler misiniz, bu bölgede en yakın metro istasyonu nerede bulunuyor?",
+          "en": "Please tell me, where is the nearest metro station located in this area?",
+          "noteTr": "сказать -> Скажите (nazik Вы formu)",
+          "noteEn": "сказать -> Скажите (polite Вы form)"
+        },
+        {
+          "ru": "Обязательно проверь свой паспорт и билеты перед поездкой в аэропорт.",
+          "tr": "Havalimanına gitmeden önce pasaportunu ve biletlerini mutlaka kontrol et.",
+          "en": "Be sure to check your passport and tickets before going to the airport.",
+          "noteTr": "проверить -> проверь (gövde vurgusu + -ь)",
+          "noteEn": "проверить -> проверь (stem stress + -ь)"
+        },
+        {
+          "ru": "Читайте каждый день короткие русские тексты и записывайте новые полезные слова.",
+          "tr": "Her gün kısa Rusça metinler okuyun ve yeni faydalı kelimeleri not alın.",
+          "en": "Read short Russian texts every day and write down new useful words.",
+          "noteTr": "читать -> Читайте, записывать -> записывайте (-йте)",
+          "noteEn": "читать -> Читайте, записывать -> записывайте (-йте)"
+        },
+        {
+          "ru": "Пожалуйста, не волнуйтесь перед экзаменом, вы очень хорошо подготовились.",
+          "tr": "Lütfen sınavdan önce endişelenmeyin, çok iyi hazırlandınız.",
+          "en": "Please do not worry before the exam, you prepared very well.",
+          "noteTr": "не + dönüşlü çoğul emir -> не волнуйтесь",
+          "noteEn": "не + reflexive plural imperative -> не волнуйтесь"
+        },
+        {
+          "ru": "Дайте мне, пожалуйста, карту города и два билета на утреннюю экскурсию.",
+          "tr": "Bana lütfen bir şehir haritası ve sabah turu için iki bilet verin.",
+          "en": "Please give me a city map and two tickets for the morning excursion.",
+          "noteTr": "дать -> Дайте (düzensiz nazik istek)",
+          "noteEn": "дать -> Дайте (irregular polite request)"
+        },
+        {
+          "ru": "Никогда не опаздывай на важные деловые встречи с иностранными партнерами.",
+          "tr": "Yabancı ortaklarla yapılan önemli iş toplantılarına asla geç kalma.",
+          "en": "Never be late for important business meetings with foreign partners.",
+          "noteTr": "olumsuz emir -> не + bitmemiş fiil (опаздывай)",
+          "noteEn": "negative imperative -> не + imperfective (опаздывай)"
+        }
+      ]
+    }
+  ],
+  "miniExercises": [
+    {
+      "type": "multipleChoice",
+      "questionTr": "«читать» fiilinin «Вы» (siz) için doğru emir kipi hangisidir?",
+      "questionEn": "What is the correct polite/plural (Вы) imperative of «читать»?",
+      "optionsTr": ["Читай", "Читайте", "Читите", "Читаете"],
+      "optionsEn": ["Читай", "Читайте", "Читите", "Читаете"],
+      "correctIndex": 1,
+      "explanationTr": "Gövde ünlü (а) ile bittiği için -й gelir, Вы formu için -те eklenir: «Читайте».",
+      "explanationEn": "The stem ends in a vowel (а), so add -й plus -те for Вы: «Читайте»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«..., пожалуйста, сколько стоит билет до Москвы?» Boşluğa nazik rica olarak hangisi gelmelidir?",
+      "questionEn": "«..., пожалуйста, сколько стоит билет до Москвы?» Which polite imperative fits?",
+      "optionsTr": ["Скажи", "Скажите", "Сказай", "Сказать"],
+      "optionsEn": ["Скажи", "Скажите", "Сказай", "Сказать"],
+      "correctIndex": 1,
+      "explanationTr": "'сказать' fiilinin nazik/çoğul (Вы) emir kipi «Скажите» şeklindedir.",
+      "explanationEn": "The polite/plural (Вы) imperative of 'сказать' is «Скажите»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«проверить» (kontrol etmek) fiilinin «ты» (sen) için doğru emir kipi hangisidir?",
+      "questionEn": "What is the singular (ты) imperative of «проверить» (to check)?",
+      "optionsTr": ["Провери", "Проверй", "Проверь", "Проверит"],
+      "optionsEn": ["Провери", "Проверй", "Проверь", "Проверит"],
+      "correctIndex": 2,
+      "explanationTr": "Gövde tek ünsüzle biter ve vurgu gövdededir (я прове́рю); bu yüzden -ь gelir: «Проверь».",
+      "explanationEn": "The stem ends in a single consonant with stem stress (я прове́рю), so it takes -ь: «Проверь»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Пожалуйста, не ... (волноваться - Вы), все будет хорошо!» Doğru form hangisidir?",
+      "questionEn": "«Пожалуйста, не ... (волноваться - Вы), все будет хорошо!» Which form is correct?",
+      "optionsTr": ["волнуйся", "волнуйтесь", "волнуетесь", "волновайтесь"],
+      "optionsEn": ["волнуйся", "волнуйтесь", "волнуетесь", "волновайтесь"],
+      "correctIndex": 1,
+      "explanationTr": "Dönüşlü fiilde -те ekinden sonra -сь gelir: «Не волнуйтесь!»",
+      "explanationEn": "In reflexive imperatives, -сь follows -те: «Не волнуйтесь!»"
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«дать» (vermek) fiilinin «ты» (sen) emir kipi hangisidir?",
+      "questionEn": "What is the singular (ты) imperative of the irregular verb «дать» (to give)?",
+      "optionsTr": ["Дади", "Дай", "Давь", "Давайт"],
+      "optionsEn": ["Дади", "Дай", "Давь", "Давайт"],
+      "correctIndex": 1,
+      "explanationTr": "'дать' düzensiz bir fiildir; tekil emir kipi «Дай!», çoğul/nazik formu «Дайте!» olur.",
+      "explanationEn": "'дать' is irregular; its singular imperative is «Дай!» and polite/plural is «Дайте!»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«писать» (yazmak) fiilinin «ты» (sen) emir kipi hangisidir?",
+      "questionEn": "What is the singular (ты) imperative of «писать» (to write)?",
+      "optionsTr": ["Писай", "Пишь", "Пиши", "Пишет"],
+      "optionsEn": ["Писай", "Пишь", "Пиши", "Пишет"],
+      "correctIndex": 2,
+      "explanationTr": "Şimdiki zaman gövdesi 'пиш-' ve vurgu sonda (я пишу́) olduğu için -и eklenir: «Пиши!».",
+      "explanationEn": "The present stem is 'пиш-' with end stress (я пишу́), so add -и: «Пиши!»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«Пожалуйста, не ... (опаздывать - Вы) на утреннюю встречу!» Boşluğa hangisi gelmelidir?",
+      "questionEn": "«Пожалуйста, не ... (опаздывать - Вы) на утреннюю встречу!» Which form fits?",
+      "optionsTr": ["опаздывайте", "опаздываете", "опоздай", "опаздывать"],
+      "optionsEn": ["опаздывайте", "опаздываете", "опоздай", "опаздывать"],
+      "correctIndex": 0,
+      "explanationTr": "Olumsuz emirlerde bitmemiş fiil kullanılır ve ünlü gövdeye -йте eklenir: «не опаздывайте».",
+      "explanationEn": "Negative imperatives use the imperfective verb with -йте on a vowel stem: «не опаздывайте»."
+    },
+    {
+      "type": "multipleChoice",
+      "questionTr": "«пить» (içmek) fiilinin «Вы» (siz) için doğru düzensiz emir kipi hangisidir?",
+      "questionEn": "What is the polite/plural (Вы) irregular imperative of «пить» (to drink)?",
+      "optionsTr": ["Пите", "Пейте", "Пьите", "Пьете"],
+      "optionsEn": ["Пите", "Пейте", "Пьите", "Пьете"],
+      "correctIndex": 1,
+      "explanationTr": "'пить' fiilinin emir kipi düzensizdir: Пей! / Пейте!",
+      "explanationEn": "The imperative of 'пить' is irregular: Пей! / Пейте!"
+    }
+  ]
+}

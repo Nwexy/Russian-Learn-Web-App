@@ -1,0 +1,152 @@
+{
+  "id": "unit-16",
+  "titleTr": "İş ve Meslekler",
+  "titleEn": "Work and Professions",
+  "level": "A2",
+  "items": [
+    {
+      "id": "work-01",
+      "type": "word",
+      "ru": "работа",
+      "tr": "iş",
+      "en": "work/job",
+      "pronunciationEn": "ra-BO-ta",
+      "exampleRu": "Моя новая работа находится недалеко от дома и мне очень нравится.",
+      "exampleTr": "Yeni işim evime yakın bir yerde bulunuyor ve çok hoşuma gidiyor.",
+      "exampleEn": "My new job is located near my home and I like it very much.",
+      "tags": ["work"]
+    },
+    {
+      "id": "work-02",
+      "type": "word",
+      "ru": "офис",
+      "tr": "ofis",
+      "en": "office",
+      "pronunciationEn": "O-fees",
+      "exampleRu": "Каждое утро я приезжаю в современный офис ровно в девять часов.",
+      "exampleTr": "Her sabah modern ofise tam saat dokuzda geliyorum.",
+      "exampleEn": "Every morning I arrive at the modern office at exactly nine o'clock.",
+      "tags": ["work", "place"]
+    },
+    {
+      "id": "work-03",
+      "type": "word",
+      "ru": "начальник",
+      "tr": "patron",
+      "en": "boss/manager",
+      "pronunciationEn": "na-CHAHL'-neek",
+      "exampleRu": "Наш начальник поблагодарил всю команду за отличную работу в этом месяце.",
+      "exampleTr": "Patronumuz bu ayki harika çalışma için tüm ekibe teşekkür etti.",
+      "exampleEn": "Our boss thanked the whole team for the great work this month.",
+      "tags": ["work", "person"]
+    },
+    {
+      "id": "work-04",
+      "type": "word",
+      "ru": "коллега",
+      "tr": "iş arkadaşı",
+      "en": "colleague",
+      "pronunciationEn": "ka-LYE-ga",
+      "exampleRu": "Во время обеденного перерыва мы с коллегой обсудили новые идеи.",
+      "exampleTr": "Öğle molası sırasında iş arkadaşımla yeni fikirleri konuştuk.",
+      "exampleEn": "During the lunch break my colleague and I discussed new ideas.",
+      "tags": ["work", "person"]
+    },
+    {
+      "id": "work-05",
+      "type": "word",
+      "ru": "зарплата",
+      "tr": "maaş",
+      "en": "salary",
+      "pronunciationEn": "zar-PLAH-ta",
+      "exampleRu": "После успешного окончания испытательного срока ему повысили месячную зарплату.",
+      "exampleTr": "Deneme süresini başarıyla bitirdikten sonra aylık maaşını artırdılar.",
+      "exampleEn": "After successfully finishing the probation period, they raised his monthly salary.",
+      "tags": ["work", "money"]
+    },
+    {
+      "id": "work-06",
+      "type": "word",
+      "ru": "встреча",
+      "tr": "toplantı",
+      "en": "meeting",
+      "pronunciationEn": "FSTRYE-cha",
+      "exampleRu": "Важная деловая встреча с иностранными клиентами начнется через двадцать минут.",
+      "exampleTr": "Yabancı müşterilerle önemli iş toplantısı yirmi dakika sonra başlayacak.",
+      "exampleEn": "An important business meeting with foreign clients will begin in twenty minutes.",
+      "tags": ["work"]
+    },
+    {
+      "id": "work-07",
+      "type": "word",
+      "ru": "проект",
+      "tr": "proje",
+      "en": "project",
+      "pronunciationEn": "pra-YEKT",
+      "exampleRu": "Наша группа должна закончить этот сложный проект до конца недели.",
+      "exampleTr": "Grubumuz bu karmaşık projeyi hafta sonuna kadar bitirmek zorunda.",
+      "exampleEn": "Our group must finish this complex project before the end of the week.",
+      "tags": ["work"]
+    },
+    {
+      "id": "work-08",
+      "type": "word",
+      "ru": "компьютер",
+      "tr": "bilgisayar",
+      "en": "computer",
+      "pronunciationEn": "kamp-YOO-ter",
+      "exampleRu": "Каждый день программист работает за мощным компьютером почти восемь часов.",
+      "exampleTr": "Programcı her gün güçlü bir bilgisayarın başında neredeyse sekiz saat çalışır.",
+      "exampleEn": "Every day the programmer works at a powerful computer for almost eight hours.",
+      "tags": ["work", "technology"]
+    },
+    {
+      "id": "work-09",
+      "type": "word",
+      "ru": "инженер",
+      "tr": "mühendis",
+      "en": "engineer",
+      "pronunciationEn": "een-zhe-NYER",
+      "exampleRu": "Мой старший брат работает главным инженером на крупном современном заводе.",
+      "exampleTr": "Ağabeyim büyük ve modern bir fabrikada baş mühendis olarak çalışıyor.",
+      "exampleEn": "My older brother works as a chief engineer at a large modern factory.",
+      "tags": ["work", "profession"]
+    },
+    {
+      "id": "work-10",
+      "type": "word",
+      "ru": "врач",
+      "tr": "doktor",
+      "en": "doctor",
+      "pronunciationEn": "VRAHCH",
+      "exampleRu": "Эта опытная женщина работает детским врачом в городской больнице уже десять лет.",
+      "exampleTr": "Bu deneyimli kadın on yıldır şehir hastanesinde çocuk doktoru olarak çalışıyor.",
+      "exampleEn": "This experienced woman has worked as a pediatrician in the city hospital for ten years.",
+      "tags": ["work", "profession"]
+    },
+    {
+      "id": "work-11",
+      "type": "word",
+      "ru": "учитель",
+      "tr": "öğretmen",
+      "en": "teacher",
+      "pronunciationEn": "oo-CHEE-tyel'",
+      "exampleRu": "Наш учитель русского языка всегда очень понятно объясняет трудные правила.",
+      "exampleTr": "Rusça öğretmenimiz zor kuralları her zaman çok anlaşılır şekilde açıklar.",
+      "exampleEn": "Our Russian teacher always explains difficult rules very clearly.",
+      "tags": ["work", "profession"]
+    },
+    {
+      "id": "work-12",
+      "type": "word",
+      "ru": "устать",
+      "tr": "yorulmak",
+      "en": "to get tired",
+      "pronunciationEn": "oo-STAHT'",
+      "exampleRu": "Я сильно устал после долгого рабочего дня и хочу скорее отдохнуть.",
+      "exampleTr": "Uzun bir iş gününden sonra çok yoruldum ve bir an önce dinlenmek istiyorum.",
+      "exampleEn": "I got very tired after a long workday and want to rest soon.",
+      "tags": ["work", "verb"]
+    }
+  ]
+}
