@@ -219,6 +219,8 @@ export default function PracticePage() {
   const matchFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mixedMatchWrongTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const speakingAbortedRef = useRef(false);
+  /** Arka arkaya oturumlarda aynı soruların tekrar gelmesini önleyen son sorulan öğe ID'leri */
+  const recentItemIdsRef = useRef<Set<string>>(new Set());
 
   const clearMatchTimers = useCallback(() => {
     if (matchWrongTimerRef.current !== null) {
@@ -330,23 +332,57 @@ export default function PracticePage() {
       stopSpeechRecognition();
       clearMatchTimers();
 
+      // Daha önce sorulmamış öğelere öncelik ver (tüm havuz tüketildiğinde sıfırla)
+      const neededEstimate =
+        type === "mixed"
+          ? qCount + 8
+          : type === "matching"
+          ? Math.min(qCount, MATCHING_MAX_PAIRS)
+          : qCount;
+      const freshItems = pool.filter((item) => !recentItemIdsRef.current.has(item.id));
+      let sessionPool: Item[];
+      if (freshItems.length >= neededEstimate) {
+        sessionPool = freshItems;
+      } else {
+        // Kalan görülmemiş öğeleri koru, geçmişi sıfırlayıp diğer öğelerle tamamla
+        recentItemIdsRef.current.clear();
+        const freshIds = new Set(freshItems.map((i) => i.id));
+        const rest = pool.filter((i) => !freshIds.has(i.id));
+        sessionPool = [...freshItems, ...rest];
+      }
+
+      const markUsed = (ids: string[]) => {
+        ids.forEach((id) => recentItemIdsRef.current.add(id));
+      };
+
       switch (type) {
         case "mixed": {
           const qs = generateMixedPractice(
-            pool,
+            sessionPool,
             translationLang,
             qCount,
             ttsSupported,
             speechSupported,
-            selectedMixedModes
+            selectedMixedModes,
+            pool
           );
+          const usedIds: string[] = [];
+          qs.forEach((q) => {
+            if (q.kind === "matching") {
+              q.data.pairs.forEach((p) => usedIds.push(p.id));
+            } else {
+              usedIds.push(q.data.item.id);
+            }
+          });
+          markUsed(usedIds);
           setMixedQuestions(qs);
           setMixedIndex(0);
           if (qs.length > 0) prepareMixedQuestion(qs[0]);
           break;
         }
         case "multipleChoice": {
-          const q = generateMultipleChoice(pool, translationLang, qCount);
+          const q = generateMultipleChoice(sessionPool, translationLang, qCount, pool);
+          markUsed(q.map((x) => x.item.id));
           setMcQuestions(q);
           setMcIndex(0);
           setMcSelected(null);
@@ -354,7 +390,8 @@ export default function PracticePage() {
           break;
         }
         case "fillBlank": {
-          const q = generateFillBlank(pool, translationLang, qCount);
+          const q = generateFillBlank(sessionPool, translationLang, qCount);
+          markUsed(q.map((x) => x.item.id));
           setFbQuestions(q);
           setFbIndex(0);
           setFbAnswer("");
@@ -364,7 +401,8 @@ export default function PracticePage() {
         }
         case "matching": {
           // Tekil eşleştirmede ekranı kalabalıklaştırmamak için soru sayısından bağımsız olarak en fazla 4 çift
-          const q = generateMatching(pool, translationLang, Math.min(qCount, MATCHING_MAX_PAIRS));
+          const q = generateMatching(sessionPool, translationLang, Math.min(qCount, MATCHING_MAX_PAIRS));
+          markUsed(q.pairs.map((p) => p.id));
           setMatchData(q);
           setMatchSelectedLeft(null);
           setMatchSelectedRight(null);
@@ -377,16 +415,21 @@ export default function PracticePage() {
           break;
         }
         case "listening": {
-          const q = generateListening(pool, qCount);
+          const q = generateListening(sessionPool, qCount);
+          markUsed(q.map((x) => x.item.id));
           setListenQuestions(q);
           setListenIndex(0);
           setListenAnswer("");
           setListenRevealed(false);
           setListenCorrect(null);
+          if (q.length > 0 && isTTSSupported()) {
+            speak(q[0].correctWord);
+          }
           break;
         }
         case "speaking": {
-          const q = generateSpeaking(pool, translationLang, qCount);
+          const q = generateSpeaking(sessionPool, translationLang, qCount);
+          markUsed(q.map((x) => x.item.id));
           setSpeakingQuestions(q);
           setSpeakingIndex(0);
           setSpeakingRevealed(false);
@@ -397,7 +440,8 @@ export default function PracticePage() {
           break;
         }
         case "wordBank": {
-          const q = generateWordBank(pool, translationLang, qCount);
+          const q = generateWordBank(sessionPool, translationLang, qCount, pool);
+          markUsed(q.map((x) => x.item.id));
           setWbQuestions(q);
           setWbIndex(0);
           setWbRevealed(false);
@@ -463,6 +507,7 @@ export default function PracticePage() {
 
   /** "Tüm Üniteler" seçeneğini değiştir (sadece dersi tamamlanmış üniteleri seçer) */
   const handleToggleAllUnits = async (checked: boolean) => {
+    recentItemIdsRef.current.clear();
     setIsAllUnits(checked);
     const completedIds = completedUnits.map((u) => u.id);
     const nextSelected = checked ? completedIds : [];
@@ -476,6 +521,7 @@ export default function PracticePage() {
   const handleToggleUnit = async (unitId: string) => {
     if (!completedUnitIds.has(unitId)) return; // Kilitli ünite seçilemez
     if (isAllUnits) return; // Tüm üniteler aktifken kilitli
+    recentItemIdsRef.current.clear();
     let next: string[];
     if (selectedUnits.includes(unitId)) {
       next = selectedUnits.filter((id) => id !== unitId);
@@ -894,10 +940,14 @@ export default function PracticePage() {
     if (listenIndex + 1 >= listenQuestions.length) {
       setPhase("result");
     } else {
-      setListenIndex((i) => i + 1);
+      const nextIdx = listenIndex + 1;
+      setListenIndex(nextIdx);
       setListenAnswer("");
       setListenRevealed(false);
       setListenCorrect(null);
+      if (isTTSSupported() && listenQuestions[nextIdx]) {
+        speak(listenQuestions[nextIdx].correctWord);
+      }
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   };
@@ -1753,11 +1803,40 @@ export default function PracticePage() {
     <button
       type="button"
       onClick={onSkip}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border bg-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
+      className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg border border-border bg-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer shrink-0"
     >
       <SkipForward className="w-3.5 h-3.5" />
       <span>{t.skip}</span>
     </button>
+  );
+
+  const renderQuestionUnitBadge = (unitId?: string) => {
+    if (!unitId) return null;
+    const u = getUnitById(unitId);
+    if (!u) return null;
+    return (
+      <span className="absolute top-3 left-3 sm:top-4 sm:left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent border border-accent/25 max-w-[calc(100%-1.5rem)] sm:max-w-[calc(100%-2rem)]">
+        <BookOpen className="w-3.5 h-3.5 shrink-0" />
+        <span className="px-1.5 py-0.5 rounded bg-accent/15 text-[10px] font-bold leading-none shrink-0">
+          {u.level}
+        </span>
+        <span className="truncate">{getUnitTitle(u, uiLang)}</span>
+      </span>
+    );
+  };
+
+  const renderProgressRow = (
+    progressLabel: string,
+    modeBadgeLabel: string,
+    skipHandler?: () => void
+  ) => (
+    <div className="practice-progress-row gap-2">
+      <span className="review-progress shrink-0">{progressLabel}</span>
+      <div className="flex items-center justify-end gap-2 min-w-0">
+        <span className="practice-type-badge truncate">{modeBadgeLabel}</span>
+        {skipHandler && renderSkipButton(skipHandler)}
+      </div>
+    </div>
   );
 
   if (exerciseType === "mixed" && mixedQuestions.length > 0) {
@@ -1893,13 +1972,11 @@ export default function PracticePage() {
     const mixedHeader = (
       <>
         {unitFilterSelector}
-        <div className="practice-progress-row">
-          <span className="review-progress">{mixedIndex + 1} / {mixedQuestions.length}</span>
-          <div className="flex items-center gap-2">
-            <span className="practice-type-badge">{t.mixedMode} — {typeLabel}</span>
-            {!mixedRevealed && renderSkipButton(handleMixedSkip)}
-          </div>
-        </div>
+        {renderProgressRow(
+          `${mixedIndex + 1} / ${mixedQuestions.length}`,
+          `${t.mixedMode} — ${typeLabel}`,
+          !mixedRevealed ? handleMixedSkip : undefined
+        )}
         <div className="review-progress-bar">
           <div className="review-progress-fill" style={{ width: `${(mixedIndex / mixedQuestions.length) * 100}%` }} />
         </div>
@@ -1958,7 +2035,8 @@ export default function PracticePage() {
       return (
         <div className="page-container">
           {mixedHeader}
-          <div className="flashcard">
+          <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+            {renderQuestionUnitBadge(mc.item.unitId)}
             <div className={ruQuestion ? "flashcard-ru" : "flashcard-ru flashcard-target"} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
               <span>
                 {isSentenceBlank
@@ -2032,7 +2110,8 @@ export default function PracticePage() {
       return (
         <div className="page-container">
           {mixedHeader}
-          <div className="flashcard">
+          <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+            {renderQuestionUnitBadge(fb.item.unitId)}
             <div className="flashcard-ru" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
               <span>
                 {renderSentenceWithBlank(
@@ -2152,12 +2231,18 @@ export default function PracticePage() {
             <div className="match-column">
               {pairs.map((p) => {
                 const done = mixedMatchedIds.has(p.id);
+                const pairUnit = p.unitId ? getUnitById(p.unitId) : undefined;
                 let cls = "match-item";
                 if (done) cls += " match-item-matched";
                 else if (mixedMatchLeft === p.id) cls += mixedMatchWrong ? " match-item-wrong" : " match-item-selected";
                 return (
                   <button key={p.id} className={cls} onClick={() => handleLeft(p.id)} disabled={done || mixedRevealed}>
-                    {p.ru}
+                    <span className="block">{p.ru}</span>
+                    {pairUnit && (
+                      <span className="block text-[10px] font-medium text-muted-foreground mt-0.5 truncate">
+                        {pairUnit.level} · {getUnitTitle(pairUnit, uiLang)}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -2221,7 +2306,8 @@ export default function PracticePage() {
       return (
         <div className="page-container">
           {mixedHeader}
-          <div className="flashcard">
+          <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+            {renderQuestionUnitBadge(lis.item.unitId)}
             <div className="listen-btns">
               <button className="listen-play-btn" onClick={handlePlay}>
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} width={28} height={28}>
@@ -2264,7 +2350,8 @@ export default function PracticePage() {
       return (
         <div className="page-container">
           {mixedHeader}
-          <div className="flashcard">
+          <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+            {renderQuestionUnitBadge(sq.item.unitId)}
             <div className="flashcard-ru" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
               <span>{targetDisplay}</span>
               <SpeakButton text={sq.targetText} size="sm" />
@@ -2364,7 +2451,8 @@ export default function PracticePage() {
         <div className="page-container">
           {mixedHeader}
 
-          <div className="flashcard">
+          <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+            {renderQuestionUnitBadge(wb.item.unitId)}
             <span className="practice-type-badge mb-2">{t.translateToRussian}</span>
             <div className="flashcard-ru flashcard-target text-xl sm:text-2xl font-bold my-2">
               {wb.hint}
@@ -2432,18 +2520,17 @@ export default function PracticePage() {
     return (
       <div className="page-container">
         {unitFilterSelector}
-        <div className="practice-progress-row">
-          <span className="review-progress">{mcIndex + 1} / {mcQuestions.length}</span>
-          <div className="flex items-center gap-2">
-            <span className="practice-type-badge">{t.multipleChoice}</span>
-            {!mcRevealed && renderSkipButton(handleMcSkip)}
-          </div>
-        </div>
+        {renderProgressRow(
+          `${mcIndex + 1} / ${mcQuestions.length}`,
+          t.multipleChoice,
+          !mcRevealed ? handleMcSkip : undefined
+        )}
         <div className="review-progress-bar">
           <div className="review-progress-fill" style={{ width: `${(mcIndex / mcQuestions.length) * 100}%` }} />
         </div>
 
-        <div className="flashcard">
+        <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+          {renderQuestionUnitBadge(q.item.unitId)}
           <div className={ruQuestion ? "flashcard-ru" : "flashcard-ru flashcard-target"} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
             <span>
               {isSentenceBlank
@@ -2525,18 +2612,17 @@ export default function PracticePage() {
     return (
       <div className="page-container">
         {unitFilterSelector}
-        <div className="practice-progress-row">
-          <span className="review-progress">{fbIndex + 1} / {fbQuestions.length}</span>
-          <div className="flex items-center gap-2">
-            <span className="practice-type-badge">{t.fillBlank}</span>
-            {!fbRevealed && renderSkipButton(handleFbSkip)}
-          </div>
-        </div>
+        {renderProgressRow(
+          `${fbIndex + 1} / ${fbQuestions.length}`,
+          t.fillBlank,
+          !fbRevealed ? handleFbSkip : undefined
+        )}
         <div className="review-progress-bar">
           <div className="review-progress-fill" style={{ width: `${(fbIndex / fbQuestions.length) * 100}%` }} />
         </div>
 
-        <div className="flashcard">
+        <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+          {renderQuestionUnitBadge(q.item.unitId)}
           <div className="flashcard-ru" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
             <span>
               {renderSentenceWithBlank(
@@ -2585,6 +2671,9 @@ export default function PracticePage() {
               <span className={fbCorrect ? "feedback-correct" : "feedback-wrong"}>
                 {fbCorrect ? t.correct : `${isSkipped ? `${t.skipped} (${t.wrong})` : t.wrong} — ${t.showCorrect}: ${q.correctWord}`}
               </span>
+              <span className="feedback-meaning">
+                {" "} — {q.item.ru} {t.meaningEquals} {getMeaning(q.item, translationLang)}
+              </span>
               {shouldShowPronunciation(fbRevealed) && (
                 <PronunciationText item={q.item} className="pronunciation-inline" />
               )}
@@ -2605,15 +2694,11 @@ export default function PracticePage() {
     return (
       <div className="page-container">
         {unitFilterSelector}
-        <div className="practice-progress-row">
-          <span className="review-progress">
-            {matchedIds.size} / {matchData.pairs.length}
-          </span>
-          <div className="flex items-center gap-2">
-            <span className="practice-type-badge">{t.matching}</span>
-            {!matchRevealed && matchedIds.size < matchData.pairs.length && renderSkipButton(handleMatchSkip)}
-          </div>
-        </div>
+        {renderProgressRow(
+          `${matchedIds.size} / ${matchData.pairs.length}`,
+          t.matching,
+          !matchRevealed && matchedIds.size < matchData.pairs.length ? handleMatchSkip : undefined
+        )}
         <div className="review-progress-bar">
           <div className="review-progress-fill" style={{ width: `${(matchedIds.size / matchData.pairs.length) * 100}%` }} />
         </div>
@@ -2626,12 +2711,18 @@ export default function PracticePage() {
           <div className="match-column">
             {matchData.pairs.map((pair) => {
               const matched = matchedIds.has(pair.id);
+              const pairUnit = pair.unitId ? getUnitById(pair.unitId) : undefined;
               let cls = "match-item";
               if (matched) cls += " match-item-matched";
               else if (matchSelectedLeft === pair.id) cls += matchWrong ? " match-item-wrong" : " match-item-selected";
               return (
                 <button key={pair.id} className={cls} onClick={() => handleMatchLeft(pair.id)} disabled={matched || matchRevealed}>
-                  {pair.ru}
+                  <span className="block">{pair.ru}</span>
+                  {pairUnit && (
+                    <span className="block text-[10px] font-medium text-muted-foreground mt-0.5 truncate">
+                      {pairUnit.level} · {getUnitTitle(pairUnit, uiLang)}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -2690,18 +2781,17 @@ export default function PracticePage() {
     return (
       <div className="page-container">
         {unitFilterSelector}
-        <div className="practice-progress-row">
-          <span className="review-progress">{listenIndex + 1} / {listenQuestions.length}</span>
-          <div className="flex items-center gap-2">
-            <span className="practice-type-badge">{t.listening}</span>
-            {!listenRevealed && renderSkipButton(handleListenSkip)}
-          </div>
-        </div>
+        {renderProgressRow(
+          `${listenIndex + 1} / ${listenQuestions.length}`,
+          t.listening,
+          !listenRevealed ? handleListenSkip : undefined
+        )}
         <div className="review-progress-bar">
           <div className="review-progress-fill" style={{ width: `${(listenIndex / listenQuestions.length) * 100}%` }} />
         </div>
 
-        <div className="flashcard">
+        <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+          {renderQuestionUnitBadge(listenQuestions[listenIndex].item.unitId)}
           <div className="listen-btns">
             <button className="listen-play-btn" onClick={handleListenPlay}>
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} width={28} height={28}>
@@ -2770,18 +2860,17 @@ export default function PracticePage() {
     return (
       <div className="page-container">
         {unitFilterSelector}
-        <div className="practice-progress-row">
-          <span className="review-progress">{speakingIndex + 1} / {speakingQuestions.length}</span>
-          <div className="flex items-center gap-2">
-            <span className="practice-type-badge">{t.speaking}</span>
-            {!speakingRevealed && renderSkipButton(handleSpeakingSkip)}
-          </div>
-        </div>
+        {renderProgressRow(
+          `${speakingIndex + 1} / ${speakingQuestions.length}`,
+          t.speaking,
+          !speakingRevealed ? handleSpeakingSkip : undefined
+        )}
         <div className="review-progress-bar">
           <div className="review-progress-fill" style={{ width: `${(speakingIndex / speakingQuestions.length) * 100}%` }} />
         </div>
 
-        <div className="flashcard">
+        <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+          {renderQuestionUnitBadge(q.item.unitId)}
           <div className="flashcard-ru" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
             <span>{targetDisplay}</span>
             <SpeakButton text={q.targetText} size="sm" />
@@ -2883,18 +2972,17 @@ export default function PracticePage() {
     return (
       <div className="page-container">
         {unitFilterSelector}
-        <div className="practice-progress-row">
-          <span className="review-progress">{wbIndex + 1} / {wbQuestions.length}</span>
-          <div className="flex items-center gap-2">
-            <span className="practice-type-badge">{t.sentenceBuilder}</span>
-            {!wbRevealed && renderSkipButton(handleWbSkip)}
-          </div>
-        </div>
+        {renderProgressRow(
+          `${wbIndex + 1} / ${wbQuestions.length}`,
+          t.sentenceBuilder,
+          !wbRevealed ? handleWbSkip : undefined
+        )}
         <div className="review-progress-bar">
           <div className="review-progress-fill" style={{ width: `${(wbIndex / wbQuestions.length) * 100}%` }} />
         </div>
 
-        <div className="flashcard">
+        <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+          {renderQuestionUnitBadge(q.item.unitId)}
           <span className="practice-type-badge mb-2">{t.translateToRussian}</span>
           <div className="flashcard-ru flashcard-target text-xl sm:text-2xl font-bold my-2">
             {q.hint}

@@ -14,22 +14,29 @@ import { useLang } from "@/lib/lang-context";
 import { getMessages } from "@/lib/i18n";
 import { getAllMistakes, removeMistake, recordMistake } from "@/lib/mistakes";
 import { getHighlightedTranslation } from "@/lib/exercises";
-import { getAllUnits, getUnitById } from "@/lib/content";
+import { getAllUnits, getUnitById, getUnitTitle } from "@/lib/content";
 import { speak, isTTSSupported, initVoices } from "@/lib/tts";
 import { PronunciationText } from "@/components/pronunciation-text";
 import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint } from "@/lib/exercises-ui";
 import { SpeakButton } from "@/components/SpeakButton";
 import { WordBankDnd } from "@/components/WordBankDnd";
-import { Mic, Volume2 } from "lucide-react";
+import { Mic, Volume2, BookOpen, SkipForward } from "lucide-react";
 import {
   isSpeechRecognitionSupported,
   recognizeSpeech,
   stopSpeechRecognition,
   compareRussianSpeech,
 } from "@/lib/speech";
-import type { Mistake, Item, WordToken } from "@/types";
+import type { Mistake, Item, WordToken, Lang } from "@/types";
 
 type Phase = "active" | "result" | "empty";
+
+/** Çeviri diline göre kelimenin anlamını döndürür (fallback ile) */
+function getMeaning(item: Item, lang: Lang): string {
+  const primary = lang === "tr" ? item.tr : item.en;
+  const fallback = lang === "tr" ? item.en : item.tr;
+  return primary || fallback || "";
+}
 
 
 export default function MistakesPage() {
@@ -50,6 +57,7 @@ export default function MistakesPage() {
   const [answer, setAnswer] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [isSkipped, setIsSkipped] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
 
   // MC state
@@ -65,19 +73,30 @@ export default function MistakesPage() {
   const [wbSelectedTokens, setWbSelectedTokens] = useState<WordToken[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const speakingAbortedRef = useRef<boolean>(false);
 
   /** Soruyu hazırla */
   const initQuestion = (idx: number, list: Mistake[]) => {
+    speakingAbortedRef.current = true;
     stopSpeechRecognition();
     setSpeakingListening(false);
     setSpeechError(null);
     setAnswer("");
     setRevealed(false);
     setIsCorrect(null);
+    setIsSkipped(false);
     setFeedbackMsg("");
     setMcSelected(null);
 
     const m = list[idx];
+    if (m && m.exerciseType === "listening" && isTTSSupported()) {
+      const qd = m.questionData || {};
+      const wordToSpeak = (qd.correctWord as string) || m.correctAnswer;
+      if (wordToSpeak) {
+        speak(wordToSpeak);
+      }
+    }
+
     if (m && m.exerciseType === "wordBank") {
       const qd = m.questionData || {};
       const words =
@@ -105,12 +124,12 @@ export default function MistakesPage() {
         setInitialMistakes(all);
         setTotalAsked(all.length);
 
-        // Güvenli öğe haritası oluştur
-        let allItems = await db.items.toArray();
-        if (allItems.length === 0) {
-          allItems = getAllUnits().flatMap((u) => {
-            const unitData = getUnitById(u.id);
-            return (unitData?.items || []).map((raw) => ({
+        // Güvenli öğe haritası oluştur (statik üniteler + Dexie items birleşimi)
+        const map = new Map<string, Item>();
+        for (const u of getAllUnits()) {
+          const unitData = getUnitById(u.id);
+          for (const raw of unitData?.items || []) {
+            map.set(raw.id, {
               id: raw.id,
               unitId: u.id,
               type: raw.type,
@@ -124,10 +143,10 @@ export default function MistakesPage() {
               numberValue: raw.numberValue,
               hexCode: raw.hexCode,
               tags: raw.tags,
-            }));
-          });
+            });
+          }
         }
-        const map = new Map<string, Item>();
+        const allItems = await db.items.toArray();
         allItems.forEach((i) => map.set(i.id, i));
         setItemsMap(map);
 
@@ -398,18 +417,121 @@ export default function MistakesPage() {
 
   const qd = mistake.questionData || {};
   const currentItem = itemsMap.get(mistake.itemId);
+  const currentUnit = currentItem?.unitId ? getUnitById(currentItem.unitId) : undefined;
+
+  /** Soruyu geç (Skip) — tüm Mistakes modlarında geçerli */
+  const handleSkip = async () => {
+    if (revealed) return;
+
+    // Mikrofon dinlemesi varsa temizle
+    speakingAbortedRef.current = true;
+    stopSpeechRecognition();
+    setSpeakingListening(false);
+    setSpeechError(null);
+
+    // Input ve seçimleri sıfırla
+    setAnswer("");
+    setMcSelected(null);
+
+    if (mistake.exerciseType === "wordBank") {
+      const words =
+        Array.isArray(qd.shuffledWords) && qd.shuffledWords.length > 0
+          ? (qd.shuffledWords as string[])
+          : Array.isArray(qd.targetWords) && qd.targetWords.length > 0
+          ? (qd.targetWords as string[])
+          : mistake.correctAnswer
+          ? mistake.correctAnswer.split(/\s+/).filter(Boolean)
+          : [];
+      setWbSelectedTokens([]);
+      setWbBankTokens(
+        words.map((w, i) => ({ id: `m-wb-skip-${currentIndex}-${i}-${w}`, word: w }))
+      );
+    }
+
+    let correctAns = mistake.correctAnswer;
+    if (mistake.exerciseType === "multipleChoice") {
+      const opts = Array.isArray(qd.options) ? (qd.options as string[]) : [];
+      const idx = typeof qd.correctIndex === "number" ? qd.correctIndex : 0;
+      correctAns = opts[idx] || mistake.correctAnswer;
+    } else if (mistake.exerciseType === "fillBlank" || mistake.exerciseType === "listening") {
+      correctAns = (qd.correctWord as string) || mistake.correctAnswer;
+    } else if (mistake.exerciseType === "matching") {
+      correctAns = (qd.translation as string) || mistake.correctAnswer;
+    } else if (mistake.exerciseType === "speaking") {
+      correctAns = (qd.targetText as string) || currentItem?.ru || mistake.correctAnswer;
+    } else if (mistake.exerciseType === "wordBank") {
+      correctAns = (qd.targetSentence as string) || mistake.correctAnswer;
+    }
+
+    setIsSkipped(true);
+    setIsCorrect(false);
+    setRevealed(true);
+    setFeedbackMsg(`${t.skipped} (${t.mistakeStillWrong}) — ${t.showCorrect}: ${correctAns}`);
+
+    try {
+      await recordMistake({
+        exerciseType: mistake.exerciseType,
+        itemId: mistake.itemId,
+        questionData: mistake.questionData || {},
+        userAnswer: "",
+        correctAnswer: correctAns,
+      });
+    } catch (err) {
+      console.error("recordMistake error:", err);
+    }
+  };
+
+  const renderFlashcardUnitBadge = () =>
+    currentUnit ? (
+      <span className="absolute top-3 left-3 sm:top-4 sm:left-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent/10 text-accent border border-accent/25 max-w-[calc(100%-1.5rem)] sm:max-w-[calc(100%-2rem)]">
+        <BookOpen className="w-3.5 h-3.5 shrink-0" />
+        <span className="px-1.5 py-0.5 rounded bg-accent/15 text-[10px] font-bold leading-none shrink-0">
+          {currentUnit.level}
+        </span>
+        <span className="truncate">{getUnitTitle(currentUnit, uiLang)}</span>
+      </span>
+    ) : null;
 
   const questionHeader = (typeLabel: string) => (
     <>
-      <div className="practice-progress-row">
-        <span className="review-progress">{currentIndex + 1} / {totalAsked}</span>
-        <span className="practice-type-badge">{t.myMistakes} — {typeLabel}</span>
+      <div className="practice-progress-row gap-2">
+        <span className="review-progress shrink-0">{currentIndex + 1} / {totalAsked}</span>
+        <div className="flex items-center justify-end gap-2 min-w-0">
+          <span className="practice-type-badge truncate">{t.myMistakes} — {typeLabel}</span>
+          {!revealed && (
+            <button
+              type="button"
+              onClick={handleSkip}
+              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg border border-border bg-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer shrink-0"
+            >
+              <SkipForward className="w-3.5 h-3.5" />
+              <span>{t.skip}</span>
+            </button>
+          )}
+        </div>
       </div>
       <div className="review-progress-bar">
         <div className="review-progress-fill" style={{ width: `${(currentIndex / totalAsked) * 100}%` }} />
       </div>
     </>
   );
+
+  const renderFeedbackMeaning = (
+    item?: Item,
+    fallbackRu?: string,
+    fallbackTranslation?: string
+  ) => {
+    const ruText = item?.ru || fallbackRu || "";
+    const meaningText = item
+      ? getMeaning(item, translationLang)
+      : fallbackTranslation || "";
+    if (!ruText || !meaningText) return null;
+    return (
+      <span className="feedback-meaning">
+        {" "} — {ruText} {t.meaningEquals} {meaningText}
+      </span>
+    );
+  };
 
   /* --- Çoktan Seçmeli --- */
   if (mistake.exerciseType === "multipleChoice") {
@@ -437,7 +559,8 @@ export default function MistakesPage() {
 
         {questionHeader(t.multipleChoice)}
 
-        <div className="flashcard">
+        <div className="flashcard" style={currentUnit ? { paddingTop: "3.25rem" } : undefined}>
+          {renderFlashcardUnitBadge()}
           <div className={ruQuestion ? "flashcard-ru" : "flashcard-ru flashcard-target"} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
             <span>
               {isSentenceBlank
@@ -495,6 +618,11 @@ export default function MistakesPage() {
               <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
                 {feedbackMsg}
               </span>
+              {renderFeedbackMeaning(
+                currentItem,
+                ruQuestion ? question : options[correctIdx],
+                ruQuestion ? options[correctIdx] : question
+              )}
               {currentItem && shouldShowPronunciation(revealed) && (
                 <PronunciationText item={currentItem} className="pronunciation-inline" />
               )}
@@ -532,7 +660,8 @@ export default function MistakesPage() {
 
         {questionHeader(t.fillBlank)}
 
-        <div className="flashcard">
+        <div className="flashcard" style={currentUnit ? { paddingTop: "3.25rem" } : undefined}>
+          {renderFlashcardUnitBadge()}
           <div className="flashcard-ru" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
             <span>
               {renderSentenceWithBlank(
@@ -581,6 +710,7 @@ export default function MistakesPage() {
               <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
                 {feedbackMsg}
               </span>
+              {renderFeedbackMeaning(currentItem, correctWord, qd.hint as string)}
               {currentItem && shouldShowPronunciation(revealed) && (
                 <PronunciationText item={currentItem} className="pronunciation-inline" />
               )}
@@ -615,7 +745,8 @@ export default function MistakesPage() {
 
         {questionHeader(t.matching)}
 
-        <div className="flashcard">
+        <div className="flashcard" style={currentUnit ? { paddingTop: "3.25rem" } : undefined}>
+          {renderFlashcardUnitBadge()}
           <div
             className="flashcard-ru"
             style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", cursor: "pointer" }}
@@ -658,6 +789,7 @@ export default function MistakesPage() {
               <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
                 {feedbackMsg}
               </span>
+              {renderFeedbackMeaning(currentItem, ru, correctTranslation)}
               {currentItem && shouldShowPronunciation(revealed) && (
                 <PronunciationText item={currentItem} className="pronunciation-inline" />
               )}
@@ -692,7 +824,8 @@ export default function MistakesPage() {
 
         {questionHeader(t.listening)}
 
-        <div className="flashcard">
+        <div className="flashcard" style={currentUnit ? { paddingTop: "3.25rem" } : undefined}>
+          {renderFlashcardUnitBadge()}
           {ttsSupported ? (
             <div className="listen-btns">
               <button className="listen-play-btn" onClick={handlePlay}>
@@ -736,6 +869,7 @@ export default function MistakesPage() {
               <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
                 {feedbackMsg}
               </span>
+              {renderFeedbackMeaning(currentItem, correctWord)}
               {currentItem && shouldShowPronunciation(revealed) && (
                 <PronunciationText item={currentItem} className="pronunciation-inline" />
               )}
@@ -760,18 +894,22 @@ export default function MistakesPage() {
     const handleSpeakingMic = async () => {
       if (revealed) return;
       if (speakingListening) {
+        speakingAbortedRef.current = true;
         stopSpeechRecognition();
         setSpeakingListening(false);
         return;
       }
+      speakingAbortedRef.current = false;
       setSpeakingListening(true);
       setSpeechError(null);
       try {
         const transcript = await recognizeSpeech("ru-RU");
+        if (speakingAbortedRef.current) return;
         setSpeakingListening(false);
         const match = compareRussianSpeech(transcript, targetText, currentItem?.numberValue);
         await checkAnswer(match ? targetText : transcript, targetText, mistake);
       } catch (err: unknown) {
+        if (speakingAbortedRef.current) return;
         setSpeakingListening(false);
         const errMsg = err instanceof Error ? err.message : String(err);
         if (errMsg === "not-allowed" || errMsg.includes("permission")) {
@@ -798,7 +936,8 @@ export default function MistakesPage() {
 
         {questionHeader(t.speaking)}
 
-        <div className="flashcard">
+        <div className="flashcard" style={currentUnit ? { paddingTop: "3.25rem" } : undefined}>
+          {renderFlashcardUnitBadge()}
           <div className="flashcard-ru" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem" }}>
             <span>{targetDisplay}</span>
             <SpeakButton text={targetText} size="sm" />
@@ -811,12 +950,14 @@ export default function MistakesPage() {
           <button
             type="button"
             onClick={handleSpeakingMic}
-            disabled={revealed && isCorrect === true}
+            disabled={revealed && (isCorrect === true || isSkipped)}
             className={`px-6 py-3.5 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all cursor-pointer shadow-md ${
               speakingListening
                 ? "bg-rose-600 text-white animate-pulse ring-4 ring-rose-500/30 hover:bg-rose-700"
                 : revealed && isCorrect === true
                 ? "bg-emerald-600 text-white cursor-default"
+                : revealed && isSkipped
+                ? "bg-secondary text-muted-foreground opacity-60 cursor-not-allowed"
                 : "bg-accent text-white hover:opacity-95 ring-2 ring-accent/30"
             }`}
           >
@@ -851,6 +992,10 @@ export default function MistakesPage() {
                 <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
                   {feedbackMsg}
                 </span>
+                {renderFeedbackMeaning(currentItem, targetText, translation)}
+                {currentItem && shouldShowPronunciation(revealed) && (
+                  <PronunciationText item={currentItem} className="pronunciation-inline" />
+                )}
               </div>
               <button className="practice-btn practice-btn-primary" onClick={nextQuestion}>
                 {t.next}
@@ -881,7 +1026,8 @@ export default function MistakesPage() {
 
         {questionHeader(t.sentenceBuilder)}
 
-        <div className="flashcard">
+        <div className="flashcard" style={currentUnit ? { paddingTop: "3.25rem" } : undefined}>
+          {renderFlashcardUnitBadge()}
           <span className="practice-type-badge mb-2">{t.translateToRussian}</span>
           <div className="flashcard-ru flashcard-target text-xl sm:text-2xl font-bold my-2">
             {hint}
@@ -921,6 +1067,7 @@ export default function MistakesPage() {
                   <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
                     {feedbackMsg}
                   </span>
+                  {renderFeedbackMeaning(currentItem)}
                   <div className="flex items-center gap-2 mt-1">
                     <span className="feedback-meaning">{targetSentence}</span>
                     <SpeakButton text={targetSentence} size="sm" />
@@ -948,7 +1095,8 @@ export default function MistakesPage() {
 
       {questionHeader(t.myMistakes)}
 
-      <div className="flashcard">
+      <div className="flashcard" style={currentUnit ? { paddingTop: "3.25rem" } : undefined}>
+        {renderFlashcardUnitBadge()}
         <div className="flashcard-ru">
           <span>{fallbackHint}</span>
         </div>
@@ -980,6 +1128,10 @@ export default function MistakesPage() {
             <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
               {feedbackMsg}
             </span>
+            {renderFeedbackMeaning(currentItem)}
+            {currentItem && shouldShowPronunciation(revealed) && (
+              <PronunciationText item={currentItem} className="pronunciation-inline" />
+            )}
           </div>
           <button className="practice-btn practice-btn-primary" onClick={nextQuestion}>
             {t.next}

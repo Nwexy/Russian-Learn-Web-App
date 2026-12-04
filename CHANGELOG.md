@@ -3,6 +3,13 @@
 Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
+## 2026-12-05
+- Practice ve Mistakes soru kartlarinin sol ust kosesine (Matching'de sol sutun ogelerine) sorunun ait oldugu unite rozeti eklendi.
+- Mistakes sayfasina tum modlarda "Skip" (Gec) butonu, cevap sonrasi kelime ceviri gosterimi ve Dinleme modunda otomatik seslendirme eklendi.
+- Practice modunda tek oturum icinde ve arka arkaya oturumlarda ayni sorularin tekrar gelmesi engellendi.
+- TTS seslendirmesinde iptal edilen konusmalarin yedek (ikinci) sesi tetiklemesi duzeltildi.
+- Renkler unitesinden sonradan eklenen 5 renk ve ilgili ekstra sozluk kayitlari kaldirildi.
+
 ## 2026-12-02
 - Uniteler arasinda ayni olan (mukerrer) kelimeler tespit edilip, onceki unitelerde kalacak sekilde sonraki unitelerden temizlendi.
 - unit-01-greetings.json dosyasindan g27 ve g29 idli kelimeler kaldirildi.

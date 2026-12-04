@@ -38,6 +38,7 @@ let voicesLoaded = false;
 let voicesReadyListeners: Array<() => void> = [];
 let speakTimer: ReturnType<typeof setTimeout> | null = null;
 let currentFallbackAudio: HTMLAudioElement | null = null;
+let currentSpeakId = 0;
 
 const TTS_FALLBACK_STORAGE_KEY = "ttsFallbackNotified";
 const RESPONSIVE_VOICE_KEY = "FQ9r4hgY";
@@ -233,9 +234,11 @@ export function getRussianVoice(): SpeechSynthesisVoice | null {
 export function playAudioFallback(
   text: string,
   lang: string = "ru-RU",
-  opts: SpeakOptions = {}
+  opts: SpeakOptions = {},
+  expectedSpeakId?: number
 ): boolean {
   if (typeof window === "undefined" || !text) return false;
+  if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return false;
 
   try {
     if (currentFallbackAudio) {
@@ -252,23 +255,35 @@ export function playAudioFallback(
     const audio = new Audio(url);
     currentFallbackAudio = audio;
 
-    if (opts.onStart) {
-      audio.onplay = () => opts.onStart?.();
-    }
-    if (opts.onEnd) {
-      audio.onended = () => {
+    audio.onplay = () => {
+      if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch {}
+        return;
+      }
+      opts.onStart?.();
+    };
+
+    audio.onended = () => {
+      if (currentFallbackAudio === audio) {
         currentFallbackAudio = null;
-        opts.onEnd?.();
-      };
-    }
-    if (opts.onError) {
-      audio.onerror = () => {
+      }
+      if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
+      opts.onEnd?.();
+    };
+
+    audio.onerror = () => {
+      if (currentFallbackAudio === audio) {
         currentFallbackAudio = null;
-        opts.onError?.();
-      };
-    }
+      }
+      if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
+      opts.onError?.();
+    };
 
     audio.play().catch((err) => {
+      if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
       console.error("[TTS] Audio fallback oynatma hatası:", err);
       opts.onError?.();
     });
@@ -288,14 +303,16 @@ export function playAudioFallback(
 export function speakWithResponsiveVoice(
   text: string,
   lang: string = "ru-RU",
-  opts: SpeakOptions = {}
+  opts: SpeakOptions = {},
+  expectedSpeakId?: number
 ): boolean {
   if (typeof window === "undefined") return false;
+  if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return false;
 
   const rv = window.responsiveVoice;
   if (!rv || typeof rv.speak !== "function") {
     // Kütüphane yüklenirken gecikme olursa anında doğrudan Audio fallback'i kullan
-    return playAudioFallback(text, lang, opts);
+    return playAudioFallback(text, lang, opts, expectedSpeakId);
   }
 
   try {
@@ -306,21 +323,41 @@ export function speakWithResponsiveVoice(
 
   const isRu = lang.toLowerCase().includes("ru");
   const voiceName = isRu ? "Russian Female" : "UK English Female";
+  let rvStarted = false;
 
   try {
     rv.speak(text, voiceName, {
       rate: 0.9,
-      onstart: opts.onStart,
-      onend: opts.onEnd,
+      onstart: () => {
+        if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) {
+          try {
+            rv.cancel();
+          } catch {}
+          return;
+        }
+        rvStarted = true;
+        opts.onStart?.();
+      },
+      onend: () => {
+        if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
+        opts.onEnd?.();
+      },
       onerror: () => {
-        // ResponsiveVoice hata verirse doğrudan Audio fallback ile kurtar
-        playAudioFallback(text, lang, opts);
+        // İptal edildiyse veya konuşma zaten başladıysa ikinci sesi kesinlikle devreye sokma
+        if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
+        if (rvStarted) {
+          opts.onError?.();
+          return;
+        }
+        // ResponsiveVoice başlamadan gerçek hata verirse doğrudan Audio fallback ile kurtar
+        playAudioFallback(text, lang, opts, expectedSpeakId);
       },
     });
     return true;
   } catch (err) {
+    if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return false;
     console.error("[TTS] ResponsiveVoice hatası, Audio fallback deneniyor:", err);
-    return playAudioFallback(text, lang, opts);
+    return playAudioFallback(text, lang, opts, expectedSpeakId);
   }
 }
 
@@ -351,6 +388,9 @@ export function speak(
   const opts: SpeakOptions =
     typeof options === "number" ? { delayMs: options } : options || {};
   const delayMs = opts.delayMs !== undefined ? opts.delayMs : 325;
+
+  // Yeni konuşma oturumu başlat — iptal edilen eski konuşmaların fallback tetiklemesini önler
+  const mySpeakId = ++currentSpeakId;
 
   // Ses henüz hafızaya alınmadıysa tekrar dene
   if (!russianVoice) {
@@ -389,12 +429,14 @@ export function speak(
   }
 
   const doSpeak = () => {
+    if (mySpeakId !== currentSpeakId) return;
+
     const isRu = lang === "ru-RU" || lang.toLowerCase().startsWith("ru");
 
     // Yerel Rusça ses paketi yoksa doğrudan ResponsiveVoice yedeğine git
     if (isRu && !hasRussianVoice()) {
       notifyTtsFallbackIfNeeded();
-      const started = speakWithResponsiveVoice(text, lang, opts);
+      const started = speakWithResponsiveVoice(text, lang, opts, mySpeakId);
       if (started) return;
     }
 
@@ -422,13 +464,34 @@ export function speak(
         utterance.lang = lang;
         utterance.rate = 0.9;
 
-        if (opts.onStart) utterance.onstart = opts.onStart;
-        if (opts.onEnd) utterance.onend = opts.onEnd;
+        let utteranceStarted = false;
 
-        utterance.onerror = () => {
-          // Yerel TTS hata verirse ResponsiveVoice yedeğine geç
+        utterance.onstart = () => {
+          if (mySpeakId !== currentSpeakId) return;
+          utteranceStarted = true;
+          opts.onStart?.();
+        };
+
+        utterance.onend = () => {
+          if (mySpeakId !== currentSpeakId) return;
+          opts.onEnd?.();
+        };
+
+        utterance.onerror = (event: SpeechSynthesisErrorEvent) => {
+          // Başka bir konuşma bunu iptal ettiyse veya tarayıcı canceled/interrupted fırlattıysa
+          // ya da ses zaten başladıysa ikinci (yedek) sesi kesinlikle çalma!
+          if (
+            mySpeakId !== currentSpeakId ||
+            event?.error === "canceled" ||
+            event?.error === "interrupted" ||
+            utteranceStarted
+          ) {
+            return;
+          }
+
+          // Yalnızca yerel TTS başlamadan gerçek hata verirse ResponsiveVoice yedeğine geç
           notifyTtsFallbackIfNeeded();
-          const fallbackStarted = speakWithResponsiveVoice(text, lang, opts);
+          const fallbackStarted = speakWithResponsiveVoice(text, lang, opts, mySpeakId);
           if (!fallbackStarted) {
             opts.onError?.();
           }
@@ -442,8 +505,9 @@ export function speak(
     }
 
     // SpeechSynthesis bulunamadıysa veya fırlattıysa ResponsiveVoice yedeğini dene
+    if (mySpeakId !== currentSpeakId) return;
     notifyTtsFallbackIfNeeded();
-    const fallbackOk = speakWithResponsiveVoice(text, lang, opts);
+    const fallbackOk = speakWithResponsiveVoice(text, lang, opts, mySpeakId);
     if (!fallbackOk) {
       opts.onError?.();
     }

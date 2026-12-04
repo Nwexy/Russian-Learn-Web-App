@@ -49,6 +49,7 @@ export interface MatchingPair {
   id: string;
   ru: string;
   translation: string;
+  unitId?: string;
 }
 
 /** Eşleştirme sorusu */
@@ -95,6 +96,23 @@ function shuffle<T>(array: T[]): T[] {
 }
 
 /**
+ * Aynı ID veya aynı normalize edilmiş Rusça kelimeye sahip öğeleri tekilleştirir.
+ */
+function deduplicateItems(items: Item[]): Item[] {
+  const seenIds = new Set<string>();
+  const seenRu = new Set<string>();
+  const result: Item[] = [];
+  for (const item of items) {
+    const ruKey = item.ru ? item.ru.trim().toLowerCase().replace(/ё/g, "е") : "";
+    if (seenIds.has(item.id) || (ruKey && seenRu.has(ruKey))) continue;
+    seenIds.add(item.id);
+    if (ruKey) seenRu.add(ruKey);
+    result.push(item);
+  }
+  return result;
+}
+
+/**
  * Üniteler arası adil (dengeli) soru seçimi.
  * Gelen item listesini üniteye (unitId) göre gruplar.
  * Seçilen üniteler arasında Round-Robin mantığıyla eşit (veya en yakın) sayıda item seçer.
@@ -104,13 +122,14 @@ function shuffle<T>(array: T[]): T[] {
  * @param targetCount - İstenen soru / öğe sayısı
  */
 export function selectBalancedItems(items: Item[], targetCount: number): Item[] {
-  if (items.length <= targetCount) {
-    return shuffle([...items]);
+  const uniqueItems = deduplicateItems(items);
+  if (uniqueItems.length <= targetCount) {
+    return shuffle([...uniqueItems]);
   }
 
   // 1. Üniteye (unitId) göre grupla
   const unitMap = new Map<string, Item[]>();
-  for (const item of items) {
+  for (const item of uniqueItems) {
     const key = item.unitId || "default";
     if (!unitMap.has(key)) {
       unitMap.set(key, []);
@@ -120,7 +139,7 @@ export function selectBalancedItems(items: Item[], targetCount: number): Item[] 
 
   // Tek ünite varsa doğrudan karıştır ve al
   if (unitMap.size <= 1) {
-    return shuffle([...items]).slice(0, targetCount);
+    return shuffle([...uniqueItems]).slice(0, targetCount);
   }
 
   // 2. Her ünitenin havuzunu kendi içinde karıştır
@@ -364,11 +383,15 @@ export function makeSentenceBlankWithTarget(
 export function generateMultipleChoice(
   items: Item[],
   lang: Lang,
-  count: number = 10
+  count: number = 10,
+  distractorPool?: Item[]
 ): MultipleChoiceQuestion[] {
   // Sadece çevirisi olan öğeler
-  const eligible = items.filter((i) => getTranslationText(i, lang) !== "—");
-  if (eligible.length < 2) return [];
+  const eligible = deduplicateItems(items).filter((i) => getTranslationText(i, lang) !== "—");
+  const fullEligible = deduplicateItems(distractorPool ?? items).filter(
+    (i) => getTranslationText(i, lang) !== "—"
+  );
+  if (eligible.length === 0 || fullEligible.length < 2) return [];
 
   const questionCount = Math.min(count, eligible.length);
   const selected = selectBalancedItems(eligible, questionCount);
@@ -384,9 +407,9 @@ export function generateMultipleChoice(
         // Faz 12.4: İpucu cümlesinde hedef kelimenin çevirisini {kelime} şeklinde vurgula
         const hint = getHighlightedTranslation(item, lang);
 
-        // Yanlış şıklar: Rusça kelimeler (aynı havuzdan, doğru cevap hariç)
+        // Yanlış şıklar: Rusça kelimeler (tüm çeldirici havuzundan, doğru cevap hariç)
         const distractors: string[] = [];
-        for (const other of shuffle(eligible.filter((i) => i.id !== item.id))) {
+        for (const other of shuffle(fullEligible.filter((i) => i.id !== item.id))) {
           const text = other.ru;
           if (text !== correctAnswer && !distractors.includes(text)) {
             distractors.push(text);
@@ -424,9 +447,9 @@ export function generateMultipleChoice(
 
     const correctAnswer = optionText(item);
 
-    // Yanlış şıklar: aynı havuzdan, doğru cevap hariç, tekrar eden metin olmadan
+    // Yanlış şıklar: çeldirici havuzundan, doğru cevap hariç, tekrar eden metin olmadan
     const distractors: string[] = [];
-    for (const other of shuffle(eligible.filter((i) => i.id !== item.id))) {
+    for (const other of shuffle(fullEligible.filter((i) => i.id !== item.id))) {
       const text = optionText(other);
       if (text !== correctAnswer && !distractors.includes(text)) distractors.push(text);
       if (distractors.length === 3) break;
@@ -607,14 +630,25 @@ export function generateMatching(
   lang: Lang,
   pairCount: number = MATCHING_MAX_PAIRS
 ): MatchingQuestion {
-  const eligible = items.filter((i) => getTranslationText(i, lang) !== "—");
-  const actualCount = Math.min(pairCount, eligible.length);
-  const selected = selectBalancedItems(eligible, actualCount);
+  const uniqueItems = deduplicateItems(items).filter((i) => getTranslationText(i, lang) !== "—");
+  const candidates = selectBalancedItems(uniqueItems, uniqueItems.length);
+
+  // Aynı çeviriye sahip iki çiftin aynı eşleştirme tablosunda gelmesini önle
+  const seenTranslations = new Set<string>();
+  const selected: Item[] = [];
+  for (const item of candidates) {
+    const transKey = getTranslationText(item, lang).trim().toLowerCase();
+    if (seenTranslations.has(transKey)) continue;
+    seenTranslations.add(transKey);
+    selected.push(item);
+    if (selected.length >= pairCount) break;
+  }
 
   const pairs: MatchingPair[] = selected.map((item) => ({
     id: item.id,
     ru: item.ru,
     translation: getTranslationText(item, lang),
+    unitId: item.unitId,
   }));
 
   return { pairs };
@@ -710,10 +744,11 @@ export function cleanPunctuationWord(raw: string): string {
 export function generateWordBank(
   items: Item[],
   lang: Lang = "tr",
-  count: number = 10
+  count: number = 10,
+  distractorPool?: Item[]
 ): WordBankQuestion[] {
   // Sadece exampleRu ve seçili dile göre çevirisi olan öğeler
-  const eligible = items.filter((i) => {
+  const eligible = deduplicateItems(items).filter((i) => {
     const hasRu = Boolean(i.exampleRu && i.exampleRu.trim().length > 0);
     const trans = lang === "tr" ? i.exampleTr : i.exampleEn || i.exampleTr;
     const hasTrans = Boolean(trans && trans.trim().length > 0);
@@ -725,9 +760,9 @@ export function generateWordBank(
   const questionCount = Math.min(count, eligible.length);
   const selected = selectBalancedItems(eligible, questionCount);
 
-  // Çeldiriciler için havuzdaki temiz Rusça kelimeleri topla
+  // Çeldiriciler için tam havuzdaki temiz Rusça kelimeleri topla
   const poolWords = new Set<string>();
-  items.forEach((item) => {
+  (distractorPool ?? items).forEach((item) => {
     if (item.ru && item.ru.trim() && !item.ru.includes(" ")) {
       const clean = cleanPunctuationWord(item.ru.trim());
       if (clean.length >= 2) {
@@ -820,18 +855,22 @@ export function generateMixedPractice(
   count: number = 10,
   ttsSupported: boolean = true,
   speechSupported: boolean = false,
-  allowedModes?: ExerciseType[]
+  allowedModes?: ExerciseType[],
+  fullDistractorPool?: Item[]
 ): MixedQuestion[] {
-  const withTranslation = items.filter((i) => getTranslationText(i, lang) !== "—");
-  const withExample = items.filter((i) => i.exampleRu && i.ru);
+  const uniqueItems = deduplicateItems(items);
+  const distractorItems = deduplicateItems(fullDistractorPool ?? uniqueItems);
+
+  const withTranslation = uniqueItems.filter((i) => getTranslationText(i, lang) !== "—");
+  const withExample = uniqueItems.filter((i) => i.exampleRu && i.ru);
 
   // Kullanılabilir tipler
   let kinds: MixedQuestion["kind"][] = [];
-  if (withTranslation.length >= 2) kinds.push("multipleChoice");
+  if (withTranslation.length >= 2 || distractorItems.length >= 2) kinds.push("multipleChoice");
   if (withExample.length > 0) kinds.push("fillBlank");
   if (withTranslation.length >= 3) kinds.push("matching");
-  if (ttsSupported && items.length > 0) kinds.push("listening");
-  if (speechSupported && items.length > 0) kinds.push("speaking");
+  if (ttsSupported && uniqueItems.length > 0) kinds.push("listening");
+  if (speechSupported && uniqueItems.length > 0) kinds.push("speaking");
   if (withExample.length > 0) kinds.push("wordBank");
 
   if (allowedModes && allowedModes.length > 0) {
@@ -870,27 +909,76 @@ export function generateMixedPractice(
     plan[kind]++;
   }
 
-  const questions: MixedQuestion[] = [
-    ...generateMultipleChoice(items, lang, plan.multipleChoice).map(
-      (data) => ({ kind: "multipleChoice" as const, data })
-    ),
-    ...generateFillBlank(items, lang, plan.fillBlank).map(
-      (data) => ({ kind: "fillBlank" as const, data })
-    ),
-    ...Array.from({ length: plan.matching }, () => ({
-      kind: "matching" as const,
-      data: generateMatching(items, lang, pickMixedMatchingPairCount(count)),
-    })),
-    ...generateListening(items, plan.listening).map(
-      (data) => ({ kind: "listening" as const, data })
-    ),
-    ...generateSpeaking(items, lang, plan.speaking).map(
-      (data) => ({ kind: "speaking" as const, data })
-    ),
-    ...generateWordBank(items, lang, plan.wordBank).map(
-      (data) => ({ kind: "wordBank" as const, data })
-    ),
-  ];
+  // Oturum içinde aynı kelimenin farklı soru tiplerinde tekrar gelmesini önle
+  const usedIds = new Set<string>();
+  const pickPool = (needed: number): Item[] => {
+    const unused = uniqueItems.filter((i) => !usedIds.has(i.id));
+    if (unused.length >= needed) return unused;
+    // Seçili ünitelerdeki toplam kelime sayısı yetersizse kalanları çakışmasız ekle
+    const fallback = shuffle(uniqueItems.filter((i) => usedIds.has(i.id)));
+    return [...unused, ...fallback];
+  };
+
+  const questions: MixedQuestion[] = [];
+
+  // 1. Önce örnek cümle gerektiren tipleri üret (wordBank & fillBlank)
+  if (plan.wordBank > 0) {
+    const wbQs = generateWordBank(pickPool(plan.wordBank), lang, plan.wordBank, distractorItems);
+    wbQs.forEach((data) => {
+      usedIds.add(data.item.id);
+      questions.push({ kind: "wordBank", data });
+    });
+  }
+
+  if (plan.fillBlank > 0) {
+    const fbQs = generateFillBlank(pickPool(plan.fillBlank), lang, plan.fillBlank);
+    fbQs.forEach((data) => {
+      usedIds.add(data.item.id);
+      questions.push({ kind: "fillBlank", data });
+    });
+  }
+
+  // 2. Eşleştirme turları (her tur ayrı kelimeler kullanır)
+  for (let m = 0; m < plan.matching; m++) {
+    const pairCount = pickMixedMatchingPairCount(count);
+    const matchData = generateMatching(pickPool(pairCount), lang, pairCount);
+    if (matchData.pairs.length >= 2) {
+      matchData.pairs.forEach((p) => usedIds.add(p.id));
+      questions.push({ kind: "matching", data: matchData });
+    }
+  }
+
+  // 3. Çoktan seçmeli
+  if (plan.multipleChoice > 0) {
+    const mcQs = generateMultipleChoice(
+      pickPool(plan.multipleChoice),
+      lang,
+      plan.multipleChoice,
+      distractorItems
+    );
+    mcQs.forEach((data) => {
+      usedIds.add(data.item.id);
+      questions.push({ kind: "multipleChoice", data });
+    });
+  }
+
+  // 4. Dinleme
+  if (plan.listening > 0) {
+    const lisQs = generateListening(pickPool(plan.listening), plan.listening);
+    lisQs.forEach((data) => {
+      usedIds.add(data.item.id);
+      questions.push({ kind: "listening", data });
+    });
+  }
+
+  // 5. Konuşma
+  if (plan.speaking > 0) {
+    const spQs = generateSpeaking(pickPool(plan.speaking), lang, plan.speaking);
+    spQs.forEach((data) => {
+      usedIds.add(data.item.id);
+      questions.push({ kind: "speaking", data });
+    });
+  }
 
   return shuffle(questions).slice(0, count);
 }
