@@ -3,6 +3,9 @@
 Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
+## 2026-12-10
+- Practice unite secimine gercek ilerlemeyi bozmadan tum uniteleri gecici olarak acan "Unlock All Units" ve eski haline donduren "Revert Changes" butonlari eklendi.
+
 ## 2026-12-05
 - Practice ve Mistakes soru kartlarinin sol ust kosesine (Matching'de sol sutun ogelerine) sorunun ait oldugu unite rozeti eklendi.
 - Mistakes sayfasina tum modlarda "Skip" (Gec) butonu, cevap sonrasi kelime ceviri gosterimi ve Dinleme modunda otomatik seslendirme eklendi.

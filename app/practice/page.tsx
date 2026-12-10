@@ -22,6 +22,8 @@ import { db } from "@/lib/db";
 import { getProgress, isUnitUnlocked } from "@/lib/progress";
 import {
   Lock,
+  Unlock,
+  RotateCcw,
   Mic,
   Volume2,
   Blocks,
@@ -97,6 +99,10 @@ function shuffledPairs<T>(arr: T[]): T[] {
   return a;
 }
 
+/** Practice geçici "Tüm Üniteleri Aç" localStorage anahtarları */
+const PRACTICE_UNLOCK_ALL_KEY = "practiceUnlockAllUnits";
+const PRACTICE_UNLOCK_PREV_KEY = "practiceUnlockPrevSelection";
+
 /** Item'ın çeviri dilindeki anlamını döndürür */
 function getMeaning(item: Item, translationLang: string): string {
   const tr = translationLang === "tr" ? item.tr : item.en;
@@ -109,7 +115,9 @@ export default function PracticePage() {
   const units = getAllUnits();
 
   // Çoklu ünite seçimi durumu
+  const [realCompletedUnitIds, setRealCompletedUnitIds] = useState<Set<string>>(new Set());
   const [completedUnitIds, setCompletedUnitIds] = useState<Set<string>>(new Set());
+  const [allUnlockedInPractice, setAllUnlockedInPractice] = useState(false);
   const [isAllUnits, setIsAllUnits] = useState(true);
   const [selectedUnits, setSelectedUnits] = useState<string[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -237,8 +245,12 @@ export default function PracticePage() {
     }
   }, []);
 
-  /** Dersi tamamlanmış üniteler */
+  /** Alıştırma yapılabilen tüm üniteler (Alfabe hariç) */
+  const exerciseUnits = units.filter((u) => u.hasExercises);
+  /** Practice'te şu an seçilebilir olan üniteler */
   const completedUnits = units.filter((u) => completedUnitIds.has(u.id));
+  /** Gerçek ilerlemede hâlâ kilitli olan en az bir alıştırma ünitesi var mı? */
+  const hasLockedExerciseUnits = exerciseUnits.some((u) => !realCompletedUnitIds.has(u.id));
 
   // Dropdown dışına tıklandığında kapat
   useEffect(() => {
@@ -479,15 +491,30 @@ export default function PracticePage() {
           })
           .map((u) => u.id)
       );
-      setCompletedUnitIds(availableIds);
+      setRealCompletedUnitIds(availableIds);
 
-      // Başlangıçta tüm tamamlanmış üniteleri seç
+      // Daha önce Practice içinde "Tüm Üniteleri Aç" etkinleştirildiyse koru
+      let savedUnlockAll = false;
+      try {
+        savedUnlockAll = localStorage.getItem(PRACTICE_UNLOCK_ALL_KEY) === "true";
+      } catch {
+        savedUnlockAll = false;
+      }
+
+      const effectiveIds = savedUnlockAll
+        ? new Set(units.filter((u) => u.hasExercises).map((u) => u.id))
+        : availableIds;
+
+      setAllUnlockedInPractice(savedUnlockAll);
+      setCompletedUnitIds(effectiveIds);
+
+      // Başlangıçta tüm açık üniteleri seç
       const validCompletedIds = units
-        .filter((u) => availableIds.has(u.id))
+        .filter((u) => effectiveIds.has(u.id))
         .map((u) => u.id);
       setSelectedUnits(validCompletedIds);
 
-      const loaded = await loadFilteredItems(true, validCompletedIds, availableIds);
+      const loaded = await loadFilteredItems(true, validCompletedIds, effectiveIds);
       setItems(loaded);
       setTtsSupported(isTTSSupported());
       initVoices();
@@ -545,6 +572,80 @@ export default function PracticePage() {
       setSelectedUnits(next);
       const loaded = await loadFilteredItems(false, next, completedUnitIds);
       setItems(loaded);
+    }
+  };
+
+  /** Practice içinde test amaçlı tüm alıştırma ünitelerini geçici olarak aç */
+  const handleUnlockAllUnits = async () => {
+    recentItemIdsRef.current.clear();
+    try {
+      localStorage.setItem(
+        PRACTICE_UNLOCK_PREV_KEY,
+        JSON.stringify({ isAllUnits, selectedUnits })
+      );
+      localStorage.setItem(PRACTICE_UNLOCK_ALL_KEY, "true");
+    } catch {
+      // ignore storage errors
+    }
+
+    const allExerciseIds = units.filter((u) => u.hasExercises).map((u) => u.id);
+    const allSet = new Set(allExerciseIds);
+    setAllUnlockedInPractice(true);
+    setCompletedUnitIds(allSet);
+    setIsAllUnits(true);
+    setSelectedUnits(allExerciseIds);
+
+    const loaded = await loadFilteredItems(true, allExerciseIds, allSet);
+    setItems(loaded);
+  };
+
+  /** Geçici açılan tüm üniteleri geri al ve kullanıcının gerçek ilerlemesine dön */
+  const handleRevertUnlockedUnits = async () => {
+    recentItemIdsRef.current.clear();
+    let prevIsAll = true;
+    let prevSelected: string[] | null = null;
+    try {
+      const rawPrev = localStorage.getItem(PRACTICE_UNLOCK_PREV_KEY);
+      if (rawPrev) {
+        const parsed = JSON.parse(rawPrev) as {
+          isAllUnits?: boolean;
+          selectedUnits?: string[];
+        };
+        if (typeof parsed.isAllUnits === "boolean") prevIsAll = parsed.isAllUnits;
+        if (Array.isArray(parsed.selectedUnits)) prevSelected = parsed.selectedUnits;
+      }
+      localStorage.removeItem(PRACTICE_UNLOCK_ALL_KEY);
+      localStorage.removeItem(PRACTICE_UNLOCK_PREV_KEY);
+    } catch {
+      // ignore storage errors
+    }
+
+    const realIdsList = units
+      .filter((u) => realCompletedUnitIds.has(u.id))
+      .map((u) => u.id);
+
+    const restoredSelected =
+      !prevIsAll && prevSelected
+        ? prevSelected.filter((id) => realCompletedUnitIds.has(id))
+        : realIdsList;
+    const restoredIsAll =
+      prevIsAll ||
+      (realIdsList.length > 0 &&
+        realIdsList.every((id) => restoredSelected.includes(id)));
+
+    setAllUnlockedInPractice(false);
+    setCompletedUnitIds(new Set(realCompletedUnitIds));
+    setIsAllUnits(restoredIsAll);
+    setSelectedUnits(restoredIsAll ? realIdsList : restoredSelected);
+
+    const loaded = await loadFilteredItems(
+      restoredIsAll,
+      restoredIsAll ? realIdsList : restoredSelected,
+      realCompletedUnitIds
+    );
+    setItems(loaded);
+    if (loaded.length === 0 && phase !== "select") {
+      setPhase("select");
     }
   };
 
@@ -1284,116 +1385,165 @@ export default function PracticePage() {
           </span>
         </div>
       ) : (
-        <div className="p-4 rounded-xl border border-border bg-card/80 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold text-foreground">
-              {uiLang === "tr" ? "Çalışılacak Üniteler" : "Units to Practice"}
-            </span>
-            <span className="text-xs text-muted-foreground mt-0.5">
-              {isAllUnits
-                ? (uiLang === "tr" ? `Tüm tamamlanan üniteler aktif (${completedUnits.length} / ${units.length} ünite)` : `All completed units active (${completedUnits.length} / ${units.length} units)`)
-                : (uiLang === "tr" ? `${selectedUnits.length} ünite seçildi` : `${selectedUnits.length} units selected`)}
-            </span>
-          </div>
+        <div className="p-4 rounded-xl border border-border bg-card/80 backdrop-blur-sm flex flex-col gap-3 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold text-foreground">
+                {uiLang === "tr" ? "Çalışılacak Üniteler" : "Units to Practice"}
+              </span>
+              <span className="text-xs text-muted-foreground mt-0.5">
+                {allUnlockedInPractice
+                  ? `${t.allUnitsUnlockedHint} (${
+                      isAllUnits ? completedUnits.length : selectedUnits.length
+                    } / ${exerciseUnits.length} ${t.unit.toLowerCase()})`
+                  : isAllUnits
+                    ? (uiLang === "tr" ? `Tüm tamamlanan üniteler aktif (${completedUnits.length} / ${exerciseUnits.length} ünite)` : `All completed units active (${completedUnits.length} / ${exerciseUnits.length} units)`)
+                    : (uiLang === "tr" ? `${selectedUnits.length} ünite seçildi` : `${selectedUnits.length} units selected`)}
+              </span>
+            </div>
 
-          <div className="relative z-50" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={() => setDropdownOpen((prev) => !prev)}
-              className="inline-flex items-center justify-between gap-3 px-4 py-2 text-sm font-medium rounded-lg bg-secondary text-foreground hover:bg-secondary/80 border border-border transition-colors cursor-pointer w-full sm:w-auto min-w-[210px]"
-            >
-              <span className="truncate">{triggerButtonText}</span>
-              <svg
-                className={`transition-transform duration-200 shrink-0 text-muted-foreground ${dropdownOpen ? "rotate-180" : ""}`}
-                style={{ width: "16px", height: "16px" }}
-                width={16}
-                height={16}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              {allUnlockedInPractice ? (
+                <button
+                  type="button"
+                  onClick={handleRevertUnlockedUnits}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.revertChanges}</span>
+                </button>
+              ) : hasLockedExerciseUnits ? (
+                <button
+                  type="button"
+                  onClick={handleUnlockAllUnits}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 transition-colors cursor-pointer shrink-0"
+                >
+                  <Unlock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.unlockAllUnits}</span>
+                </button>
+              ) : null}
 
-            {dropdownOpen && (
-              <div
-                className="absolute right-0 left-0 sm:left-auto mt-2 sm:w-80 z-50 rounded-xl bg-popover bg-background border border-border p-3 shadow-2xl opacity-100"
-                style={{ backgroundColor: "var(--bg-card, #1a2234)" }}
-              >
-                {/* Tüm Üniteler seçeneği */}
-                <label className="flex items-center gap-3 p-2 rounded-lg hover:bg-card-hover cursor-pointer transition-colors text-sm font-semibold text-foreground">
-                  <input
-                    type="checkbox"
-                    className="w-4 h-4 rounded border-border accent-accent cursor-pointer"
-                    checked={isAllUnits}
-                    onChange={(e) => handleToggleAllUnits(e.target.checked)}
-                  />
-                  <span className="flex-1">
-                    {uiLang === "tr" ? "Tüm Üniteler" : "All Units"}
-                  </span>
-                  <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                    {completedUnits.length} {t.unit}
-                  </span>
-                </label>
-
-                <div className="h-px bg-border my-2" />
-
-                {/* Ünite listesi — Tüm üniteler listelenir, kilitliler belirtilir */}
-                <div className="max-h-[300px] overflow-y-auto space-y-1 pr-1">
-                  {units.map((u) => {
-                    const isCompleted = completedUnitIds.has(u.id);
-                    const checked = isCompleted && (isAllUnits || selectedUnits.includes(u.id));
-
-                    return (
-                      <label
-                        key={u.id}
-                        className={`flex items-center gap-3 p-2 rounded-lg transition-colors text-sm ${!isCompleted
-                          ? "opacity-60 cursor-not-allowed bg-transparent text-muted-foreground"
-                          : isAllUnits
-                            ? "opacity-75 cursor-not-allowed bg-transparent text-foreground"
-                            : "hover:bg-card-hover cursor-pointer text-foreground"
-                          }`}
-                        title={!isCompleted ? t.mustCompleteLessonFirst : undefined}
-                      >
-                        <input
-                          type="checkbox"
-                          className="w-4 h-4 rounded border-border accent-accent cursor-pointer disabled:cursor-not-allowed"
-                          checked={checked}
-                          disabled={!isCompleted || isAllUnits}
-                          onChange={() => isCompleted && handleToggleUnit(u.id)}
-                        />
-                        <span className="flex-1 truncate flex items-center gap-2">
-                          <span className={!isCompleted ? "text-muted-foreground" : "text-foreground"}>
-                            {getUnitTitle(u, uiLang)}
-                          </span>
-                          {!isCompleted && (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground" title={t.locked}>
-                              <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                              <span className="text-[10px]">({t.locked})</span>
-                            </span>
-                          )}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded">
-                          {u.level}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-3 pt-2 border-t border-border flex justify-end">
-                  <button
-                    type="button"
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-accent text-white hover:opacity-90 transition-opacity cursor-pointer"
-                    onClick={() => setDropdownOpen(false)}
+              <div className="relative z-50" ref={dropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  className="inline-flex items-center justify-between gap-3 px-4 py-2 text-sm font-medium rounded-lg bg-secondary text-foreground hover:bg-secondary/80 border border-border transition-colors cursor-pointer w-full sm:w-auto min-w-[210px]"
+                >
+                  <span className="truncate">{triggerButtonText}</span>
+                  <svg
+                    className={`transition-transform duration-200 shrink-0 text-muted-foreground ${dropdownOpen ? "rotate-180" : ""}`}
+                    style={{ width: "16px", height: "16px" }}
+                    width={16}
+                    height={16}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2}
                   >
-                    {uiLang === "tr" ? "Tamam" : "Done"}
-                  </button>
-                </div>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {dropdownOpen && (
+                  <div
+                    className="absolute right-0 left-0 sm:left-auto mt-2 sm:w-80 z-50 rounded-xl bg-popover bg-background border border-border p-3 shadow-2xl opacity-100"
+                    style={{ backgroundColor: "var(--bg-card, #1a2234)" }}
+                  >
+                    {/* Tüm Üniteler seçeneği */}
+                    <label className="flex items-center gap-3 p-2 rounded-lg hover:bg-card-hover cursor-pointer transition-colors text-sm font-semibold text-foreground">
+                      <input
+                        type="checkbox"
+                        className="w-4 h-4 rounded border-border accent-accent cursor-pointer"
+                        checked={isAllUnits}
+                        onChange={(e) => handleToggleAllUnits(e.target.checked)}
+                      />
+                      <span className="flex-1">
+                        {uiLang === "tr" ? "Tüm Üniteler" : "All Units"}
+                      </span>
+                      <span className="text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                        {completedUnits.length} {t.unit}
+                      </span>
+                    </label>
+
+                    <div className="h-px bg-border my-2" />
+
+                    {/* Ünite listesi — Alıştırma içeren tüm üniteler listelenir, kilitliler belirtilir */}
+                    <div className="max-h-[300px] overflow-y-auto space-y-1 pr-1">
+                      {exerciseUnits.map((u) => {
+                        const isCompleted = completedUnitIds.has(u.id);
+                        const checked = isCompleted && (isAllUnits || selectedUnits.includes(u.id));
+
+                        return (
+                          <label
+                            key={u.id}
+                            className={`flex items-center gap-3 p-2 rounded-lg transition-colors text-sm ${!isCompleted
+                              ? "opacity-60 cursor-not-allowed bg-transparent text-muted-foreground"
+                              : isAllUnits
+                                ? "opacity-75 cursor-not-allowed bg-transparent text-foreground"
+                                : "hover:bg-card-hover cursor-pointer text-foreground"
+                              }`}
+                            title={!isCompleted ? t.mustCompleteLessonFirst : undefined}
+                          >
+                            <input
+                              type="checkbox"
+                              className="w-4 h-4 rounded border-border accent-accent cursor-pointer disabled:cursor-not-allowed"
+                              checked={checked}
+                              disabled={!isCompleted || isAllUnits}
+                              onChange={() => isCompleted && handleToggleUnit(u.id)}
+                            />
+                            <span className="flex-1 truncate flex items-center gap-2">
+                              <span className={!isCompleted ? "text-muted-foreground" : "text-foreground"}>
+                                {getUnitTitle(u, uiLang)}
+                              </span>
+                              {!isCompleted && (
+                                <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground" title={t.locked}>
+                                  <Lock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                  <span className="text-[10px]">({t.locked})</span>
+                                </span>
+                              )}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded">
+                              {u.level}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-3 pt-2 border-t border-border flex items-center justify-between gap-2">
+                      {allUnlockedInPractice ? (
+                        <button
+                          type="button"
+                          onClick={handleRevertUnlockedUnits}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 transition-colors cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                          <span>{t.revertChanges}</span>
+                        </button>
+                      ) : hasLockedExerciseUnits ? (
+                        <button
+                          type="button"
+                          onClick={handleUnlockAllUnits}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 transition-colors cursor-pointer"
+                        >
+                          <Unlock className="w-3.5 h-3.5 shrink-0" />
+                          <span>{t.unlockAllUnits}</span>
+                        </button>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        type="button"
+                        className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-accent text-white hover:opacity-90 transition-opacity cursor-pointer"
+                        onClick={() => setDropdownOpen(false)}
+                      >
+                        {uiLang === "tr" ? "Tamam" : "Done"}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       )}
@@ -1534,6 +1684,21 @@ export default function PracticePage() {
         {items.length === 0 ? (
           <div className="empty-state">
             <p className="empty-state-text">{t.noExercisesForUnit}</p>
+            {!allUnlockedInPractice && hasLockedExerciseUnits && (
+              <div className="mt-4 flex flex-col items-center gap-2.5">
+                <p className="text-xs text-muted-foreground max-w-md text-center">
+                  {t.unlockAllEmptyHint}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleUnlockAllUnits}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-accent text-white hover:opacity-90 transition-opacity cursor-pointer shadow-sm"
+                >
+                  <Unlock className="w-4 h-4 shrink-0" />
+                  <span>{t.unlockAllUnits}</span>
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <>

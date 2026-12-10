@@ -350,6 +350,12 @@ export interface Messages {
   // Faz 15.1 — Dil Denetimi Ek Anahtarları
   previous: string;
   slide: string;
+
+  // Practice — Geçici Tüm Üniteleri Aç / Geri Al
+  unlockAllUnits: string;
+  revertChanges: string;
+  allUnitsUnlockedHint: string;
+  unlockAllEmptyHint: string;
 }
 
 /** Tüm çeviriler */
@@ -689,6 +695,12 @@ const messages: Record<Lang, Messages> = {
     // Faz 15.1 — Dil Denetimi Ek Anahtarları
     previous: "Önceki",
     slide: "Slayt",
+
+    // Practice — Geçici Tüm Üniteleri Aç / Geri Al
+    unlockAllUnits: "Tüm Üniteleri Aç",
+    revertChanges: "Değişiklikleri Geri Al",
+    allUnitsUnlockedHint: "Tüm üniteler alıştırma testi için geçici olarak açıldı.",
+    unlockAllEmptyHint: "Alıştırmaları hemen denemek için tüm üniteleri geçici olarak açabilirsiniz.",
   },
 
   en: {
@@ -1026,6 +1038,12 @@ const messages: Record<Lang, Messages> = {
     // Faz 15.1 — Language Audit Additional Keys
     previous: "Previous",
     slide: "Slide",
+
+    // Practice — Temporary Unlock All Units / Revert Changes
+    unlockAllUnits: "Unlock All Units",
+    revertChanges: "Revert Changes",
+    allUnitsUnlockedHint: "All units are temporarily unlocked for practice.",
+    unlockAllEmptyHint: "You can temporarily unlock all units to try out Practice right away.",
   },
 };
 
