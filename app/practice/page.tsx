@@ -2396,18 +2396,12 @@ export default function PracticePage() {
             <div className="match-column">
               {pairs.map((p) => {
                 const done = mixedMatchedIds.has(p.id);
-                const pairUnit = p.unitId ? getUnitById(p.unitId) : undefined;
                 let cls = "match-item";
                 if (done) cls += " match-item-matched";
                 else if (mixedMatchLeft === p.id) cls += mixedMatchWrong ? " match-item-wrong" : " match-item-selected";
                 return (
                   <button key={p.id} className={cls} onClick={() => handleLeft(p.id)} disabled={done || mixedRevealed}>
-                    <span className="block">{p.ru}</span>
-                    {pairUnit && (
-                      <span className="block text-[10px] font-medium text-muted-foreground mt-0.5 truncate">
-                        {pairUnit.level} · {getUnitTitle(pairUnit, uiLang)}
-                      </span>
-                    )}
+                    {p.ru}
                   </button>
                 );
               })}
@@ -2876,18 +2870,12 @@ export default function PracticePage() {
           <div className="match-column">
             {matchData.pairs.map((pair) => {
               const matched = matchedIds.has(pair.id);
-              const pairUnit = pair.unitId ? getUnitById(pair.unitId) : undefined;
               let cls = "match-item";
               if (matched) cls += " match-item-matched";
               else if (matchSelectedLeft === pair.id) cls += matchWrong ? " match-item-wrong" : " match-item-selected";
               return (
                 <button key={pair.id} className={cls} onClick={() => handleMatchLeft(pair.id)} disabled={matched || matchRevealed}>
-                  <span className="block">{pair.ru}</span>
-                  {pairUnit && (
-                    <span className="block text-[10px] font-medium text-muted-foreground mt-0.5 truncate">
-                      {pairUnit.level} · {getUnitTitle(pairUnit, uiLang)}
-                    </span>
-                  )}
+                  {pair.ru}
                 </button>
               );
             })}
