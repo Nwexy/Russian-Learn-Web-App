@@ -498,6 +498,15 @@ export function makeSentenceBlankWithTarget(
    Çoktan Seçmeli (Multiple Choice)
    ======================================== */
 
+/** Öğenin Sayılar ünitesine (unit-02) ait bir sayı olup olmadığını belirler */
+function isNumberItem(item: Pick<Item, "unitId" | "numberValue" | "tags">): boolean {
+  return (
+    item.unitId === "unit-02" ||
+    (item.numberValue !== undefined && item.numberValue !== null) ||
+    Boolean(item.tags?.includes("number"))
+  );
+}
+
 /**
  * Çoktan seçmeli sorular üretir.
  * Faz 12.2: Soruların %40'ı "Cümle İçi Boşluk Doldurma" (sentenceBlank),
@@ -524,6 +533,12 @@ export function generateMultipleChoice(
   const selected = selectBalancedItems(eligible, questionCount);
 
   return selected.map((item) => {
+    const itemIsNumber = isNumberItem(item);
+    // Sayılar ünitesi sorularına yalnızca sayılar, diğer ünite sorularına yalnızca sayı olmayan kelimeler çeldirici olur
+    const matchingDistractorPool = fullEligible.filter(
+      (i) => i.id !== item.id && isNumberItem(i) === itemIsNumber
+    );
+
     // Faz 12.2: %40 ihtimalle "sentenceBlank" formatını dene
     const trySentenceBlank = Math.random() < SENTENCE_BLANK_PROBABILITY;
 
@@ -539,9 +554,9 @@ export function generateMultipleChoice(
           ? detectPronounForVerbInSentence(item.exampleRu, correctAnswer, item.ru)
           : null;
 
-        // Yanlış şıklar: Rusça kelimeler (tüm çeldirici havuzundan, doğru cevap hariç)
+        // Yanlış şıklar: Rusça kelimeler (sayı/sayı-dışı ayrımına uygun çeldirici havuzundan)
         const distractors: string[] = [];
-        const otherItems = shuffle(fullEligible.filter((i) => i.id !== item.id));
+        const otherItems = shuffle([...matchingDistractorPool]);
 
         if (detectedPronoun) {
           // Önce diğer fiilleri aynı kişi zamirine göre çekimleyerek çeldirici yap
@@ -612,9 +627,9 @@ export function generateMultipleChoice(
 
     const correctAnswer = optionText(item);
 
-    // Yanlış şıklar: çeldirici havuzundan, doğru cevap hariç, tekrar eden metin olmadan
+    // Yanlış şıklar: sayı/sayı-dışı ayrımına uygun çeldirici havuzundan, doğru cevap hariç, tekrar olmadan
     const distractors: string[] = [];
-    for (const other of shuffle(fullEligible.filter((i) => i.id !== item.id))) {
+    for (const other of shuffle([...matchingDistractorPool])) {
       const text = optionText(other);
       if (text !== correctAnswer && !distractors.includes(text)) distractors.push(text);
       if (distractors.length === 3) break;
