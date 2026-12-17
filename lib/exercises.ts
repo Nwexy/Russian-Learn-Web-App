@@ -9,6 +9,15 @@
  */
 
 import type { Item, Lang, ExerciseType, MultipleChoiceVariant } from "@/types";
+import {
+  isVerbItem,
+  conjugateVerb,
+  getKnownVerbForms,
+  detectPronounForVerbInSentence,
+  getAcceptedBasePhraseForPronounExpression,
+  buildListeningPronounVerb,
+} from "@/lib/verb-conjugation";
+import type { PersonalPronoun } from "@/lib/verb-conjugation";
 
 /* ========================================
    Soru tipleri
@@ -38,7 +47,9 @@ export interface MultipleChoiceQuestion {
 export interface FillBlankQuestion {
   item: Item;
   sentenceWithBlank: string;  // ____ ile boşluk bırakılmış cümle
-  correctWord: string;        // Boşluğa gelecek Rusça kelime
+  correctWord: string;        // Boşluğa gelecek Rusça kelime (kişi zamirli fiillerde çekimli form)
+  acceptedBaseWord?: string;  // Kişi zamirli fiillerde kabul edilen mastar form (turuncu uyarıyla)
+  pronoun?: PersonalPronoun;  // Cümlede fiili yöneten kişi zamiri (varsa)
   hint: string;               // Çeviri dilinde ipucu
   fullTranslation?: string;   // Boşluğa denk gelen kelime { } ile vurgulanmış tam cümle çevirisi
   hintSentence?: string;      // fullTranslation ile aynı (tam çeviri + {cevap})
@@ -60,7 +71,9 @@ export interface MatchingQuestion {
 /** Dinleme sorusu */
 export interface ListeningQuestion {
   item: Item;
-  correctWord: string;  // Kullanıcının yazması gereken Rusça kelime
+  correctWord: string;        // Kullanıcının yazması gereken Rusça kelime veya zamirli fiil ("я работаю")
+  acceptedBaseWord?: string;  // Kişi zamirli fiillerde kabul edilen mastar ifade ("я работать")
+  pronoun?: PersonalPronoun;  // Kullanılan kişi zamiri (varsa)
 }
 
 /** Konuşma sorusu */
@@ -79,22 +92,30 @@ export interface WordBankQuestion {
   shuffledWords: string[];   // Hedef kelimeler + 3-4 çeldirici kelime, karıştırılmış
 }
 
+/** Yazma cevap uyarı türü */
+export type AnswerWarningKind = "sign" | "conjugation";
+
 /** Rusça yazılı cevap karşılaştırma sonucu */
 export interface AnswerCheckResult {
   isCorrect: boolean;
   isSignWarning: boolean;
+  isConjugationWarning: boolean;
+  warningKind: AnswerWarningKind | null;
 }
 
 /**
  * Rusça yazılı cevabı beklenen cevapla karşılaştırır.
  * - Birebir eşleşirse (büyük/küçük harf, boşluk ve ё/е farkı hariç): doğru, uyarı yok.
  * - Sadece Ь/ь veya Ъ/ъ işaretlerinin unutulması/karıştırılması nedeniyle fark varsa:
- *   doğru kabul edilir ve isSignWarning = true döner.
+ *   doğru kabul edilir ve warningKind = "sign" döner.
+ * - Kişi zamirli fiil sorularında kullanıcı çekim yerine mastar formu (örn. "я работать" / "слушать")
+ *   yazdıysa (ь/ъ eksik olsa bile): doğru kabul edilir ve warningKind = "conjugation" döner.
  * - Diğer tüm durumlarda yanlış döner.
  */
 export function compareRussianAnswer(
   userInput: string,
-  expected: string
+  expected: string,
+  acceptedBaseForm?: string
 ): AnswerCheckResult {
   const normalizeBase = (s: string) =>
     s.trim().toLowerCase().replace(/\s+/g, " ").replace(/ё/g, "е");
@@ -103,11 +124,21 @@ export function compareRussianAnswer(
   const eNorm = normalizeBase(expected);
 
   if (!uNorm) {
-    return { isCorrect: false, isSignWarning: false };
+    return {
+      isCorrect: false,
+      isSignWarning: false,
+      isConjugationWarning: false,
+      warningKind: null,
+    };
   }
 
   if (uNorm === eNorm) {
-    return { isCorrect: true, isSignWarning: false };
+    return {
+      isCorrect: true,
+      isSignWarning: false,
+      isConjugationWarning: false,
+      warningKind: null,
+    };
   }
 
   const stripSigns = (s: string) => s.replace(/[ьъ]/g, "");
@@ -115,10 +146,33 @@ export function compareRussianAnswer(
   const userHasSign = /[ьъ]/i.test(uNorm);
 
   if ((expectedHasSign || userHasSign) && stripSigns(uNorm) === stripSigns(eNorm)) {
-    return { isCorrect: true, isSignWarning: true };
+    return {
+      isCorrect: true,
+      isSignWarning: true,
+      isConjugationWarning: false,
+      warningKind: "sign",
+    };
   }
 
-  return { isCorrect: false, isSignWarning: false };
+  // Kişi zamiri çekim istisnası: "я работаю" yerine "я работать" (veya "слушать") yazılırsa doğru + turuncu uyarı
+  if (acceptedBaseForm) {
+    const bNorm = normalizeBase(acceptedBaseForm);
+    if (bNorm && bNorm !== eNorm && (uNorm === bNorm || stripSigns(uNorm) === stripSigns(bNorm))) {
+      return {
+        isCorrect: true,
+        isSignWarning: false,
+        isConjugationWarning: true,
+        warningKind: "conjugation",
+      };
+    }
+  }
+
+  return {
+    isCorrect: false,
+    isSignWarning: false,
+    isConjugationWarning: false,
+    warningKind: null,
+  };
 }
 
 /* ========================================
@@ -288,6 +342,21 @@ export function makeSentenceWithBlank(sentence: string, targetWord: string): str
   // Cümleyi kelimelere ve aradaki işaretlere/boşluklara ayır
   const tokens = sentence.split(/([а-яёА-ЯЁa-zA-Z0-9-]+)/);
 
+  // 1.5. Bilinen fiil çekimi eşleşmesi (örn: видеть -> вижу, жить -> живём, писать -> пишет)
+  for (const cand of candidates) {
+    const knownForms = getKnownVerbForms(cand);
+    if (knownForms.length > 0) {
+      const formSet = new Set(knownForms.map((f) => normalizeRu(f)));
+      for (let i = 0; i < tokens.length; i++) {
+        if (/[а-яёА-ЯЁ]/.test(tokens[i]) && formSet.has(normalizeRu(tokens[i]))) {
+          const res = [...tokens];
+          res[i] = "___";
+          return res.join("");
+        }
+      }
+    }
+  }
+
   // 2. Kök Eşleşmesi (Stem Match) — çekimli formlar (örn: зелёный -> зелёная, вода -> воду)
   for (const cand of candidates) {
     const normCand = normalizeRu(cand);
@@ -376,6 +445,25 @@ export function makeSentenceBlankWithTarget(
   // Cümleyi kelimelere ve aradaki işaretlere/boşluklara ayır
   const tokens = sentence.split(/([а-яёА-ЯЁa-zA-Z0-9-]+)/);
 
+  // 1.5. Bilinen fiil çekimi eşleşmesi (örn: видеть -> вижу, жить -> живём, писать -> пишет)
+  for (const cand of candidates) {
+    const knownForms = getKnownVerbForms(cand);
+    if (knownForms.length > 0) {
+      const formSet = new Set(knownForms.map((f) => normalizeRu(f)));
+      for (let i = 0; i < tokens.length; i++) {
+        if (/[а-яёА-ЯЁ]/.test(tokens[i]) && formSet.has(normalizeRu(tokens[i]))) {
+          const foundWord = tokens[i];
+          const res = [...tokens];
+          res[i] = "___";
+          return {
+            sentenceWithBlank: res.join(""),
+            correctWord: foundWord,
+          };
+        }
+      }
+    }
+  }
+
   // 2. Kök Eşleşmesi (Stem Match) — çekimli formlar (örn: дом -> доме, зелёный -> зелёная)
   for (const cand of candidates) {
     const normCand = normalizeRu(cand);
@@ -449,14 +537,52 @@ export function generateMultipleChoice(
         // Faz 12.4: İpucu cümlesinde hedef kelimenin çevirisini {kelime} şeklinde vurgula
         const hint = getHighlightedTranslation(item, lang);
 
+        // Kişi zamiriyle çekimlenmiş fiil sorusuysa çeldirici fiilleri de aynı kişi zamirine göre çekimle
+        const detectedPronoun = isVerbItem(item)
+          ? detectPronounForVerbInSentence(item.exampleRu, correctAnswer, item.ru)
+          : null;
+
         // Yanlış şıklar: Rusça kelimeler (tüm çeldirici havuzundan, doğru cevap hariç)
         const distractors: string[] = [];
-        for (const other of shuffle(fullEligible.filter((i) => i.id !== item.id))) {
-          const text = other.ru;
-          if (text !== correctAnswer && !distractors.includes(text)) {
-            distractors.push(text);
+        const otherItems = shuffle(fullEligible.filter((i) => i.id !== item.id));
+
+        if (detectedPronoun) {
+          // Önce diğer fiilleri aynı kişi zamirine göre çekimleyerek çeldirici yap
+          const otherVerbs = otherItems.filter((i) => isVerbItem(i));
+          const otherNonVerbs = otherItems.filter((i) => !isVerbItem(i));
+
+          for (const other of otherVerbs) {
+            const conjugated = conjugateVerb(other.ru, detectedPronoun) || other.ru;
+            if (
+              normalizeRu(conjugated) !== normalizeRu(correctAnswer) &&
+              !distractors.some((d) => normalizeRu(d) === normalizeRu(conjugated))
+            ) {
+              distractors.push(conjugated);
+            }
+            if (distractors.length === 3) break;
           }
-          if (distractors.length === 3) break;
+
+          // Havuzda 3'ten az başka fiil varsa kalan şıkları diğer öğelerden tamamla
+          if (distractors.length < 3) {
+            for (const other of otherNonVerbs) {
+              const text = other.ru;
+              if (
+                normalizeRu(text) !== normalizeRu(correctAnswer) &&
+                !distractors.some((d) => normalizeRu(d) === normalizeRu(text))
+              ) {
+                distractors.push(text);
+              }
+              if (distractors.length === 3) break;
+            }
+          }
+        } else {
+          for (const other of otherItems) {
+            const text = other.ru;
+            if (text !== correctAnswer && !distractors.includes(text)) {
+              distractors.push(text);
+            }
+            if (distractors.length === 3) break;
+          }
         }
 
         // Eğer en az 3 çeldirici bulunduysa sentenceBlank üret
@@ -537,12 +663,41 @@ export function generateFillBlank(
   const selectedItems = selectBalancedItems(eligible, questionCount);
 
   return selectedItems.map((item) => {
-    const sentenceWithBlank = makeSentenceWithBlank(item.exampleRu!, item.ru);
     const fullTranslation = getHighlightedTranslation(item, lang);
+    const blankDetails = makeSentenceBlankWithTarget(item.exampleRu!, item.ru);
+
+    // Sadece kişi zamiriyle çekimlenmiş fiillerde doğru cevap çekimli form olur (örn. "Она ___" -> "слушает")
+    if (blankDetails && isVerbItem(item)) {
+      const pronoun = detectPronounForVerbInSentence(
+        item.exampleRu!,
+        blankDetails.correctWord,
+        item.ru
+      );
+      if (pronoun) {
+        return {
+          item,
+          sentenceWithBlank: blankDetails.sentenceWithBlank,
+          correctWord: blankDetails.correctWord,
+          acceptedBaseWord: item.ru,
+          pronoun,
+          hint: getTranslationText(item, lang),
+          fullTranslation,
+          hintSentence: fullTranslation,
+        };
+      }
+    }
+
+    // "я не понимаю" gibi doğrudan kişi zamiri + çekimli fiil içeren kalıplar için mastar toleransı
+    const acceptedBasePhrase = getAcceptedBasePhraseForPronounExpression(item.ru);
+    const sentenceWithBlank = blankDetails
+      ? blankDetails.sentenceWithBlank
+      : makeSentenceWithBlank(item.exampleRu!, item.ru);
+
     return {
       item,
       sentenceWithBlank,
       correctWord: item.ru,
+      acceptedBaseWord: acceptedBasePhrase || undefined,
       hint: getTranslationText(item, lang),
       fullTranslation,
       hintSentence: fullTranslation,
@@ -717,10 +872,26 @@ export function generateListening(
   const questionCount = Math.min(count, eligible.length);
   const selected = selectBalancedItems(eligible, questionCount);
 
-  return selected.map((item) => ({
-    item,
-    correctWord: item.ru,
-  }));
+  return selected.map((item) => {
+    // Fiillerde kişi zamiriyle çekimli ifade üret (örn. "я работаю", kabul edilen mastar: "я работать")
+    const pronounVerb = buildListeningPronounVerb(item);
+    if (pronounVerb) {
+      return {
+        item,
+        correctWord: pronounVerb.phrase,
+        acceptedBaseWord: pronounVerb.basePhrase,
+        pronoun: pronounVerb.pronoun,
+      };
+    }
+
+    // "я не понимаю" gibi kişi zamirli kalıplar için mastar toleransı ("я не понимать")
+    const acceptedBasePhrase = getAcceptedBasePhraseForPronounExpression(item.ru);
+    return {
+      item,
+      correctWord: item.ru,
+      acceptedBaseWord: acceptedBasePhrase || undefined,
+    };
+  });
 }
 
 /* ========================================

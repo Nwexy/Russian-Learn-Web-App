@@ -4,6 +4,8 @@ Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
 ## 2026-12-17
+- Kisi zamiri (я, ты, он, она, оно, мы, вы, они) iceren fiil sorularinda (Multiple Choice cumleli sorular, Fill in the Blank ve Listening) cevaplar kisi zamirine gore cekimli hale getirildi (orn. "она слушает", "я работаю").
+- Yazma modlarinda (Fill in the Blank ve Listening) kisi zamirli fiillerde cekim yerine mastar yazilmasi (orn. "я работаю" yerine "я работать" veya "слушает" yerine "слушать") dogru kabul edilip, turuncu fark gosterimiyle dogru cekim eki belirtildi.
 - Yazma alistirmalarinda (Fill in the Blank ve Listening — Practice, Mistakes ve Unite Practice) Ь/ь veya Ъ/ъ harfleri unutuldugunda cevap dogru kabul edilip, kullanicinin yazdigi kelime turuncu renkte ve yaninda dogru yazimda eksik/yanlis isaret harfi vurgulanarak gosterildi.
 - TTS seslendirme gecikmesi ve "жить" gibi kisa kelimelerde ilk hece kesilmesi sorunu giderildi (Web Audio API sessiz lead-in uyandirma, yerel ses onceligi, kisa kelimeler icin daha net okuma hizi, Chrome GC korumasi ve onbellekli yedek ses oynatma).
 

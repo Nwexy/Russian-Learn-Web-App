@@ -357,9 +357,11 @@ export interface Messages {
   allUnitsUnlockedHint: string;
   unlockAllEmptyHint: string;
 
-  // Yazma — Ь/ь ve Ъ/ъ tolerans uyarısı
+  // Yazma — Ь/ь, Ъ/ъ ve kişi zamiri fiil çekimi tolerans uyarıları
   correctWithSignWarning: string;
   mistakeFixedWithSignWarning: string;
+  correctWithConjugationWarning: string;
+  mistakeFixedWithConjugationWarning: string;
 }
 
 /** Tüm çeviriler */
@@ -706,9 +708,11 @@ const messages: Record<Lang, Messages> = {
     allUnitsUnlockedHint: "Tüm üniteler alıştırma testi için geçici olarak açıldı.",
     unlockAllEmptyHint: "Alıştırmaları hemen denemek için tüm üniteleri geçici olarak açabilirsiniz.",
 
-    // Yazma — Ь/ь ve Ъ/ъ tolerans uyarısı
+    // Yazma — Ь/ь, Ъ/ъ ve kişi zamiri fiil çekimi tolerans uyarıları
     correctWithSignWarning: "Doğru (ь/ъ harfine dikkat)",
     mistakeFixedWithSignWarning: "Doğru! Listeden düştü (ь/ъ harfine dikkat)",
+    correctWithConjugationWarning: "Doğru (kişi zamirine göre fiil çekimine dikkat)",
+    mistakeFixedWithConjugationWarning: "Doğru! Listeden düştü (fiil çekimine dikkat)",
   },
 
   en: {
@@ -1053,9 +1057,11 @@ const messages: Record<Lang, Messages> = {
     allUnitsUnlockedHint: "All units are temporarily unlocked for practice.",
     unlockAllEmptyHint: "You can temporarily unlock all units to try out Practice right away.",
 
-    // Typing — Soft/hard sign (ь/ъ) tolerance warning
+    // Typing — Soft/hard sign (ь/ъ) & personal pronoun verb conjugation tolerance warnings
     correctWithSignWarning: "Correct (watch ь/ъ)",
     mistakeFixedWithSignWarning: "Correct! Removed from list (watch ь/ъ)",
+    correctWithConjugationWarning: "Correct (watch verb conjugation for pronoun)",
+    mistakeFixedWithConjugationWarning: "Correct! Removed from list (watch verb conjugation)",
   },
 };
 

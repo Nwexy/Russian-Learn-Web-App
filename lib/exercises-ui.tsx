@@ -31,6 +31,7 @@ export function shouldShowPronunciation(
 }
 
 import React from "react";
+import type { AnswerWarningKind } from "@/lib/exercises";
 
 export type HighlightStatus = boolean | "correct" | "wrong" | "neutral";
 
@@ -198,9 +199,152 @@ export function renderSignDiff(
 }
 
 /**
+ * Kişi zamiri fiil çekimi unutulduğunda (örn. "я работаю" yerine "я работать" veya "слушает" yerine "слушать"):
+ * - Kullanıcının yazdığı kelimeyi/ifadeyi turuncu renkte gösterir (mastar eki üstü çizili vurgulu).
+ * - Yanında doğru çekimli yazımı gösterir: ortak kök yeşil, kişi zamirine göre çekimlenen ek turuncu vurgulu görünür.
+ */
+export function renderConjugationDiff(
+  userAnswer: string,
+  correctWord: string
+): React.ReactNode {
+  const uTrim = (userAnswer || "").trim().replace(/\s+/g, " ");
+  const cTrim = (correctWord || "").trim().replace(/\s+/g, " ");
+  if (!cTrim) return null;
+
+  const sameChar = (a: string, b: string) =>
+    a.toLowerCase().replace("ё", "е") === b.toLowerCase().replace("ё", "е");
+
+  const normWord = (w: string) => w.toLowerCase().replace(/ё/g, "е");
+
+  const getCommonPrefixLen = (a: string, b: string): number => {
+    const minLen = Math.min(a.length, b.length);
+    let idx = 0;
+    while (idx < minLen && sameChar(a[idx], b[idx])) {
+      idx++;
+    }
+    return idx;
+  };
+
+  const uWords = uTrim ? uTrim.split(" ") : [];
+  const cWords = cTrim.split(" ");
+
+  if (uWords.length === cWords.length && uWords.length > 0) {
+    return (
+      <span className="inline-flex items-baseline flex-wrap gap-1.5">
+        <span className="text-amber-500 dark:text-amber-400 font-semibold">
+          {uWords.map((uw, idx) => {
+            const cw = cWords[idx];
+            const sep = idx > 0 ? " " : "";
+            if (normWord(uw) === normWord(cw)) {
+              return (
+                <React.Fragment key={`cu-${idx}`}>
+                  {sep}
+                  {uw}
+                </React.Fragment>
+              );
+            }
+            const pLen = getCommonPrefixLen(uw, cw);
+            const commonPart = uw.slice(0, pLen);
+            const wrongEnding = uw.slice(pLen);
+            return (
+              <React.Fragment key={`cu-${idx}`}>
+                {sep}
+                {commonPart}
+                {wrongEnding && (
+                  <span className="underline decoration-2 underline-offset-2 bg-amber-500/20 rounded px-0.5 line-through">
+                    {wrongEnding}
+                  </span>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </span>
+        <span className="text-muted-foreground font-normal">→</span>
+        <span className="font-bold">
+          {cWords.map((cw, idx) => {
+            const uw = uWords[idx];
+            const sep = idx > 0 ? " " : "";
+            if (normWord(uw) === normWord(cw)) {
+              return (
+                <span key={`cc-${idx}`} className="text-emerald-500 dark:text-emerald-400">
+                  {sep}
+                  {cw}
+                </span>
+              );
+            }
+            const pLen = getCommonPrefixLen(uw, cw);
+            const commonPart = cw.slice(0, pLen);
+            const rightEnding = cw.slice(pLen);
+            return (
+              <React.Fragment key={`cc-${idx}`}>
+                {sep}
+                {commonPart && (
+                  <span className="text-emerald-500 dark:text-emerald-400">
+                    {commonPart}
+                  </span>
+                )}
+                {rightEnding && (
+                  <span className="text-amber-500 dark:text-amber-400 bg-amber-500/20 underline decoration-2 underline-offset-4 rounded px-0.5 font-extrabold">
+                    {rightEnding}
+                  </span>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </span>
+      </span>
+    );
+  }
+
+  // Fallback (kelime sayıları farklıysa tüm metin üzerinden ortak önek)
+  const pLen = getCommonPrefixLen(uTrim, cTrim);
+  return (
+    <span className="inline-flex items-baseline flex-wrap gap-1.5">
+      {uTrim && (
+        <span className="text-amber-500 dark:text-amber-400 font-semibold">
+          {uTrim.slice(0, pLen)}
+          {uTrim.slice(pLen) && (
+            <span className="underline decoration-2 underline-offset-2 bg-amber-500/20 rounded px-0.5 line-through">
+              {uTrim.slice(pLen)}
+            </span>
+          )}
+        </span>
+      )}
+      <span className="text-muted-foreground font-normal">→</span>
+      <span className="font-bold">
+        {cTrim.slice(0, pLen) && (
+          <span className="text-emerald-500 dark:text-emerald-400">
+            {cTrim.slice(0, pLen)}
+          </span>
+        )}
+        {cTrim.slice(pLen) && (
+          <span className="text-amber-500 dark:text-amber-400 bg-amber-500/20 underline decoration-2 underline-offset-4 rounded px-0.5 font-extrabold">
+            {cTrim.slice(pLen)}
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Uyarı türüne göre ("sign" veya "conjugation") turuncu fark gösterimini döndürür.
+ */
+export function renderAnswerWarningDiff(
+  userAnswer: string,
+  correctWord: string,
+  warningKind: AnswerWarningKind = "sign"
+): React.ReactNode {
+  if (warningKind === "conjugation") {
+    return renderConjugationDiff(userAnswer, correctWord);
+  }
+  return renderSignDiff(userAnswer, correctWord);
+}
+
+/**
  * Faz 12.1: Boşluk doldurma cümlesindeki (sentenceWithBlank) "___" alanını:
  * - Henüz cevap verilmemişse (isSubmitted === false): "___" olarak bırakır.
- * - Cevap verilmişse ve DOĞRU (ь/ъ uyarılı) ise: turuncu yazılan kelime + ok + doğru kelimede eksik ь/ъ vurgusunu gösterir.
+ * - Cevap verilmişse ve DOĞRU (ь/ъ veya kişi zamiri fiil çekimi uyarılı) ise: turuncu yazılan kelime + ok + doğru kelimede fark vurgusunu gösterir.
  * - Cevap verilmişse ve DOĞRU ise: doğru kelimeyi yeşil renkte (text-emerald-500 font-bold underline) gösterir.
  * - Cevap verilmişse ve YANLIŞ ise: kullanıcının yanlış cevabını kırmızı üstü çizili (text-rose-500 line-through),
  *   hemen ardından doğru kelimeyi yeşil renkte (text-emerald-500 font-bold underline) gösterir.
@@ -211,7 +355,7 @@ export function renderSentenceWithBlank(
   isCorrect: boolean | null,
   correctWord: string,
   userAnswer?: string,
-  isSignWarning?: boolean
+  warningKind?: boolean | AnswerWarningKind | null
 ): React.ReactNode {
   if (!sentence) return null;
 
@@ -238,12 +382,14 @@ export function renderSentenceWithBlank(
     );
   }
 
-  // Submitted: Doğru cevap ama ь/ъ işareti eksik/farklı
-  if (isCorrect && isSignWarning) {
+  // Submitted: Doğru cevap ama ь/ъ veya fiil çekimi uyarılı
+  if (isCorrect && warningKind) {
+    const resolvedKind: AnswerWarningKind =
+      warningKind === "conjugation" ? "conjugation" : "sign";
     return (
       <>
         {before}
-        {renderSignDiff(userAnswer || "", correctWord)}
+        {renderAnswerWarningDiff(userAnswer || "", correctWord, resolvedKind)}
         {after}
       </>
     );

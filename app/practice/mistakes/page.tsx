@@ -14,10 +14,12 @@ import { useLang } from "@/lib/lang-context";
 import { getMessages } from "@/lib/i18n";
 import { getAllMistakes, removeMistake, recordMistake } from "@/lib/mistakes";
 import { getHighlightedTranslation, compareRussianAnswer } from "@/lib/exercises";
+import type { AnswerWarningKind } from "@/lib/exercises";
+import { isVerbItem, getAcceptedBasePhraseForPronounExpression } from "@/lib/verb-conjugation";
 import { getAllUnits, getUnitById, getUnitTitle } from "@/lib/content";
 import { speak, isTTSSupported, initVoices } from "@/lib/tts";
 import { PronunciationText } from "@/components/pronunciation-text";
-import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderSignDiff } from "@/lib/exercises-ui";
+import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderAnswerWarningDiff } from "@/lib/exercises-ui";
 import { SpeakButton } from "@/components/SpeakButton";
 import { WordBankDnd } from "@/components/WordBankDnd";
 import { Mic, Volume2, BookOpen, SkipForward } from "lucide-react";
@@ -57,7 +59,7 @@ export default function MistakesPage() {
   const [answer, setAnswer] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [isSignWarning, setIsSignWarning] = useState(false);
+  const [warningKind, setWarningKind] = useState<AnswerWarningKind | null>(null);
   const [isSkipped, setIsSkipped] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
 
@@ -85,7 +87,7 @@ export default function MistakesPage() {
     setAnswer("");
     setRevealed(false);
     setIsCorrect(null);
-    setIsSignWarning(false);
+    setWarningKind(null);
     setIsSkipped(false);
     setFeedbackMsg("");
     setMcSelected(null);
@@ -195,26 +197,51 @@ export default function MistakesPage() {
   };
 
   /** Cevabı kontrol et */
-  const checkAnswer = async (userAns: string, correctAns: string, mistake: Mistake) => {
+  const checkAnswer = async (
+    userAns: string,
+    correctAns: string,
+    mistake: Mistake,
+    acceptedBaseWord?: string
+  ) => {
     const isRussianTyping =
       mistake.exerciseType === "fillBlank" ||
       mistake.exerciseType === "listening" ||
       /[а-яА-ЯёЁ]/.test(correctAns);
 
-    const { isCorrect: correct, isSignWarning: signWarning } = isRussianTyping
-      ? compareRussianAnswer(userAns, correctAns)
+    let resolvedBaseWord =
+      acceptedBaseWord || (mistake.questionData?.acceptedBaseWord as string | undefined);
+    if (!resolvedBaseWord && isRussianTyping) {
+      const fromPhrase = getAcceptedBasePhraseForPronounExpression(correctAns);
+      if (fromPhrase) {
+        resolvedBaseWord = fromPhrase;
+      } else {
+        const linkedItem = itemsMap.get(mistake.itemId);
+        if (linkedItem && isVerbItem(linkedItem) && correctAns.trim().toLowerCase() !== linkedItem.ru.trim().toLowerCase()) {
+          resolvedBaseWord = linkedItem.ru;
+        }
+      }
+    }
+
+    const { isCorrect: correct, warningKind: kind } = isRussianTyping
+      ? compareRussianAnswer(userAns, correctAns, resolvedBaseWord)
       : {
           isCorrect: userAns.trim().toLowerCase() === correctAns.trim().toLowerCase(),
-          isSignWarning: false,
+          warningKind: null as AnswerWarningKind | null,
         };
 
     setIsCorrect(correct);
-    setIsSignWarning(signWarning);
+    setWarningKind(kind);
     setRevealed(true);
 
     if (correct) {
       setScore((s) => s + 1);
-      setFeedbackMsg(signWarning ? t.mistakeFixedWithSignWarning : t.mistakeFixed);
+      setFeedbackMsg(
+        kind === "conjugation"
+          ? t.mistakeFixedWithConjugationWarning
+          : kind === "sign"
+            ? t.mistakeFixedWithSignWarning
+            : t.mistakeFixed
+      );
       if (mistake.id) {
         try {
           await removeMistake(mistake.id);
@@ -684,7 +711,7 @@ export default function MistakesPage() {
                 isCorrect,
                 correctWord,
                 answer,
-                isSignWarning
+                warningKind
               )}
             </span>
             <SpeakButton
@@ -704,7 +731,7 @@ export default function MistakesPage() {
           <input
             ref={inputRef}
             type="text"
-            className={`practice-input${revealed && isSignWarning ? " practice-input-warning" : ""}`}
+            className={`practice-input${revealed && warningKind ? " practice-input-warning" : ""}`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleCheck(); }}
@@ -725,7 +752,7 @@ export default function MistakesPage() {
               <span
                 className={
                   isCorrect
-                    ? isSignWarning
+                    ? warningKind
                       ? "feedback-warning"
                       : "feedback-correct"
                     : "feedback-wrong"
@@ -733,9 +760,9 @@ export default function MistakesPage() {
               >
                 {feedbackMsg}
               </span>
-              {isCorrect && isSignWarning && (
+              {isCorrect && warningKind && (
                 <div className="mt-1 text-sm">
-                  {renderSignDiff(answer, correctWord)}
+                  {renderAnswerWarningDiff(answer, correctWord, warningKind)}
                 </div>
               )}
               {renderFeedbackMeaning(currentItem, correctWord, qd.hint as string)}
@@ -876,7 +903,7 @@ export default function MistakesPage() {
           <input
             ref={inputRef}
             type="text"
-            className={`practice-input${revealed && isSignWarning ? " practice-input-warning" : ""}`}
+            className={`practice-input${revealed && warningKind ? " practice-input-warning" : ""}`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleCheck(); }}
@@ -897,7 +924,7 @@ export default function MistakesPage() {
               <span
                 className={
                   isCorrect
-                    ? isSignWarning
+                    ? warningKind
                       ? "feedback-warning"
                       : "feedback-correct"
                     : "feedback-wrong"
@@ -905,9 +932,9 @@ export default function MistakesPage() {
               >
                 {feedbackMsg}
               </span>
-              {isCorrect && isSignWarning && (
+              {isCorrect && warningKind && (
                 <div className="mt-1 text-sm">
-                  {renderSignDiff(answer, correctWord)}
+                  {renderAnswerWarningDiff(answer, correctWord, warningKind)}
                 </div>
               )}
               {renderFeedbackMeaning(currentItem, correctWord)}
@@ -1148,7 +1175,7 @@ export default function MistakesPage() {
         <input
           ref={inputRef}
           type="text"
-          className={`practice-input${revealed && isSignWarning ? " practice-input-warning" : ""}`}
+          className={`practice-input${revealed && warningKind ? " practice-input-warning" : ""}`}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !revealed) checkAnswer(answer, mistake.correctAnswer, mistake); }}
@@ -1169,7 +1196,7 @@ export default function MistakesPage() {
             <span
               className={
                 isCorrect
-                  ? isSignWarning
+                  ? warningKind
                     ? "feedback-warning"
                     : "feedback-correct"
                   : "feedback-wrong"
@@ -1177,9 +1204,9 @@ export default function MistakesPage() {
             >
               {feedbackMsg}
             </span>
-            {isCorrect && isSignWarning && (
+            {isCorrect && warningKind && (
               <div className="mt-1 text-sm">
-                {renderSignDiff(answer, mistake.correctAnswer)}
+                {renderAnswerWarningDiff(answer, mistake.correctAnswer, warningKind)}
               </div>
             )}
             {renderFeedbackMeaning(currentItem)}
