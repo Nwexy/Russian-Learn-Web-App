@@ -1025,7 +1025,7 @@ export default function PracticePage() {
   const handleListenCheck = async () => {
     if (listenRevealed) return;
     const q = listenQuestions[listenIndex];
-    const { isCorrect, warningKind } = compareRussianAnswer(listenAnswer, q.correctWord, q.acceptedBaseWord);
+    const { isCorrect, warningKind } = compareRussianAnswer(listenAnswer, q.correctWord);
     setListenCorrect(isCorrect);
     setListenWarningKind(warningKind);
     setListenRevealed(true);
@@ -1041,7 +1041,7 @@ export default function PracticePage() {
         await recordMistake({
           exerciseType: "listening",
           itemId: q.item.id,
-          questionData: { correctWord: q.correctWord, acceptedBaseWord: q.acceptedBaseWord, item: q.item },
+          questionData: { correctWord: q.correctWord, item: q.item },
           userAnswer: listenAnswer.trim(),
           correctAnswer: q.correctWord,
         });
@@ -1083,7 +1083,7 @@ export default function PracticePage() {
       await recordMistake({
         exerciseType: "listening",
         itemId: q.item.id,
-        questionData: { correctWord: q.correctWord, acceptedBaseWord: q.acceptedBaseWord, item: q.item },
+        questionData: { correctWord: q.correctWord, item: q.item },
         userAnswer: "",
         correctAnswer: q.correctWord,
       });
@@ -2095,7 +2095,7 @@ export default function PracticePage() {
           false,
           "listening",
           lis.item.id,
-          { correctWord: lis.correctWord, acceptedBaseWord: lis.acceptedBaseWord },
+          { correctWord: lis.correctWord },
           "",
           lis.correctWord
         );
@@ -2500,12 +2500,12 @@ export default function PracticePage() {
       const handlePlay = () => speak(lis.correctWord);
       const handleCheck = async () => {
         if (mixedRevealed) return;
-        const { isCorrect, warningKind } = compareRussianAnswer(mixedAnswer, lis.correctWord, lis.acceptedBaseWord);
+        const { isCorrect, warningKind } = compareRussianAnswer(mixedAnswer, lis.correctWord);
         await settleMixed(
           isCorrect,
           "listening",
           lis.item.id,
-          { correctWord: lis.correctWord, acceptedBaseWord: lis.acceptedBaseWord },
+          { correctWord: lis.correctWord },
           mixedAnswer.trim(),
           lis.correctWord,
           warningKind

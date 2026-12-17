@@ -20,17 +20,6 @@ export const PERSONAL_PRONOUNS: readonly PersonalPronoun[] = [
   "они",
 ] as const;
 
-/** Dinleme (Listening) modunda fiillerle doğal eşleşen kişi zamirleri */
-export const LISTENING_PRONOUNS: readonly PersonalPronoun[] = [
-  "я",
-  "ты",
-  "он",
-  "она",
-  "мы",
-  "вы",
-  "они",
-] as const;
-
 const PRONOUN_SET = new Set<string>(PERSONAL_PRONOUNS);
 
 interface VerbConjugationEntry {
@@ -610,21 +599,3 @@ export function getAcceptedBasePhraseForPronounExpression(
   return null;
 }
 
-/**
- * Dinleme (Listening) modu için bir fiil öğesinden kişi zamirli + çekimli ifade üretir.
- * Örn: "работать" -> { phrase: "я работаю", basePhrase: "я работать", pronoun: "я" }
- */
-export function buildListeningPronounVerb(
-  item: Pick<Item, "ru" | "en" | "tags">
-): { phrase: string; basePhrase: string; pronoun: PersonalPronoun } | null {
-  if (!isVerbItem(item)) return null;
-  const pronoun =
-    LISTENING_PRONOUNS[Math.floor(Math.random() * LISTENING_PRONOUNS.length)];
-  const conjugated = conjugateVerb(item.ru, pronoun);
-  if (!conjugated) return null;
-  return {
-    phrase: `${pronoun} ${conjugated}`,
-    basePhrase: `${pronoun} ${item.ru.trim()}`,
-    pronoun,
-  };
-}

@@ -342,7 +342,7 @@ export default function UnitPracticePage() {
     } else if (q.kind === "listening") {
       const ls = q.data;
       setAnswer("");
-      await settle(false, "listening", ls.item.id, { correctWord: ls.correctWord, acceptedBaseWord: ls.acceptedBaseWord }, "", ls.correctWord);
+      await settle(false, "listening", ls.item.id, { correctWord: ls.correctWord }, "", ls.correctWord);
     }
   };
 
@@ -693,8 +693,8 @@ export default function UnitPracticePage() {
     const handlePlay = () => speak(ls.correctWord);
     const handleListenCheck = async () => {
       if (revealed) return;
-      const { isCorrect: correct, warningKind: kind } = compareRussianAnswer(answer, ls.correctWord, ls.acceptedBaseWord);
-      await settle(correct, "listening", ls.item.id, { correctWord: ls.correctWord, acceptedBaseWord: ls.acceptedBaseWord }, answer.trim(), ls.correctWord, kind);
+      const { isCorrect: correct, warningKind: kind } = compareRussianAnswer(answer, ls.correctWord);
+      await settle(correct, "listening", ls.item.id, { correctWord: ls.correctWord }, answer.trim(), ls.correctWord, kind);
     };
 
     return (

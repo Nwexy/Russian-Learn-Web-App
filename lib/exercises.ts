@@ -15,7 +15,6 @@ import {
   getKnownVerbForms,
   detectPronounForVerbInSentence,
   getAcceptedBasePhraseForPronounExpression,
-  buildListeningPronounVerb,
 } from "@/lib/verb-conjugation";
 import type { PersonalPronoun } from "@/lib/verb-conjugation";
 
@@ -71,9 +70,7 @@ export interface MatchingQuestion {
 /** Dinleme sorusu */
 export interface ListeningQuestion {
   item: Item;
-  correctWord: string;        // Kullanıcının yazması gereken Rusça kelime veya zamirli fiil ("я работаю")
-  acceptedBaseWord?: string;  // Kişi zamirli fiillerde kabul edilen mastar ifade ("я работать")
-  pronoun?: PersonalPronoun;  // Kullanılan kişi zamiri (varsa)
+  correctWord: string;  // Kullanıcının yazması gereken Rusça kelime
 }
 
 /** Konuşma sorusu */
@@ -872,26 +869,10 @@ export function generateListening(
   const questionCount = Math.min(count, eligible.length);
   const selected = selectBalancedItems(eligible, questionCount);
 
-  return selected.map((item) => {
-    // Fiillerde kişi zamiriyle çekimli ifade üret (örn. "я работаю", kabul edilen mastar: "я работать")
-    const pronounVerb = buildListeningPronounVerb(item);
-    if (pronounVerb) {
-      return {
-        item,
-        correctWord: pronounVerb.phrase,
-        acceptedBaseWord: pronounVerb.basePhrase,
-        pronoun: pronounVerb.pronoun,
-      };
-    }
-
-    // "я не понимаю" gibi kişi zamirli kalıplar için mastar toleransı ("я не понимать")
-    const acceptedBasePhrase = getAcceptedBasePhraseForPronounExpression(item.ru);
-    return {
-      item,
-      correctWord: item.ru,
-      acceptedBaseWord: acceptedBasePhrase || undefined,
-    };
-  });
+  return selected.map((item) => ({
+    item,
+    correctWord: item.ru,
+  }));
 }
 
 /* ========================================

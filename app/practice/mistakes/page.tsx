@@ -208,16 +208,20 @@ export default function MistakesPage() {
       mistake.exerciseType === "listening" ||
       /[а-яА-ЯёЁ]/.test(correctAns);
 
-    let resolvedBaseWord =
-      acceptedBaseWord || (mistake.questionData?.acceptedBaseWord as string | undefined);
-    if (!resolvedBaseWord && isRussianTyping) {
-      const fromPhrase = getAcceptedBasePhraseForPronounExpression(correctAns);
-      if (fromPhrase) {
-        resolvedBaseWord = fromPhrase;
-      } else {
-        const linkedItem = itemsMap.get(mistake.itemId);
-        if (linkedItem && isVerbItem(linkedItem) && correctAns.trim().toLowerCase() !== linkedItem.ru.trim().toLowerCase()) {
-          resolvedBaseWord = linkedItem.ru;
+    const allowConjugationTolerance = mistake.exerciseType === "fillBlank";
+    let resolvedBaseWord: string | undefined;
+    if (allowConjugationTolerance) {
+      resolvedBaseWord =
+        acceptedBaseWord || (mistake.questionData?.acceptedBaseWord as string | undefined);
+      if (!resolvedBaseWord) {
+        const fromPhrase = getAcceptedBasePhraseForPronounExpression(correctAns);
+        if (fromPhrase) {
+          resolvedBaseWord = fromPhrase;
+        } else {
+          const linkedItem = itemsMap.get(mistake.itemId);
+          if (linkedItem && isVerbItem(linkedItem) && correctAns.trim().toLowerCase() !== linkedItem.ru.trim().toLowerCase()) {
+            resolvedBaseWord = linkedItem.ru;
+          }
         }
       }
     }
