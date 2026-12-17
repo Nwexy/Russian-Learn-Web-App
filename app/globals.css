@@ -2472,6 +2472,12 @@ body {
   opacity: 0.6;
 }
 
+.practice-input-warning {
+  border-color: #f59e0b !important;
+  color: #f59e0b !important;
+  opacity: 1 !important;
+}
+
 /* ========================================
    Geri Bildirim
    ======================================== */
@@ -2489,6 +2495,12 @@ body {
 
 .feedback-correct {
   color: #22c55e;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.feedback-warning {
+  color: #f59e0b;
   font-weight: 600;
   font-size: 0.95rem;
 }

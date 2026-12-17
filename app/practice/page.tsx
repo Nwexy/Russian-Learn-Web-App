@@ -58,6 +58,7 @@ import {
   generateSpeaking,
   generateWordBank,
   generateMixedPractice,
+  compareRussianAnswer,
 } from "@/lib/exercises";
 import type {
   MultipleChoiceQuestion,
@@ -77,7 +78,7 @@ import {
 } from "@/lib/speech";
 import { recordMistake, removeMistakeByKey, getMistakeCount } from "@/lib/mistakes";
 import { PronunciationText } from "@/components/pronunciation-text";
-import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint } from "@/lib/exercises-ui";
+import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderSignDiff } from "@/lib/exercises-ui";
 import { SpeakButton } from "@/components/SpeakButton";
 import { WordBankDnd } from "@/components/WordBankDnd";
 import type { Item, ExerciseType, WordToken } from "@/types";
@@ -159,6 +160,7 @@ export default function PracticePage() {
   const [mixedIndex, setMixedIndex] = useState(0);
   const [mixedRevealed, setMixedRevealed] = useState(false);
   const [mixedIsCorrect, setMixedIsCorrect] = useState<boolean | null>(null);
+  const [mixedSignWarning, setMixedSignWarning] = useState(false);
   const [mixedAnswer, setMixedAnswer] = useState("");
   const [mixedMcSelected, setMixedMcSelected] = useState<number | null>(null);
   const [mixedMatchLeft, setMixedMatchLeft] = useState<string | null>(null);
@@ -185,6 +187,7 @@ export default function PracticePage() {
   const [fbAnswer, setFbAnswer] = useState("");
   const [fbRevealed, setFbRevealed] = useState(false);
   const [fbCorrect, setFbCorrect] = useState<boolean | null>(null);
+  const [fbSignWarning, setFbSignWarning] = useState(false);
 
   // Eşleştirme state (Tekil mod)
   const [matchData, setMatchData] = useState<MatchingQuestion | null>(null);
@@ -204,6 +207,7 @@ export default function PracticePage() {
   const [listenAnswer, setListenAnswer] = useState("");
   const [listenRevealed, setListenRevealed] = useState(false);
   const [listenCorrect, setListenCorrect] = useState<boolean | null>(null);
+  const [listenSignWarning, setListenSignWarning] = useState(false);
 
   // Konuşma state (Tekil mod)
   const [speakingQuestions, setSpeakingQuestions] = useState<SpeakingQuestion[]>([]);
@@ -275,6 +279,7 @@ export default function PracticePage() {
     setIsSkipped(false);
     setMixedRevealed(false);
     setMixedIsCorrect(null);
+    setMixedSignWarning(false);
     setMixedAnswer("");
     setMixedMcSelected(null);
     setMixedMatchLeft(null);
@@ -409,6 +414,7 @@ export default function PracticePage() {
           setFbAnswer("");
           setFbRevealed(false);
           setFbCorrect(null);
+          setFbSignWarning(false);
           break;
         }
         case "matching": {
@@ -434,6 +440,7 @@ export default function PracticePage() {
           setListenAnswer("");
           setListenRevealed(false);
           setListenCorrect(null);
+          setListenSignWarning(false);
           if (q.length > 0 && isTTSSupported()) {
             speak(q[0].correctWord);
           }
@@ -665,9 +672,11 @@ export default function PracticePage() {
     itemId: string,
     questionData: Record<string, unknown>,
     userAnswer: string,
-    correctAnswer: string
+    correctAnswer: string,
+    signWarning: boolean = false
   ) => {
     setMixedIsCorrect(correct);
+    setMixedSignWarning(signWarning);
     setMixedRevealed(true);
     if (correct) {
       setScore((s) => s + 1);
@@ -824,8 +833,9 @@ export default function PracticePage() {
   const handleFbCheck = async () => {
     if (fbRevealed) return;
     const q = fbQuestions[fbIndex];
-    const isCorrect = fbAnswer.trim().toLowerCase() === q.correctWord.toLowerCase();
+    const { isCorrect, isSignWarning } = compareRussianAnswer(fbAnswer, q.correctWord);
     setFbCorrect(isCorrect);
+    setFbSignWarning(isSignWarning);
     setFbRevealed(true);
     if (isCorrect) {
       setScore((s) => s + 1);
@@ -865,6 +875,7 @@ export default function PracticePage() {
       setFbAnswer("");
       setFbRevealed(false);
       setFbCorrect(null);
+      setFbSignWarning(false);
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   };
@@ -876,6 +887,7 @@ export default function PracticePage() {
     setIsSkipped(true);
     setFbAnswer("");
     setFbCorrect(false);
+    setFbSignWarning(false);
     setFbRevealed(true);
     try {
       await recordMistake({
@@ -1010,8 +1022,9 @@ export default function PracticePage() {
   const handleListenCheck = async () => {
     if (listenRevealed) return;
     const q = listenQuestions[listenIndex];
-    const isCorrect = listenAnswer.trim().toLowerCase() === q.correctWord.toLowerCase();
+    const { isCorrect, isSignWarning } = compareRussianAnswer(listenAnswer, q.correctWord);
     setListenCorrect(isCorrect);
+    setListenSignWarning(isSignWarning);
     setListenRevealed(true);
     if (isCorrect) {
       setScore((s) => s + 1);
@@ -1046,6 +1059,7 @@ export default function PracticePage() {
       setListenAnswer("");
       setListenRevealed(false);
       setListenCorrect(null);
+      setListenSignWarning(false);
       if (isTTSSupported() && listenQuestions[nextIdx]) {
         speak(listenQuestions[nextIdx].correctWord);
       }
@@ -1060,6 +1074,7 @@ export default function PracticePage() {
     setIsSkipped(true);
     setListenAnswer("");
     setListenCorrect(false);
+    setListenSignWarning(false);
     setListenRevealed(true);
     try {
       await recordMistake({
@@ -2150,12 +2165,31 @@ export default function PracticePage() {
 
     const mixedWrongLabel = isSkipped ? `${t.skipped} (${t.wrong})` : t.wrong;
 
-    const mixedFeedback = (item: Item | null, wrongText?: string) => (
+    const mixedFeedback = (item: Item | null, wrongText?: string, userAnswerText?: string) => (
       <div className="practice-feedback">
         <div>
-          <span className={mixedIsCorrect ? "feedback-correct" : "feedback-wrong"}>
-            {mixedIsCorrect ? t.correct : wrongText ? `${mixedWrongLabel} — ${t.showCorrect}: ${wrongText}` : mixedWrongLabel}
+          <span
+            className={
+              mixedIsCorrect
+                ? mixedSignWarning
+                  ? "feedback-warning"
+                  : "feedback-correct"
+                : "feedback-wrong"
+            }
+          >
+            {mixedIsCorrect
+              ? mixedSignWarning
+                ? t.correctWithSignWarning
+                : t.correct
+              : wrongText
+                ? `${mixedWrongLabel} — ${t.showCorrect}: ${wrongText}`
+                : mixedWrongLabel}
           </span>
+          {mixedIsCorrect && mixedSignWarning && wrongText && (
+            <div className="mt-1 text-sm">
+              {renderSignDiff(userAnswerText ?? mixedAnswer, wrongText)}
+            </div>
+          )}
           {item && (
             <span className="feedback-meaning">
               {" "} — {item.ru} {t.meaningEquals} {getMeaning(item, translationLang)}
@@ -2261,14 +2295,15 @@ export default function PracticePage() {
       const fb = q.data;
       const handleCheck = async () => {
         if (mixedRevealed) return;
-        const correct = mixedAnswer.trim().toLowerCase() === fb.correctWord.toLowerCase();
+        const { isCorrect, isSignWarning } = compareRussianAnswer(mixedAnswer, fb.correctWord);
         await settleMixed(
-          correct,
+          isCorrect,
           "fillBlank",
           fb.item.id,
           { sentenceWithBlank: fb.sentenceWithBlank, correctWord: fb.correctWord, hint: fb.hint, fullTranslation: fb.fullTranslation },
           mixedAnswer.trim(),
-          fb.correctWord
+          fb.correctWord,
+          isSignWarning
         );
       };
 
@@ -2284,7 +2319,8 @@ export default function PracticePage() {
                   mixedRevealed,
                   mixedIsCorrect,
                   fb.correctWord,
-                  mixedAnswer
+                  mixedAnswer,
+                  mixedSignWarning
                 )}
               </span>
               <SpeakButton
@@ -2303,7 +2339,7 @@ export default function PracticePage() {
             <input
               ref={inputRef}
               type="text"
-              className="practice-input"
+              className={`practice-input${mixedRevealed && mixedSignWarning ? " practice-input-warning" : ""}`}
               value={mixedAnswer}
               onChange={(e) => setMixedAnswer(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !mixedRevealed) handleCheck(); }}
@@ -2315,7 +2351,7 @@ export default function PracticePage() {
               <button className="practice-btn practice-btn-primary" onClick={handleCheck}>{t.check}</button>
             )}
           </div>
-          {mixedRevealed && mixedFeedback(fb.item, fb.correctWord)}
+          {mixedRevealed && mixedFeedback(fb.item, fb.correctWord, mixedAnswer)}
         </div>
       );
     }
@@ -2451,14 +2487,15 @@ export default function PracticePage() {
       const handlePlay = () => speak(lis.correctWord);
       const handleCheck = async () => {
         if (mixedRevealed) return;
-        const correct = mixedAnswer.trim().toLowerCase() === lis.correctWord.toLowerCase();
+        const { isCorrect, isSignWarning } = compareRussianAnswer(mixedAnswer, lis.correctWord);
         await settleMixed(
-          correct,
+          isCorrect,
           "listening",
           lis.item.id,
           { correctWord: lis.correctWord },
           mixedAnswer.trim(),
-          lis.correctWord
+          lis.correctWord,
+          isSignWarning
         );
       };
 
@@ -2482,7 +2519,7 @@ export default function PracticePage() {
             <input
               ref={inputRef}
               type="text"
-              className="practice-input"
+              className={`practice-input${mixedRevealed && mixedSignWarning ? " practice-input-warning" : ""}`}
               value={mixedAnswer}
               onChange={(e) => setMixedAnswer(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !mixedRevealed) handleCheck(); }}
@@ -2494,7 +2531,7 @@ export default function PracticePage() {
               <button className="practice-btn practice-btn-primary" onClick={handleCheck}>{t.check}</button>
             )}
           </div>
-          {mixedRevealed && mixedFeedback(lis.item, lis.correctWord)}
+          {mixedRevealed && mixedFeedback(lis.item, lis.correctWord, mixedAnswer)}
         </div>
       );
     }
@@ -2789,7 +2826,8 @@ export default function PracticePage() {
                 fbRevealed,
                 fbCorrect,
                 q.correctWord,
-                fbAnswer
+                fbAnswer,
+                fbSignWarning
               )}
             </span>
             <SpeakButton
@@ -2809,7 +2847,7 @@ export default function PracticePage() {
           <input
             ref={inputRef}
             type="text"
-            className="practice-input"
+            className={`practice-input${fbRevealed && fbSignWarning ? " practice-input-warning" : ""}`}
             value={fbAnswer}
             onChange={(e) => setFbAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !fbRevealed) handleFbCheck(); }}
@@ -2827,9 +2865,26 @@ export default function PracticePage() {
         {fbRevealed && (
           <div className="practice-feedback">
             <div>
-              <span className={fbCorrect ? "feedback-correct" : "feedback-wrong"}>
-                {fbCorrect ? t.correct : `${isSkipped ? `${t.skipped} (${t.wrong})` : t.wrong} — ${t.showCorrect}: ${q.correctWord}`}
+              <span
+                className={
+                  fbCorrect
+                    ? fbSignWarning
+                      ? "feedback-warning"
+                      : "feedback-correct"
+                    : "feedback-wrong"
+                }
+              >
+                {fbCorrect
+                  ? fbSignWarning
+                    ? t.correctWithSignWarning
+                    : t.correct
+                  : `${isSkipped ? `${t.skipped} (${t.wrong})` : t.wrong} — ${t.showCorrect}: ${q.correctWord}`}
               </span>
+              {fbCorrect && fbSignWarning && (
+                <div className="mt-1 text-sm">
+                  {renderSignDiff(fbAnswer, q.correctWord)}
+                </div>
+              )}
               <span className="feedback-meaning">
                 {" "} — {q.item.ru} {t.meaningEquals} {getMeaning(q.item, translationLang)}
               </span>
@@ -2963,7 +3018,7 @@ export default function PracticePage() {
           <input
             ref={inputRef}
             type="text"
-            className="practice-input"
+            className={`practice-input${listenRevealed && listenSignWarning ? " practice-input-warning" : ""}`}
             value={listenAnswer}
             onChange={(e) => setListenAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !listenRevealed) handleListenCheck(); }}
@@ -2981,11 +3036,26 @@ export default function PracticePage() {
         {listenRevealed && (
           <div className="practice-feedback">
             <div>
-              <span className={listenCorrect ? "feedback-correct" : "feedback-wrong"}>
+              <span
+                className={
+                  listenCorrect
+                    ? listenSignWarning
+                      ? "feedback-warning"
+                      : "feedback-correct"
+                    : "feedback-wrong"
+                }
+              >
                 {listenCorrect
-                  ? t.correct
+                  ? listenSignWarning
+                    ? t.correctWithSignWarning
+                    : t.correct
                   : `${isSkipped ? `${t.skipped} (${t.wrong})` : t.wrong} — ${t.showCorrect}: ${listenQuestions[listenIndex].correctWord}`}
               </span>
+              {listenCorrect && listenSignWarning && (
+                <div className="mt-1 text-sm">
+                  {renderSignDiff(listenAnswer, listenQuestions[listenIndex].correctWord)}
+                </div>
+              )}
               <span className="feedback-meaning">
                 {" "} — {listenQuestions[listenIndex].item.ru} {t.meaningEquals} {getMeaning(listenQuestions[listenIndex].item, translationLang)}
               </span>

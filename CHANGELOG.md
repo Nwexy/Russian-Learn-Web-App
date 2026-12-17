@@ -3,6 +3,10 @@
 Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
+## 2026-12-17
+- Yazma alistirmalarinda (Fill in the Blank ve Listening — Practice, Mistakes ve Unite Practice) Ь/ь veya Ъ/ъ harfleri unutuldugunda cevap dogru kabul edilip, kullanicinin yazdigi kelime turuncu renkte ve yaninda dogru yazimda eksik/yanlis isaret harfi vurgulanarak gosterildi.
+- TTS seslendirme gecikmesi ve "жить" gibi kisa kelimelerde ilk hece kesilmesi sorunu giderildi (Web Audio API sessiz lead-in uyandirma, yerel ses onceligi, kisa kelimeler icin daha net okuma hizi, Chrome GC korumasi ve onbellekli yedek ses oynatma).
+
 ## 2026-12-10
 - Practice unite secimine gercek ilerlemeyi bozmadan tum uniteleri gecici olarak acan "Unlock All Units" ve eski haline donduren "Revert Changes" butonlari eklendi.
 

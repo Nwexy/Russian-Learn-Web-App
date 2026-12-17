@@ -356,6 +356,10 @@ export interface Messages {
   revertChanges: string;
   allUnitsUnlockedHint: string;
   unlockAllEmptyHint: string;
+
+  // Yazma — Ь/ь ve Ъ/ъ tolerans uyarısı
+  correctWithSignWarning: string;
+  mistakeFixedWithSignWarning: string;
 }
 
 /** Tüm çeviriler */
@@ -701,6 +705,10 @@ const messages: Record<Lang, Messages> = {
     revertChanges: "Değişiklikleri Geri Al",
     allUnitsUnlockedHint: "Tüm üniteler alıştırma testi için geçici olarak açıldı.",
     unlockAllEmptyHint: "Alıştırmaları hemen denemek için tüm üniteleri geçici olarak açabilirsiniz.",
+
+    // Yazma — Ь/ь ve Ъ/ъ tolerans uyarısı
+    correctWithSignWarning: "Doğru (ь/ъ harfine dikkat)",
+    mistakeFixedWithSignWarning: "Doğru! Listeden düştü (ь/ъ harfine dikkat)",
   },
 
   en: {
@@ -1044,6 +1052,10 @@ const messages: Record<Lang, Messages> = {
     revertChanges: "Revert Changes",
     allUnitsUnlockedHint: "All units are temporarily unlocked for practice.",
     unlockAllEmptyHint: "You can temporarily unlock all units to try out Practice right away.",
+
+    // Typing — Soft/hard sign (ь/ъ) tolerance warning
+    correctWithSignWarning: "Correct (watch ь/ъ)",
+    mistakeFixedWithSignWarning: "Correct! Removed from list (watch ь/ъ)",
   },
 };
 

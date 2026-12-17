@@ -1,11 +1,15 @@
 /**
  * TTS (Text-to-Speech) modülü.
  *
- * Birincil: Web Speech API (window.speechSynthesis)
- * İkincil / Yedek (Faz 12.3): ResponsiveVoice (CDN üzerinden yüklenen harici ses kütüphanesi).
+ * Birincil: Web Speech API (window.speechSynthesis) — yerel (offline) Rusça ses öncelikli.
+ * İkincil / Yedek (Faz 12.3): ResponsiveVoice (CDN) ve önbellekli doğrudan Audio fallback.
  *
- * Cihazda yerel Rusça ses paketi yoksa veya yerel ses hata verirse otomatik olarak
- * ResponsiveVoice ("Russian Female") devreye girer ve kullanıcıya bir kez toast bildirimi gösterilir.
+ * İyileştirmeler:
+ *  - Web Audio API sessiz lead-in (primeAudioOutput): ses donanımını / Bluetooth hattını
+ *    konuşma başlamadan hemen önce uyandırarak "жить" gibi kısa kelimelerde ilk hece kesilmesini önler.
+ *  - Yerel (localService) Rusça ses önceliği ile ağ gecikmesi azaltılır.
+ *  - Gereksiz speechSynthesis.cancel() çağrısı ve Chrome GC kesilmesi (currentUtterance) engellenir.
+ *  - Kısa kelimeler için daha anlaşılır okuma hızı ve önbellekli fallback oynatma kullanılır.
  */
 
 import { toast } from "sonner";
@@ -29,6 +33,7 @@ declare global {
       isPlaying: () => boolean;
       voiceSupport: () => boolean;
     };
+    webkitAudioContext?: typeof AudioContext;
   }
 }
 
@@ -36,9 +41,18 @@ let russianVoice: SpeechSynthesisVoice | null = null;
 let isVoicesListening = false;
 let voicesLoaded = false;
 let voicesReadyListeners: Array<() => void> = [];
-let speakTimer: ReturnType<typeof setTimeout> | null = null;
+let startWatchdog: ReturnType<typeof setTimeout> | null = null;
+let currentUtterance: SpeechSynthesisUtterance | null = null;
 let currentFallbackAudio: HTMLAudioElement | null = null;
 let currentSpeakId = 0;
+
+// Web Audio API ses çıkışı uyandırma (primer) durumu
+let sharedAudioCtx: AudioContext | null = null;
+let lastAudioWarmAt = 0;
+
+// Fallback Audio önbelleği (aynı kelimeyi tekrar dinlerken 0ms ağ gecikmesi)
+const FALLBACK_CACHE_MAX = 50;
+const fallbackAudioCache = new Map<string, HTMLAudioElement>();
 
 const TTS_FALLBACK_STORAGE_KEY = "ttsFallbackNotified";
 const RESPONSIVE_VOICE_KEY = "FQ9r4hgY";
@@ -55,6 +69,106 @@ export interface SpeakOptions {
   onStart?: () => void;
   onEnd?: () => void;
   onError?: () => void;
+}
+
+/** Aktif watchdog zamanlayıcısını temizler */
+function clearTimers(): void {
+  if (startWatchdog !== null) {
+    clearTimeout(startWatchdog);
+    startWatchdog = null;
+  }
+}
+
+/**
+ * Metin uzunluğuna göre en net okuma hızını hesaplar.
+ * "жить", "дом", "лес" gibi tek heceli/kısa kelimeler daha net duyulması için hafifçe yavaşlatılır.
+ */
+function getSpeechRate(text: string): number {
+  const len = text.trim().length;
+  if (len <= 5) return 0.78;
+  if (len <= 12) return 0.85;
+  return 0.9;
+}
+
+/**
+ * Web Audio API ile çok kısa sessiz bir ses tamponu çalarak tarayıcı/OS/Bluetooth
+ * ses çıkışını konuşma başlamadan hemen önce aktif hale getirir.
+ * Bu sayede özellikle kısa kelimelerin ilk harfi/hecesi yutulmaz.
+ * Asla hata fırlatmaz veya kilitlenmez.
+ */
+function primeAudioOutput(durationMs: number): Promise<void> {
+  if (typeof window === "undefined" || durationMs <= 0) {
+    return Promise.resolve();
+  }
+
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      lastAudioWarmAt = Date.now();
+      resolve();
+    };
+
+    // Maksimum bekleme güvencesi (asla takılı kalmaz)
+    const hardCapTimer = setTimeout(finish, durationMs + 60);
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        clearTimeout(hardCapTimer);
+        setTimeout(finish, durationMs);
+        return;
+      }
+
+      if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+        sharedAudioCtx = new AudioCtx();
+      }
+
+      const ctx = sharedAudioCtx;
+
+      const playSilence = () => {
+        try {
+          if (ctx.state !== "running") {
+            clearTimeout(hardCapTimer);
+            setTimeout(finish, Math.min(durationMs, 80));
+            return;
+          }
+          const frameCount = Math.max(
+            1,
+            Math.round((ctx.sampleRate * durationMs) / 1000)
+          );
+          const buffer = ctx.createBuffer(1, frameCount, ctx.sampleRate);
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(ctx.destination);
+          source.onended = () => {
+            clearTimeout(hardCapTimer);
+            finish();
+          };
+          source.start(0);
+        } catch {
+          clearTimeout(hardCapTimer);
+          setTimeout(finish, Math.min(durationMs, 80));
+        }
+      };
+
+      if (ctx.state === "suspended") {
+        ctx
+          .resume()
+          .then(playSilence)
+          .catch(() => {
+            clearTimeout(hardCapTimer);
+            setTimeout(finish, Math.min(durationMs, 80));
+          });
+      } else {
+        playSilence();
+      }
+    } catch {
+      clearTimeout(hardCapTimer);
+      setTimeout(finish, Math.min(durationMs, 80));
+    }
+  });
 }
 
 /**
@@ -140,31 +254,45 @@ export function notifyTtsFallbackIfNeeded(preferredLang?: string): void {
 
 /**
  * Tarayıcı seslerinin yüklenmesini dinler ve callback'i tetikler.
- * Sesler yüklenemezse 800ms sonra zaman aşımı ile callback'i çağırır.
+ * Sesler yüklenemezse timeoutMs sonra zaman aşımı ile callback'i çağırır.
  */
-export function onVoicesReady(callback: () => void): () => void {
+export function onVoicesReady(
+  callback: () => void,
+  timeoutMs: number = 800
+): () => void {
   if (typeof window === "undefined") return () => {};
 
-  if (voicesLoaded || (window.speechSynthesis && window.speechSynthesis.getVoices().length > 0)) {
+  if (
+    voicesLoaded ||
+    (window.speechSynthesis && window.speechSynthesis.getVoices().length > 0)
+  ) {
     callback();
     return () => {};
   }
 
-  voicesReadyListeners.push(callback);
-
-  const fallbackTimer = setTimeout(() => {
+  let called = false;
+  const once = () => {
+    if (called) return;
+    called = true;
+    clearTimeout(fallbackTimer);
+    voicesReadyListeners = voicesReadyListeners.filter((cb) => cb !== once);
     callback();
-  }, 800);
+  };
+
+  voicesReadyListeners.push(once);
+
+  const fallbackTimer = setTimeout(once, timeoutMs);
 
   return () => {
     clearTimeout(fallbackTimer);
-    voicesReadyListeners = voicesReadyListeners.filter((cb) => cb !== callback);
+    voicesReadyListeners = voicesReadyListeners.filter((cb) => cb !== once);
   };
 }
 
 /**
  * Seslerin tarayıcıda erkenden yüklenmesini sağlar (pre-load).
- * Bulunan Rusça sesini değişkende tutarak speak() anındaki gecikmeyi yok eder.
+ * Yerel (localService === true) Rusça sesleri bulut seslerinden önce tercih ederek
+ * ağ gecikmesini ve ilk hece kesilmesini önler.
  */
 export function initVoices(): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -176,10 +304,17 @@ export function initVoices(): void {
 
       voicesLoaded = true;
 
+      const ruVoices = voices.filter((v) => {
+        const l = (v.lang || "").toLowerCase();
+        return l === "ru-ru" || l === "ru_ru" || l.startsWith("ru");
+      });
+
+      // Öncelik: yerel (offline) ru-RU -> yerel herhangi bir ru -> uzak ru-RU -> ilk ru
       const voice =
-        voices.find((v) => v.lang === "ru-RU") ||
-        voices.find((v) => v.lang === "ru_RU") ||
-        voices.find((v) => v.lang.toLowerCase().startsWith("ru")) ||
+        ruVoices.find((v) => v.localService && v.lang.toLowerCase() === "ru-ru") ||
+        ruVoices.find((v) => v.localService) ||
+        ruVoices.find((v) => v.lang.toLowerCase() === "ru-ru") ||
+        ruVoices[0] ||
         null;
 
       if (voice) {
@@ -228,8 +363,8 @@ export function getRussianVoice(): SpeechSynthesisVoice | null {
 }
 
 /**
- * ResponsiveVoice getvoice.php servisi üzerinden Audio nesnesi ile doğrudan oynatma yapar.
- * JS kütüphanesine bağımlı kalmadan sesi doğrudan tarayıcı ses motoruyla çalar.
+ * ResponsiveVoice getvoice.php servisi üzerinden önbellekli Audio nesnesi ile oynatma yapar.
+ * Aynı kelime tekrar dinlendiğinde ağ beklemesi olmadan anında çalar.
  */
 export function playAudioFallback(
   text: string,
@@ -250,43 +385,90 @@ export function playAudioFallback(
     }
 
     const tl = lang.toLowerCase().startsWith("ru") ? "ru" : "en";
-    const url = `https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(text)}&tl=${tl}&key=${RESPONSIVE_VOICE_KEY}`;
+    const cacheKey = `${tl}:${text.trim()}`;
+    let audio = fallbackAudioCache.get(cacheKey);
 
-    const audio = new Audio(url);
-    currentFallbackAudio = audio;
+    if (!audio) {
+      const url = `https://code.responsivevoice.org/getvoice.php?t=${encodeURIComponent(text)}&tl=${tl}&key=${RESPONSIVE_VOICE_KEY}`;
+      audio = new Audio(url);
+      audio.preload = "auto";
+      if (fallbackAudioCache.size >= FALLBACK_CACHE_MAX) {
+        const oldestKey = fallbackAudioCache.keys().next().value;
+        if (oldestKey !== undefined) {
+          fallbackAudioCache.delete(oldestKey);
+        }
+      }
+      fallbackAudioCache.set(cacheKey, audio);
+    }
 
-    audio.onplay = () => {
+    const activeAudio = audio;
+    currentFallbackAudio = activeAudio;
+
+    // Kısa kelimelerde çok hızlı geçmemesi için hafifçe yavaşlat
+    activeAudio.playbackRate = text.trim().length <= 5 ? 0.9 : 1.0;
+
+    activeAudio.onplay = () => {
       if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) {
         try {
-          audio.pause();
-          audio.currentTime = 0;
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
         } catch {}
         return;
       }
+      lastAudioWarmAt = Date.now();
       opts.onStart?.();
     };
 
-    audio.onended = () => {
-      if (currentFallbackAudio === audio) {
+    activeAudio.onended = () => {
+      lastAudioWarmAt = Date.now();
+      if (currentFallbackAudio === activeAudio) {
         currentFallbackAudio = null;
       }
       if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
       opts.onEnd?.();
     };
 
-    audio.onerror = () => {
-      if (currentFallbackAudio === audio) {
+    activeAudio.onerror = () => {
+      fallbackAudioCache.delete(cacheKey);
+      if (currentFallbackAudio === activeAudio) {
         currentFallbackAudio = null;
       }
       if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
       opts.onError?.();
     };
 
-    audio.play().catch((err) => {
+    const startPlayback = () => {
       if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
-      console.error("[TTS] Audio fallback oynatma hatası:", err);
-      opts.onError?.();
-    });
+      try {
+        activeAudio.currentTime = 0;
+      } catch {}
+      activeAudio.play().catch((err) => {
+        if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
+        console.error("[TTS] Audio fallback oynatma hatası:", err);
+        opts.onError?.();
+      });
+    };
+
+    // Zaten tamponlanmışsa hemen çal; değilse ilk hecenin kesilmemesi için canplay bekle
+    if (activeAudio.readyState >= 3) {
+      startPlayback();
+    } else {
+      let played = false;
+      const triggerOnce = () => {
+        if (played) return;
+        played = true;
+        clearTimeout(readyTimeout);
+        activeAudio.removeEventListener("canplaythrough", triggerOnce);
+        activeAudio.removeEventListener("canplay", triggerOnce);
+        startPlayback();
+      };
+      const readyTimeout = setTimeout(triggerOnce, 1200);
+      activeAudio.addEventListener("canplaythrough", triggerOnce, { once: true });
+      activeAudio.addEventListener("canplay", triggerOnce, { once: true });
+      try {
+        activeAudio.load();
+      } catch {}
+    }
 
     return true;
   } catch (err) {
@@ -298,7 +480,8 @@ export function playAudioFallback(
 
 /**
  * ResponsiveVoice üzerinden metni seslendirir.
- * Başarılı başlatıldıysa true, kütüphane henüz hazır değilse veya hata oluşursa doğrudan Audio fallback'e geçer.
+ * Kütüphane henüz hazır değilse, hata verirse veya zaman aşımına uğrarsa
+ * önbellekli Audio fallback'e geçer.
  */
 export function speakWithResponsiveVoice(
   text: string,
@@ -311,7 +494,6 @@ export function speakWithResponsiveVoice(
 
   const rv = window.responsiveVoice;
   if (!rv || typeof rv.speak !== "function") {
-    // Kütüphane yüklenirken gecikme olursa anında doğrudan Audio fallback'i kullan
     return playAudioFallback(text, lang, opts, expectedSpeakId);
   }
 
@@ -323,12 +505,33 @@ export function speakWithResponsiveVoice(
 
   const isRu = lang.toLowerCase().includes("ru");
   const voiceName = isRu ? "Russian Female" : "UK English Female";
+  const rate = text.trim().length <= 5 ? 0.8 : 0.9;
   let rvStarted = false;
+
+  if (startWatchdog !== null) {
+    clearTimeout(startWatchdog);
+    startWatchdog = null;
+  }
+
+  // ResponsiveVoice hiç başlamazsa 2.5sn sonra önbellekli Audio fallback ile kurtar
+  startWatchdog = setTimeout(() => {
+    startWatchdog = null;
+    if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
+    if (rvStarted || (rv.isPlaying && rv.isPlaying())) return;
+    try {
+      rv.cancel();
+    } catch {}
+    playAudioFallback(text, lang, opts, expectedSpeakId);
+  }, 2500);
 
   try {
     rv.speak(text, voiceName, {
-      rate: 0.9,
+      rate,
       onstart: () => {
+        if (startWatchdog !== null) {
+          clearTimeout(startWatchdog);
+          startWatchdog = null;
+        }
         if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) {
           try {
             rv.cancel();
@@ -336,13 +539,23 @@ export function speakWithResponsiveVoice(
           return;
         }
         rvStarted = true;
+        lastAudioWarmAt = Date.now();
         opts.onStart?.();
       },
       onend: () => {
+        if (startWatchdog !== null) {
+          clearTimeout(startWatchdog);
+          startWatchdog = null;
+        }
+        lastAudioWarmAt = Date.now();
         if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
         opts.onEnd?.();
       },
       onerror: () => {
+        if (startWatchdog !== null) {
+          clearTimeout(startWatchdog);
+          startWatchdog = null;
+        }
         // İptal edildiyse veya konuşma zaten başladıysa ikinci sesi kesinlikle devreye sokma
         if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return;
         if (rvStarted) {
@@ -355,6 +568,10 @@ export function speakWithResponsiveVoice(
     });
     return true;
   } catch (err) {
+    if (startWatchdog !== null) {
+      clearTimeout(startWatchdog);
+      startWatchdog = null;
+    }
     if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) return false;
     console.error("[TTS] ResponsiveVoice hatası, Audio fallback deneniyor:", err);
     return playAudioFallback(text, lang, opts, expectedSpeakId);
@@ -366,17 +583,14 @@ export function speakWithResponsiveVoice(
  *
  * @param text - Okunacak metin
  * @param lang - BCP-47 dil kodu (varsayılan: "ru-RU")
- * @param options - Gecikme süresi (varsayılan: 325ms) veya callback seçenekleri
+ * @param options - İsteğe bağlı gecikme veya callback seçenekleri
  *
  * Çalışma Mantığı:
- *  1. Önceki konuşmaları (hem SpeechSynthesis hem ResponsiveVoice) hemen iptal eder.
- *  2. Kelimeyi söylemeden önce 325ms bekler (doğal duraklama sağlar ve ilk hece kesilmesini önler).
- *  3. Rusça bir metin isteniyorsa ve yerel cihazda Rusça ses paketi YOKSA:
- *     - Kullanıcıya ilk seferde toast bildirimi gösterir.
- *     - ResponsiveVoice ile seslendirir.
- *  4. Yerel Rusça ses paketi VARSA:
- *     - window.speechSynthesis ile seslendirir.
- *     - Eğer yerel oynatma esnasında hata (onerror) oluşursa, otomatik olarak ResponsiveVoice yedeğine geçer.
+ *  1. Aktif konuşma varsa temiz şekilde iptal eder (boşta iken gereksiz cancel() çağrısı yapmaz).
+ *  2. Web Audio API ile kısa bir sessiz lead-in (uyandırma) çalarak ses donanımını açar ve
+ *     özellikle "жить" gibi kısa kelimelerde ilk hecenin kesilmesini engeller.
+ *  3. Yerel (offline) Rusça ses varsa düşük gecikmeyle Web Speech API kullanır;
+ *     yoksa veya ses motoru takılırsa yedek ses sistemine geçer.
  */
 export function speak(
   text: string,
@@ -385,9 +599,11 @@ export function speak(
 ): void {
   if (!text) return;
 
+  const trimmedText = text.trim();
+  if (!trimmedText) return;
+
   const opts: SpeakOptions =
     typeof options === "number" ? { delayMs: options } : options || {};
-  const delayMs = opts.delayMs !== undefined ? opts.delayMs : 325;
 
   // Yeni konuşma oturumu başlat — iptal edilen eski konuşmaların fallback tetiklemesini önler
   const mySpeakId = ++currentSpeakId;
@@ -397,11 +613,11 @@ export function speak(
     initVoices();
   }
 
-  // Önceki konuşmaları ve bekleyen zamanlayıcıyı hemen iptal et
-  if (speakTimer) {
-    clearTimeout(speakTimer);
-    speakTimer = null;
-  }
+  // Önceki zamanlayıcıları ve watchdog'u temizle
+  clearTimers();
+  currentUtterance = null;
+
+  let cancelledNative = false;
 
   if (typeof window !== "undefined") {
     if ("speechSynthesis" in window) {
@@ -409,13 +625,22 @@ export function speak(
         if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         }
-        window.speechSynthesis.cancel();
+        // Yalnızca gerçekten konuşma/kuyruk varsa cancel() çağır (boşta cancel() Chrome'u geciktirir)
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          cancelledNative = true;
+        }
       } catch {}
     }
 
     if (window.responsiveVoice) {
       try {
-        window.responsiveVoice.cancel();
+        if (
+          typeof window.responsiveVoice.isPlaying !== "function" ||
+          window.responsiveVoice.isPlaying()
+        ) {
+          window.responsiveVoice.cancel();
+        }
       } catch {}
     }
 
@@ -428,6 +653,19 @@ export function speak(
     }
   }
 
+  // Kısa kelimelerde (<= 5 karakter) ve ses çıkışı uykudayken (> 3sn boşta)
+  // ilk hece yutulmasın diye uyarlanabilir kısa sessiz lead-in hesapla
+  const isShortWord = trimmedText.length <= 5;
+  const isAudioCold = Date.now() - lastAudioWarmAt > 3000;
+  const autoLeadInMs = isAudioCold
+    ? isShortWord
+      ? 180
+      : 140
+    : Math.max(cancelledNative ? 85 : 0, isShortWord ? 110 : 50);
+
+  const effectiveLeadInMs =
+    opts.delayMs !== undefined ? Math.max(opts.delayMs, autoLeadInMs) : autoLeadInMs;
+
   const doSpeak = () => {
     if (mySpeakId !== currentSpeakId) return;
 
@@ -436,23 +674,33 @@ export function speak(
     // Yerel Rusça ses paketi yoksa doğrudan ResponsiveVoice yedeğine git
     if (isRu && !hasRussianVoice()) {
       notifyTtsFallbackIfNeeded();
-      const started = speakWithResponsiveVoice(text, lang, opts, mySpeakId);
+      const started = speakWithResponsiveVoice(trimmedText, lang, opts, mySpeakId);
       if (started) return;
     }
 
     // Yerel Web Speech API ile oynatmayı dene
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
-        const utterance = new SpeechSynthesisUtterance(text);
+        const utterance = new SpeechSynthesisUtterance(trimmedText);
+        // Chrome GC bug'ına karşı aktif utterance referansını modül kapsamında tut
+        currentUtterance = utterance;
 
         if (russianVoice && isRu) {
           utterance.voice = russianVoice;
         } else {
           try {
             const voices = window.speechSynthesis.getVoices();
+            const langPrefix = lang.split("-")[0].toLowerCase();
+            const matchingVoices = voices.filter((v) =>
+              (v.lang || "").toLowerCase().startsWith(langPrefix)
+            );
             const match =
-              voices.find((v) => v.lang === lang) ||
-              voices.find((v) => v.lang.startsWith(lang.split("-")[0]));
+              matchingVoices.find(
+                (v) => v.localService && v.lang.toLowerCase() === lang.toLowerCase()
+              ) ||
+              matchingVoices.find((v) => v.localService) ||
+              matchingVoices.find((v) => v.lang.toLowerCase() === lang.toLowerCase()) ||
+              matchingVoices[0];
             if (match) {
               utterance.voice = match;
             }
@@ -462,22 +710,63 @@ export function speak(
         }
 
         utterance.lang = lang;
-        utterance.rate = 0.9;
+        utterance.rate = getSpeechRate(trimmedText);
 
         let utteranceStarted = false;
 
+        // Tarayıcı motoru yanıt vermezse (örn. uzak ses takılırsa) takılı kalmayı önle
+        startWatchdog = setTimeout(() => {
+          startWatchdog = null;
+          if (mySpeakId !== currentSpeakId) return;
+          if (utteranceStarted || window.speechSynthesis.speaking) return;
+
+          currentUtterance = null;
+          try {
+            window.speechSynthesis.cancel();
+          } catch {}
+          const fallbackStarted = speakWithResponsiveVoice(
+            trimmedText,
+            lang,
+            opts,
+            mySpeakId
+          );
+          if (!fallbackStarted) {
+            opts.onError?.();
+          }
+        }, 2200);
+
         utterance.onstart = () => {
+          if (startWatchdog !== null) {
+            clearTimeout(startWatchdog);
+            startWatchdog = null;
+          }
           if (mySpeakId !== currentSpeakId) return;
           utteranceStarted = true;
+          lastAudioWarmAt = Date.now();
           opts.onStart?.();
         };
 
         utterance.onend = () => {
+          if (startWatchdog !== null) {
+            clearTimeout(startWatchdog);
+            startWatchdog = null;
+          }
+          if (currentUtterance === utterance) {
+            currentUtterance = null;
+          }
+          lastAudioWarmAt = Date.now();
           if (mySpeakId !== currentSpeakId) return;
           opts.onEnd?.();
         };
 
         utterance.onerror = (event: SpeechSynthesisErrorEvent) => {
+          if (startWatchdog !== null) {
+            clearTimeout(startWatchdog);
+            startWatchdog = null;
+          }
+          if (currentUtterance === utterance) {
+            currentUtterance = null;
+          }
           // Başka bir konuşma bunu iptal ettiyse veya tarayıcı canceled/interrupted fırlattıysa
           // ya da ses zaten başladıysa ikinci (yedek) sesi kesinlikle çalma!
           if (
@@ -491,7 +780,12 @@ export function speak(
 
           // Yalnızca yerel TTS başlamadan gerçek hata verirse ResponsiveVoice yedeğine geç
           notifyTtsFallbackIfNeeded();
-          const fallbackStarted = speakWithResponsiveVoice(text, lang, opts, mySpeakId);
+          const fallbackStarted = speakWithResponsiveVoice(
+            trimmedText,
+            lang,
+            opts,
+            mySpeakId
+          );
           if (!fallbackStarted) {
             opts.onError?.();
           }
@@ -500,6 +794,7 @@ export function speak(
         window.speechSynthesis.speak(utterance);
         return;
       } catch (err) {
+        currentUtterance = null;
         console.error("[TTS] SpeechSynthesis hatası, yedek deneniyor:", err);
       }
     }
@@ -507,15 +802,37 @@ export function speak(
     // SpeechSynthesis bulunamadıysa veya fırlattıysa ResponsiveVoice yedeğini dene
     if (mySpeakId !== currentSpeakId) return;
     notifyTtsFallbackIfNeeded();
-    const fallbackOk = speakWithResponsiveVoice(text, lang, opts, mySpeakId);
+    const fallbackOk = speakWithResponsiveVoice(trimmedText, lang, opts, mySpeakId);
     if (!fallbackOk) {
       opts.onError?.();
     }
   };
 
-  if (delayMs > 0) {
-    speakTimer = setTimeout(doSpeak, delayMs);
+  const launchAfterVoices = () => {
+    if (mySpeakId !== currentSpeakId) return;
+    const needsVoiceWait =
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window &&
+      !voicesLoaded &&
+      window.speechSynthesis.getVoices().length === 0;
+
+    if (needsVoiceWait) {
+      onVoicesReady(() => {
+        if (mySpeakId !== currentSpeakId) return;
+        doSpeak();
+      }, 250);
+    } else {
+      doSpeak();
+    }
+  };
+
+  // Ses çıkışını sessiz tamponla uyandır, hemen ardından konuşmayı başlat
+  if (effectiveLeadInMs > 0) {
+    primeAudioOutput(effectiveLeadInMs).then(() => {
+      if (mySpeakId !== currentSpeakId) return;
+      launchAfterVoices();
+    });
   } else {
-    doSpeak();
+    launchAfterVoices();
   }
 }

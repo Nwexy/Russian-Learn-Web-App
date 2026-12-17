@@ -100,8 +100,107 @@ export function renderMcHint(
 }
 
 /**
+ * Ь/ь veya Ъ/ъ işareti unutulduğunda / karıştırıldığında:
+ * - Kullanıcının yazdığı kelimeyi turuncu renkte gösterir (fazla/yanlış işaret varsa üstü çizili vurgular).
+ * - Yanında doğru kelimeyi gösterir: doğru yazılan harfler yeşil, eksik/yanlış ь/ъ harfi turuncu vurgulu görünür.
+ *
+ * Örn: "работат" -> "работат" (turuncu) → "работат" (yeşil) + "ь" (turuncu vurgulu)
+ */
+export function renderSignDiff(
+  userAnswer: string,
+  correctWord: string
+): React.ReactNode {
+  const u = (userAnswer || "").trim();
+  const c = (correctWord || "").trim();
+  if (!c) return null;
+
+  const isSign = (ch: string) => /[ьъ]/i.test(ch);
+  const sameChar = (a: string, b: string) =>
+    a.toLowerCase().replace("ё", "е") === b.toLowerCase().replace("ё", "е");
+
+  const userChars: Array<{ ch: string; wrongSign: boolean }> = [];
+  const correctChars: Array<{ ch: string; missingOrWrongSign: boolean }> = [];
+
+  let i = 0;
+  let j = 0;
+  while (i < u.length || j < c.length) {
+    if (i < u.length && j < c.length && sameChar(u[i], c[j])) {
+      userChars.push({ ch: u[i], wrongSign: false });
+      correctChars.push({ ch: c[j], missingOrWrongSign: false });
+      i++;
+      j++;
+    } else if (i < u.length && j < c.length && isSign(u[i]) && isSign(c[j])) {
+      userChars.push({ ch: u[i], wrongSign: true });
+      correctChars.push({ ch: c[j], missingOrWrongSign: true });
+      i++;
+      j++;
+    } else if (j < c.length && isSign(c[j])) {
+      correctChars.push({ ch: c[j], missingOrWrongSign: true });
+      j++;
+    } else if (i < u.length && isSign(u[i])) {
+      userChars.push({ ch: u[i], wrongSign: true });
+      i++;
+    } else if (i < u.length && u[i] === " ") {
+      userChars.push({ ch: u[i], wrongSign: false });
+      i++;
+    } else if (j < c.length && c[j] === " ") {
+      correctChars.push({ ch: c[j], missingOrWrongSign: false });
+      j++;
+    } else {
+      if (i < u.length) {
+        userChars.push({ ch: u[i], wrongSign: false });
+        i++;
+      }
+      if (j < c.length) {
+        correctChars.push({ ch: c[j], missingOrWrongSign: false });
+        j++;
+      }
+    }
+  }
+
+  return (
+    <span className="inline-flex items-baseline flex-wrap gap-1.5">
+      {userChars.length > 0 && (
+        <span className="text-amber-500 dark:text-amber-400 font-semibold">
+          {userChars.map((item, idx) =>
+            item.wrongSign ? (
+              <span
+                key={`u-${idx}`}
+                className="underline decoration-2 underline-offset-2 bg-amber-500/20 rounded px-0.5 line-through"
+              >
+                {item.ch}
+              </span>
+            ) : (
+              <React.Fragment key={`u-${idx}`}>{item.ch}</React.Fragment>
+            )
+          )}
+        </span>
+      )}
+      <span className="text-muted-foreground font-normal">→</span>
+      <span className="font-bold">
+        {correctChars.map((item, idx) =>
+          item.missingOrWrongSign ? (
+            <span
+              key={`c-${idx}`}
+              className="text-amber-500 dark:text-amber-400 bg-amber-500/20 underline decoration-2 underline-offset-4 rounded px-0.5 font-extrabold"
+            >
+              {item.ch}
+            </span>
+          ) : (
+            <span key={`c-${idx}`} className="text-emerald-500 dark:text-emerald-400">
+              {item.ch}
+            </span>
+          )
+        )}
+      </span>
+    </span>
+  );
+}
+
+/**
  * Faz 12.1: Boşluk doldurma cümlesindeki (sentenceWithBlank) "___" alanını:
  * - Henüz cevap verilmemişse (isSubmitted === false): "___" olarak bırakır.
+ * - Cevap verilmişse ve DOĞRU (ь/ъ uyarılı) ise: turuncu yazılan kelime + ok + doğru kelimede eksik ь/ъ vurgusunu gösterir.
  * - Cevap verilmişse ve DOĞRU ise: doğru kelimeyi yeşil renkte (text-emerald-500 font-bold underline) gösterir.
  * - Cevap verilmişse ve YANLIŞ ise: kullanıcının yanlış cevabını kırmızı üstü çizili (text-rose-500 line-through),
  *   hemen ardından doğru kelimeyi yeşil renkte (text-emerald-500 font-bold underline) gösterir.
@@ -111,7 +210,8 @@ export function renderSentenceWithBlank(
   isSubmitted: boolean,
   isCorrect: boolean | null,
   correctWord: string,
-  userAnswer?: string
+  userAnswer?: string,
+  isSignWarning?: boolean
 ): React.ReactNode {
   if (!sentence) return null;
 
@@ -133,6 +233,17 @@ export function renderSentenceWithBlank(
         <span className="font-semibold underline underline-offset-4 decoration-muted-foreground/60">
           ___
         </span>
+        {after}
+      </>
+    );
+  }
+
+  // Submitted: Doğru cevap ama ь/ъ işareti eksik/farklı
+  if (isCorrect && isSignWarning) {
+    return (
+      <>
+        {before}
+        {renderSignDiff(userAnswer || "", correctWord)}
         {after}
       </>
     );

@@ -19,12 +19,12 @@ import { getUnitById, getUnitTitle } from "@/lib/content";
 import { getProgress } from "@/lib/progress";
 import { useLang } from "@/lib/lang-context";
 import { getMessages } from "@/lib/i18n";
-import { generateMixedPractice } from "@/lib/exercises";
+import { generateMixedPractice, compareRussianAnswer } from "@/lib/exercises";
 import type { MixedQuestion } from "@/lib/exercises";
 import { recordMistake, removeMistakeByKey } from "@/lib/mistakes";
 import { speak, isTTSSupported, initVoices } from "@/lib/tts";
 import { PronunciationText } from "@/components/pronunciation-text";
-import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint } from "@/lib/exercises-ui";
+import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderSignDiff } from "@/lib/exercises-ui";
 import { SpeakButton } from "@/components/SpeakButton";
 import type { Item } from "@/types";
 
@@ -61,6 +61,7 @@ export default function UnitPracticePage() {
   // Soru başına durum
   const [revealed, setRevealed] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [isSignWarning, setIsSignWarning] = useState(false);
   const [isSkipped, setIsSkipped] = useState(false);
   const [mcSelected, setMcSelected] = useState<number | null>(null);
   const [answer, setAnswer] = useState("");
@@ -135,6 +136,7 @@ export default function UnitPracticePage() {
     clearMatchTimer();
     setRevealed(false);
     setIsCorrect(null);
+    setIsSignWarning(false);
     setIsSkipped(false);
     setMcSelected(null);
     setAnswer("");
@@ -177,9 +179,11 @@ export default function UnitPracticePage() {
     itemId: string,
     questionData: Record<string, unknown>,
     userAnswer: string,
-    correctAnswer: string
+    correctAnswer: string,
+    signWarning: boolean = false
   ) => {
     setIsCorrect(correct);
+    setIsSignWarning(signWarning);
     setRevealed(true);
     if (correct) {
       setScore((s) => s + 1);
@@ -371,9 +375,28 @@ export default function UnitPracticePage() {
   const feedback = (item: Item | null, wrongText?: string, fullTranslation?: string) => (
     <div className="practice-feedback">
       <div>
-        <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
-          {isCorrect ? t.correct : wrongText ? `${wrongLabel} — ${t.showCorrect}: ${wrongText}` : wrongLabel}
+        <span
+          className={
+            isCorrect
+              ? isSignWarning
+                ? "feedback-warning"
+                : "feedback-correct"
+              : "feedback-wrong"
+          }
+        >
+          {isCorrect
+            ? isSignWarning
+              ? t.correctWithSignWarning
+              : t.correct
+            : wrongText
+              ? `${wrongLabel} — ${t.showCorrect}: ${wrongText}`
+              : wrongLabel}
         </span>
+        {isCorrect && isSignWarning && wrongText && (
+          <div className="mt-1 text-sm">
+            {renderSignDiff(answer, wrongText)}
+          </div>
+        )}
         {fullTranslation ? (
           <div className="feedback-sentence-translation">
             {renderHighlightedText(fullTranslation)}
@@ -479,14 +502,15 @@ export default function UnitPracticePage() {
     const fb = q.data;
     const handleCheck = async () => {
       if (revealed) return;
-      const correct = answer.trim().toLowerCase() === fb.correctWord.toLowerCase();
+      const { isCorrect: correct, isSignWarning: signWarning } = compareRussianAnswer(answer, fb.correctWord);
       await settle(
         correct,
         "fillBlank",
         fb.item.id,
         { sentenceWithBlank: fb.sentenceWithBlank, correctWord: fb.correctWord, hint: fb.hint, fullTranslation: fb.fullTranslation },
         answer.trim(),
-        fb.correctWord
+        fb.correctWord,
+        signWarning
       );
     };
 
@@ -501,7 +525,8 @@ export default function UnitPracticePage() {
                 revealed,
                 isCorrect,
                 fb.correctWord,
-                answer
+                answer,
+                isSignWarning
               )}
             </span>
             <SpeakButton
@@ -520,7 +545,7 @@ export default function UnitPracticePage() {
           <input
             ref={inputRef}
             type="text"
-            className="practice-input"
+            className={`practice-input${revealed && isSignWarning ? " practice-input-warning" : ""}`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleCheck(); }}
@@ -659,8 +684,8 @@ export default function UnitPracticePage() {
     const handlePlay = () => speak(ls.correctWord);
     const handleListenCheck = async () => {
       if (revealed) return;
-      const correct = answer.trim().toLowerCase() === ls.correctWord.toLowerCase();
-      await settle(correct, "listening", ls.item.id, { correctWord: ls.correctWord }, answer.trim(), ls.correctWord);
+      const { isCorrect: correct, isSignWarning: signWarning } = compareRussianAnswer(answer, ls.correctWord);
+      await settle(correct, "listening", ls.item.id, { correctWord: ls.correctWord }, answer.trim(), ls.correctWord, signWarning);
     };
 
     return (
@@ -682,7 +707,7 @@ export default function UnitPracticePage() {
           <input
             ref={inputRef}
             type="text"
-            className="practice-input"
+            className={`practice-input${revealed && isSignWarning ? " practice-input-warning" : ""}`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleListenCheck(); }}

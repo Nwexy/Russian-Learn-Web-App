@@ -10,13 +10,13 @@
  *  - label: Özel buton etiketi (opsiyonel)
  *
  * Tıklanınca lib/tts.ts speak(text, lang) fonksiyonunu çağırır.
- * Konuşma başlamadan önceki 325ms bekleme ve ses süresi boyunca buton üzerinde "..." gösterir.
+ * Ses çıkışını uyandırma ve okuma süresi boyunca buton üzerinde "..." gösterir.
  * Tarayıcı TTS desteklemiyorsa render edilmez.
  */
 
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { speak, isTTSSupported, initVoices, hasRussianVoice, notifyTtsFallbackIfNeeded } from "@/lib/tts";
 import { useLang } from "@/lib/lang-context";
 import { getMessages } from "@/lib/i18n";
@@ -44,13 +44,26 @@ export function SpeakButton({
   const t = getMessages(uiLang);
   const [supported, setSupported] = useState(false);
   const [isActive, setIsActive] = useState(false);
+  const fallbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setSupported(isTTSSupported());
     initVoices();
+    return () => {
+      if (fallbackTimeoutRef.current !== null) {
+        clearTimeout(fallbackTimeoutRef.current);
+      }
+    };
   }, []);
 
   if (!supported || !text) return null;
+
+  const clearFallbackTimer = () => {
+    if (fallbackTimeoutRef.current !== null) {
+      clearTimeout(fallbackTimeoutRef.current);
+      fallbackTimeoutRef.current = null;
+    }
+  };
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -60,20 +73,21 @@ export function SpeakButton({
       notifyTtsFallbackIfNeeded();
     }
 
+    clearFallbackTimer();
     setIsActive(true);
 
-    const fallbackTimeout = setTimeout(() => {
+    fallbackTimeoutRef.current = setTimeout(() => {
+      fallbackTimeoutRef.current = null;
       setIsActive(false);
     }, Math.max(3000, text.length * 300));
 
     speak(text, lang, {
-      delayMs: 325,
       onEnd: () => {
-        clearTimeout(fallbackTimeout);
+        clearFallbackTimer();
         setIsActive(false);
       },
       onError: () => {
-        clearTimeout(fallbackTimeout);
+        clearFallbackTimer();
         setIsActive(false);
       },
     });

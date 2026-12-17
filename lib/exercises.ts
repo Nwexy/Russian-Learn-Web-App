@@ -79,6 +79,48 @@ export interface WordBankQuestion {
   shuffledWords: string[];   // Hedef kelimeler + 3-4 çeldirici kelime, karıştırılmış
 }
 
+/** Rusça yazılı cevap karşılaştırma sonucu */
+export interface AnswerCheckResult {
+  isCorrect: boolean;
+  isSignWarning: boolean;
+}
+
+/**
+ * Rusça yazılı cevabı beklenen cevapla karşılaştırır.
+ * - Birebir eşleşirse (büyük/küçük harf, boşluk ve ё/е farkı hariç): doğru, uyarı yok.
+ * - Sadece Ь/ь veya Ъ/ъ işaretlerinin unutulması/karıştırılması nedeniyle fark varsa:
+ *   doğru kabul edilir ve isSignWarning = true döner.
+ * - Diğer tüm durumlarda yanlış döner.
+ */
+export function compareRussianAnswer(
+  userInput: string,
+  expected: string
+): AnswerCheckResult {
+  const normalizeBase = (s: string) =>
+    s.trim().toLowerCase().replace(/\s+/g, " ").replace(/ё/g, "е");
+
+  const uNorm = normalizeBase(userInput);
+  const eNorm = normalizeBase(expected);
+
+  if (!uNorm) {
+    return { isCorrect: false, isSignWarning: false };
+  }
+
+  if (uNorm === eNorm) {
+    return { isCorrect: true, isSignWarning: false };
+  }
+
+  const stripSigns = (s: string) => s.replace(/[ьъ]/g, "");
+  const expectedHasSign = /[ьъ]/i.test(eNorm);
+  const userHasSign = /[ьъ]/i.test(uNorm);
+
+  if ((expectedHasSign || userHasSign) && stripSigns(uNorm) === stripSigns(eNorm)) {
+    return { isCorrect: true, isSignWarning: true };
+  }
+
+  return { isCorrect: false, isSignWarning: false };
+}
+
 /* ========================================
    Fisher-Yates Shuffle & Adil Dağıtım
    ======================================== */

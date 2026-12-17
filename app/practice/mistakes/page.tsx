@@ -13,11 +13,11 @@ import { db } from "@/lib/db";
 import { useLang } from "@/lib/lang-context";
 import { getMessages } from "@/lib/i18n";
 import { getAllMistakes, removeMistake, recordMistake } from "@/lib/mistakes";
-import { getHighlightedTranslation } from "@/lib/exercises";
+import { getHighlightedTranslation, compareRussianAnswer } from "@/lib/exercises";
 import { getAllUnits, getUnitById, getUnitTitle } from "@/lib/content";
 import { speak, isTTSSupported, initVoices } from "@/lib/tts";
 import { PronunciationText } from "@/components/pronunciation-text";
-import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint } from "@/lib/exercises-ui";
+import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderSignDiff } from "@/lib/exercises-ui";
 import { SpeakButton } from "@/components/SpeakButton";
 import { WordBankDnd } from "@/components/WordBankDnd";
 import { Mic, Volume2, BookOpen, SkipForward } from "lucide-react";
@@ -57,6 +57,7 @@ export default function MistakesPage() {
   const [answer, setAnswer] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [isSignWarning, setIsSignWarning] = useState(false);
   const [isSkipped, setIsSkipped] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
 
@@ -84,6 +85,7 @@ export default function MistakesPage() {
     setAnswer("");
     setRevealed(false);
     setIsCorrect(null);
+    setIsSignWarning(false);
     setIsSkipped(false);
     setFeedbackMsg("");
     setMcSelected(null);
@@ -194,13 +196,25 @@ export default function MistakesPage() {
 
   /** Cevabı kontrol et */
   const checkAnswer = async (userAns: string, correctAns: string, mistake: Mistake) => {
-    const correct = userAns.trim().toLowerCase() === correctAns.trim().toLowerCase();
+    const isRussianTyping =
+      mistake.exerciseType === "fillBlank" ||
+      mistake.exerciseType === "listening" ||
+      /[а-яА-ЯёЁ]/.test(correctAns);
+
+    const { isCorrect: correct, isSignWarning: signWarning } = isRussianTyping
+      ? compareRussianAnswer(userAns, correctAns)
+      : {
+          isCorrect: userAns.trim().toLowerCase() === correctAns.trim().toLowerCase(),
+          isSignWarning: false,
+        };
+
     setIsCorrect(correct);
+    setIsSignWarning(signWarning);
     setRevealed(true);
 
     if (correct) {
       setScore((s) => s + 1);
-      setFeedbackMsg(t.mistakeFixed);
+      setFeedbackMsg(signWarning ? t.mistakeFixedWithSignWarning : t.mistakeFixed);
       if (mistake.id) {
         try {
           await removeMistake(mistake.id);
@@ -669,7 +683,8 @@ export default function MistakesPage() {
                 revealed,
                 isCorrect,
                 correctWord,
-                answer
+                answer,
+                isSignWarning
               )}
             </span>
             <SpeakButton
@@ -689,7 +704,7 @@ export default function MistakesPage() {
           <input
             ref={inputRef}
             type="text"
-            className="practice-input"
+            className={`practice-input${revealed && isSignWarning ? " practice-input-warning" : ""}`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleCheck(); }}
@@ -707,9 +722,22 @@ export default function MistakesPage() {
         {revealed && (
           <div className="practice-feedback">
             <div>
-              <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
+              <span
+                className={
+                  isCorrect
+                    ? isSignWarning
+                      ? "feedback-warning"
+                      : "feedback-correct"
+                    : "feedback-wrong"
+                }
+              >
                 {feedbackMsg}
               </span>
+              {isCorrect && isSignWarning && (
+                <div className="mt-1 text-sm">
+                  {renderSignDiff(answer, correctWord)}
+                </div>
+              )}
               {renderFeedbackMeaning(currentItem, correctWord, qd.hint as string)}
               {currentItem && shouldShowPronunciation(revealed) && (
                 <PronunciationText item={currentItem} className="pronunciation-inline" />
@@ -848,7 +876,7 @@ export default function MistakesPage() {
           <input
             ref={inputRef}
             type="text"
-            className="practice-input"
+            className={`practice-input${revealed && isSignWarning ? " practice-input-warning" : ""}`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleCheck(); }}
@@ -866,9 +894,22 @@ export default function MistakesPage() {
         {revealed && (
           <div className="practice-feedback">
             <div>
-              <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
+              <span
+                className={
+                  isCorrect
+                    ? isSignWarning
+                      ? "feedback-warning"
+                      : "feedback-correct"
+                    : "feedback-wrong"
+                }
+              >
                 {feedbackMsg}
               </span>
+              {isCorrect && isSignWarning && (
+                <div className="mt-1 text-sm">
+                  {renderSignDiff(answer, correctWord)}
+                </div>
+              )}
               {renderFeedbackMeaning(currentItem, correctWord)}
               {currentItem && shouldShowPronunciation(revealed) && (
                 <PronunciationText item={currentItem} className="pronunciation-inline" />
@@ -1107,7 +1148,7 @@ export default function MistakesPage() {
         <input
           ref={inputRef}
           type="text"
-          className="practice-input"
+          className={`practice-input${revealed && isSignWarning ? " practice-input-warning" : ""}`}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !revealed) checkAnswer(answer, mistake.correctAnswer, mistake); }}
@@ -1125,9 +1166,22 @@ export default function MistakesPage() {
       {revealed && (
         <div className="practice-feedback">
           <div>
-            <span className={isCorrect ? "feedback-correct" : "feedback-wrong"}>
+            <span
+              className={
+                isCorrect
+                  ? isSignWarning
+                    ? "feedback-warning"
+                    : "feedback-correct"
+                  : "feedback-wrong"
+              }
+            >
               {feedbackMsg}
             </span>
+            {isCorrect && isSignWarning && (
+              <div className="mt-1 text-sm">
+                {renderSignDiff(answer, mistake.correctAnswer)}
+              </div>
+            )}
             {renderFeedbackMeaning(currentItem)}
             {currentItem && shouldShowPronunciation(revealed) && (
               <PronunciationText item={currentItem} className="pronunciation-inline" />
