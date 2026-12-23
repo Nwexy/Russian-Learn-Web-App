@@ -4,6 +4,9 @@ Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
 ## 2026-12-23
+- Tailwind v4 dark: varyanti html.dark sinifina baglanarak masaustu (SidebarAds) ve mobil (MobileBottomAd) reklam cubuklarinin gunduz modunda sicak kirik beyaz tema ile tam uyumlu gorunmesi saglandi.
+- Gunduz (Light) modu saf beyaz/soguk mavi parlaklik yerine goz yormayan sicak kagit ve kirik beyaz tonlarina (#f4f1ea arka plan, #faf8f4 kartlar, #262522 yumusak komur metin) guncellendi.
+- Footer'daki Portfolyo butonu kaldirilarak yerine goz yormayan sade bir "Hakkinda / About" butonu eklendi; tiklandiginda Ayarlar sayfasindaki Hakkinda bolumune smooth sekilde kaydiriyor.
 - Gunduz (Light) modu saf beyaz/soguk mavi parlaklik yerine goz yormayan sicak kagit ve kirik beyaz tonlarina (#f4f1ea arka plan, #faf8f4 kartlar, #262522 yumusak komur metin) guncellendi.
 - Footer'daki Portfolyo butonu kaldirilarak yerine goz yormayan sade bir "Hakkinda / About" butonu eklendi; tiklandiginda Ayarlar sayfasindaki Hakkinda bolumune smooth sekilde kaydiriyor.
 - Ayarlar sayfasindaki contact-wrapper bolumunden WhatsApp mockup karti kaldirilarak yerine Telegram (@nwexys) mockup karti eklendi.
