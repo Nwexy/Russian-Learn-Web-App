@@ -22,15 +22,15 @@ export default function SettingsPage() {
   const { uiLang, translationLang, showPronunciation, setUiLang, setTranslationLang, setShowPronunciation } = useLang();
   const t = getMessages(uiLang);
   const [cleared, setCleared] = useState(false);
-  const [waInput, setWaInput] = useState("");
+  const [tgInput, setTgInput] = useState("");
   const [gmSubject, setGmSubject] = useState("");
   const [gmBody, setGmBody] = useState("");
 
-  const handleWaSend = () => {
-    const text = waInput.trim();
+  const handleTgSend = () => {
+    const text = tgInput.trim();
     const url = text
-      ? `https://wa.me/905303757760?text=${encodeURIComponent(text)}`
-      : `https://wa.me/905303757760`;
+      ? `https://t.me/nwexys?text=${encodeURIComponent(text)}`
+      : `https://t.me/nwexys`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -482,10 +482,10 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* WHATSAPP MOCKUP KARTI */}
-          <div className="wa-mockup">
-            <div className="wa-header">
-              <div className="wa-header-left">
+          {/* TELEGRAM MOCKUP KARTI */}
+          <div className="tg-mockup">
+            <div className="tg-header">
+              <div className="tg-header-left">
                 <svg
                   style={{ width: "16px", height: "16px" }}
                   viewBox="0 0 24 24"
@@ -500,41 +500,28 @@ export default function SettingsPage() {
                   <path d="M19 12H5" />
                 </svg>
                 <img src="/avatar.jpg" alt="Nwexy" />
-                <div className="wa-user-info">
+                <div className="tg-user-info">
                   <h4>Nwexy</h4>
-                  <span>{uiLang === "tr" ? "çevrimiçi" : "online"}</span>
+                  <span>
+                    @nwexys · {uiLang === "tr" ? "çevrimiçi" : "online"}
+                  </span>
                 </div>
               </div>
-              <div className="wa-header-right">
-                <svg
-                  style={{ width: "16px", height: "16px" }}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
-                  <rect x="2" y="6" width="14" height="12" rx="2" />
-                </svg>
+              <div className="tg-header-right">
                 <a
-                  href="tel:+905303757760"
-                  title="+90 530 375 77 60"
-                  aria-label={uiLang === "tr" ? "Ara" : "Call"}
+                  href="https://t.me/nwexys"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Telegram (@nwexys)"
+                  aria-label="Telegram"
                 >
                   <svg
-                    style={{ width: "16px", height: "16px" }}
+                    style={{ width: "17px", height: "17px" }}
                     viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                    fill="currentColor"
                     aria-hidden="true"
                   >
-                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
                   </svg>
                 </a>
                 <svg
@@ -549,26 +536,18 @@ export default function SettingsPage() {
                 </svg>
               </div>
             </div>
-            <div className="wa-body">
-              <div className="wa-message wa-msg-right">
+            <div className="tg-body">
+              <div className="tg-message tg-msg-right">
                 <p>
                   {uiLang === "tr" ? "Selam, nasılsın?" : "Hi, how are you?"}
                 </p>
-                <span className="wa-time">10:42</span>
-              </div>
-              <div className="wa-message wa-msg-left">
-                <p>
-                  {uiLang === "tr"
-                    ? "İyiyim, teşekkürler! Nasıl yardımcı olabilirim?"
-                    : "I'm fine, thanks! How can I help you?"}
-                </p>
-                <span className="wa-time">
-                  10:45{" "}
+                <span className="tg-time">
+                  10:42{" "}
                   <svg
                     style={{ width: "14px", height: "14px", display: "inline-block" }}
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#53bdeb"
+                    stroke="#64b5f6"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -579,10 +558,18 @@ export default function SettingsPage() {
                   </svg>
                 </span>
               </div>
+              <div className="tg-message tg-msg-left">
+                <p>
+                  {uiLang === "tr"
+                    ? "İyiyim, teşekkürler! Nasıl yardımcı olabilirim?"
+                    : "I'm fine, thanks! How can I help you?"}
+                </p>
+                <span className="tg-time">10:45</span>
+              </div>
             </div>
-            <div className="wa-footer">
+            <div className="tg-footer">
               <svg
-                style={{ width: "20px", height: "20px", flexShrink: 0 }}
+                style={{ width: "18px", height: "18px", flexShrink: 0 }}
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -591,28 +578,27 @@ export default function SettingsPage() {
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-                <line x1="9" x2="9.01" y1="9" y2="9" />
-                <line x1="15" x2="15.01" y1="9" y2="9" />
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
               </svg>
               <input
                 type="text"
-                id="waMessageInput"
-                className="wa-input"
-                placeholder={uiLang === "tr" ? "Mesaj..." : "Message..."}
-                value={waInput}
-                onChange={(e) => setWaInput(e.target.value)}
+                id="tgMessageInput"
+                className="tg-input"
+                placeholder={
+                  uiLang === "tr" ? "Mesaj yazın..." : "Write a message..."
+                }
+                value={tgInput}
+                onChange={(e) => setTgInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") handleWaSend();
+                  if (e.key === "Enter") handleTgSend();
                 }}
               />
               <button
-                id="waSendBtn"
+                id="tgSendBtn"
                 type="button"
-                className="wa-send-btn"
-                onClick={handleWaSend}
-                title={uiLang === "tr" ? "Gönder" : "Send"}
+                className="tg-send-btn"
+                onClick={handleTgSend}
+                title={uiLang === "tr" ? "Telegram ile Gönder" : "Send on Telegram"}
                 aria-label={uiLang === "tr" ? "Gönder" : "Send"}
               >
                 <svg

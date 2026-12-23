@@ -4,6 +4,7 @@ Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
 ## 2026-12-23
+- Ayarlar sayfasindaki contact-wrapper bolumunden WhatsApp mockup karti kaldirilarak yerine Telegram (@nwexys) mockup karti eklendi.
 - Fiil gramer tablolarindaki gecmis zaman "я (ben)" ve "ты (sen)" satirlarina hafif "(eril / dişil)" ve "(masculine / feminine)" cinsiyet etiketleri eklendi.
 - Unite Ders (Lesson) kartlarindaki tum cekimli kelimelere ayni "Gramer Tablosunu Ac / Open Grammar Table" paneli eklendi.
 - Yazma modlarinda (Practice, Mistakes ve Unite Practice — Fill in the Blank ve Listening) kelime dogru yazilip gramer cekimi/hali yanlis secildiginde (orn. "новый" yerine "новой") cevap yanlis kabul edilerek kirmizi-turuncu "Not Quite / Tam Degil" geri bildirimi gosterildi.
