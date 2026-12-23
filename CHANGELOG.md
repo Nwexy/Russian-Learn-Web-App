@@ -4,6 +4,7 @@ Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
 ## 2026-12-23
+- Footer'daki Portfolyo butonunun yanina goz yormayan sade bir "Hakkinda / About" butonu eklendi; tiklandiginda Ayarlar sayfasindaki Hakkinda bolumune smooth sekilde kaydiriyor.
 - Ayarlar sayfasindaki contact-wrapper bolumunden WhatsApp mockup karti kaldirilarak yerine Telegram (@nwexys) mockup karti eklendi.
 - Fiil gramer tablolarindaki gecmis zaman "я (ben)" ve "ты (sen)" satirlarina hafif "(eril / dişil)" ve "(masculine / feminine)" cinsiyet etiketleri eklendi.
 - Unite Ders (Lesson) kartlarindaki tum cekimli kelimelere ayni "Gramer Tablosunu Ac / Open Grammar Table" paneli eklendi.

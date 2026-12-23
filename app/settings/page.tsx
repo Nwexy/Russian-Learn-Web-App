@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Coffee, ExternalLink } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { useLang } from "@/lib/lang-context";
@@ -44,6 +44,32 @@ export default function SettingsPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isExporting, setIsExporting] = useState(false);
+
+  // /settings#about ile gelindiğinde Hakkında bölümüne yumuşak (smooth) kaydır
+  useEffect(() => {
+    const scrollToAbout = (resetTopFirst: boolean) => {
+      if (window.location.hash !== "#about") return;
+      const target = document.getElementById("about");
+      if (!target) return;
+      if (resetTopFirst) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+      const timer = setTimeout(() => {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+      return () => clearTimeout(timer);
+    };
+
+    const cleanup = scrollToAbout(true);
+    const onHashChange = () => {
+      scrollToAbout(false);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      cleanup?.();
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, []);
   const [isImporting, setIsImporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
@@ -313,7 +339,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Hakkında */}
-      <div className="settings-section">
+      <div className="settings-section" id="about" style={{ scrollMarginTop: "5rem" }}>
         <h2 className="settings-section-title">{t.about}</h2>
 
         {/* Sosyal Medya İkonları (Görsel 2 Stili — Standalone Vektör SVG) */}
