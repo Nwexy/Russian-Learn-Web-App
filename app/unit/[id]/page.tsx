@@ -18,6 +18,7 @@ import { db } from "@/lib/db";
 import { Lock } from "lucide-react";
 import { PronunciationText } from "@/components/pronunciation-text";
 import { SpeakButton } from "@/components/SpeakButton";
+import { WordGrammarTableButton } from "@/components/WordGrammarTableButton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -278,6 +279,7 @@ export default function UnitPage() {
                     )}
                   </div>
                 )}
+                <WordGrammarTableButton item={{ ...item, unitId: unit.id }} />
               </div>
             );
           })}

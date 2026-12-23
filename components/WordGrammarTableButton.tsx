@@ -26,8 +26,8 @@ import type { Item, Lang } from "@/types";
 export interface WordGrammarTableButtonProps {
   item: Pick<Item, "id" | "ru" | "tr" | "en" | "pronunciationEn" | "tags"> &
     Partial<Pick<Item, "type" | "unitId" | "numberValue">>;
-  userAnswer: string;
-  correctAnswer: string;
+  userAnswer?: string;
+  correctAnswer?: string;
 }
 
 const PRONOUN_HINTS: Record<string, { tr: string; en: string }> = {
@@ -121,13 +121,16 @@ export function WordGrammarTableButton({
     }
   };
 
+  const isMistakeContext = Boolean(correctAnswer);
+
   const renderVariant = (
     variant: FormVariant,
     rowKey: string,
     idx: number
   ) => {
-    const isCorrectForm = formMatches(variant.form, correctAnswer);
-    const isUserForm = !isCorrectForm && formMatches(variant.form, userAnswer);
+    const isCorrectForm = Boolean(correctAnswer) && formMatches(variant.form, correctAnswer!);
+    const isUserForm =
+      !isCorrectForm && Boolean(userAnswer) && formMatches(variant.form, userAnswer!);
     const prefix =
       paradigm.kind !== "verb" && rowKey === "prep" && idx === 0
         ? getPrepositionalPrefix(variant.form)
@@ -138,7 +141,11 @@ export function WordGrammarTableButton({
         ? t.grammarAnimate
         : variant.note === "inanimate"
           ? t.grammarInanimate
-          : null;
+          : variant.note === "masculine"
+            ? t.grammarMasculineNote
+            : variant.note === "feminine"
+              ? t.grammarFeminineNote
+              : null;
 
     return (
       <div key={`${variant.form}-${idx}`} className="leading-snug">
@@ -171,7 +178,10 @@ export function WordGrammarTableButton({
         <button
           type="button"
           className="grammar-table-trigger"
-          onClick={() => setOpen(true)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(true);
+          }}
         >
           <Table2 className="w-3.5 h-3.5 shrink-0" />
           <span>{t.openGrammarTable}</span>
@@ -200,23 +210,25 @@ export function WordGrammarTableButton({
               )}
             </div>
             <DialogDescription className="text-left">
-              {t.grammarTableDesc}
+              {isMistakeContext ? t.grammarTableDesc : t.grammarTableRefDesc}
             </DialogDescription>
           </DialogHeader>
 
-          {/* Kullanıcının cevabı vs Doğru cevap özeti */}
-          <div className="flex flex-wrap items-center gap-3 text-xs pt-1">
-            {userAnswer.trim() && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-600 dark:text-orange-400 font-medium">
-                <span>{t.grammarYourAnswer}:</span>
-                <strong className="font-bold">{userAnswer.trim()}</strong>
+          {/* Kullanıcının cevabı vs Doğru cevap özeti (yalnızca alıştırma hata geri bildiriminde) */}
+          {isMistakeContext && (
+            <div className="flex flex-wrap items-center gap-3 text-xs pt-1">
+              {userAnswer?.trim() && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-600 dark:text-orange-400 font-medium">
+                  <span>{t.grammarYourAnswer}:</span>
+                  <strong className="font-bold">{userAnswer.trim()}</strong>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-medium">
+                <span>{t.showCorrect}:</span>
+                <strong className="font-bold">{correctAnswer}</strong>
               </span>
-            )}
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span>{t.showCorrect}:</span>
-              <strong className="font-bold">{correctAnswer}</strong>
-            </span>
-          </div>
+            </div>
+          )}
 
           {/* Kelimeye özel çekim tablosu */}
           <div className="w-full overflow-x-auto -mx-1 px-1">
@@ -299,3 +311,4 @@ export function WordGrammarTableButton({
 }
 
 export default WordGrammarTableButton;
+

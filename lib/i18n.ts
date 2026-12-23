@@ -396,6 +396,9 @@ export interface Messages {
   grammarCasePrepHint: string;
   grammarAnimate: string;
   grammarInanimate: string;
+  grammarMasculineNote: string;
+  grammarFeminineNote: string;
+  grammarTableRefDesc: string;
   grammarYourAnswer: string;
 }
 
@@ -782,6 +785,9 @@ const messages: Record<Lang, Messages> = {
     grammarCasePrepHint: "Kimde? Neyde?",
     grammarAnimate: "canlı",
     grammarInanimate: "cansız",
+    grammarMasculineNote: "eril",
+    grammarFeminineNote: "dişil",
+    grammarTableRefDesc: "Bu kelimenin tüm gramer çekimleri.",
     grammarYourAnswer: "Senin cevabın",
   },
 
@@ -1166,6 +1172,9 @@ const messages: Record<Lang, Messages> = {
     grammarCasePrepHint: "About whom? Where?",
     grammarAnimate: "animate",
     grammarInanimate: "inanimate",
+    grammarMasculineNote: "masculine",
+    grammarFeminineNote: "feminine",
+    grammarTableRefDesc: "All grammatical forms of this word.",
     grammarYourAnswer: "Your answer",
   },
 };

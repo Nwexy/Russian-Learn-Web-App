@@ -28,7 +28,7 @@ export const CASE_KEYS: readonly CaseKey[] = [
   "prep",
 ] as const;
 
-export type FormNote = "animate" | "inanimate";
+export type FormNote = "animate" | "inanimate" | "masculine" | "feminine";
 
 export interface FormVariant {
   form: string;
@@ -844,8 +844,12 @@ function verbParadigm(lemma: string): Paradigm | null {
     if (!present) return null;
 
     let pastCell: FormCell;
-    if (pronoun === "я" || pronoun === "ты") pastCell = cell(past[0], past[1]);
-    else if (pronoun === "он") pastCell = cell(past[0]);
+    if (pronoun === "я" || pronoun === "ты") {
+      pastCell = [
+        { form: past[0], note: "masculine" },
+        { form: past[1], note: "feminine" },
+      ];
+    } else if (pronoun === "он") pastCell = cell(past[0]);
     else if (pronoun === "она") pastCell = cell(past[1]);
     else if (pronoun === "оно") pastCell = cell(past[2]);
     else pastCell = cell(past[3]);
