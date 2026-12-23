@@ -36,30 +36,67 @@
   --radius-xl: 24px;
 }
 
-/* --- Açık Mod --- */
+/* --- Açık Mod (Göz yormayan sıcak kağıt / kırık beyaz palet) --- */
 .light {
-  --bg-primary: #f8fafc;
-  --bg-secondary: #f1f5f9;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f8fafc;
-  --bg-glass: rgba(255, 255, 255, 0.8);
+  --bg-primary: #f4f1ea;
+  --bg-secondary: #ebe7de;
+  --bg-card: #faf8f4;
+  --bg-card-hover: #f2eee6;
+  --bg-glass: rgba(244, 241, 234, 0.88);
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-primary: #262522;
+  --text-secondary: #5c5952;
+  --text-muted: #8a857b;
 
-  --accent: #4f46e5;
-  --accent-hover: #6366f1;
-  --accent-glow: rgba(79, 70, 229, 0.15);
-  --accent-secondary: #d97706;
+  --accent: #4f52c8;
+  --accent-hover: #4346b5;
+  --accent-glow: rgba(79, 82, 200, 0.14);
+  --accent-secondary: #c97a16;
 
-  --border: rgba(15, 23, 42, 0.08);
-  --border-hover: rgba(15, 23, 42, 0.15);
+  --border: rgba(38, 37, 34, 0.1);
+  --border-hover: rgba(38, 37, 34, 0.22);
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.1);
-  --shadow-glow: 0 0 20px var(--accent-glow);
+  --shadow-sm: 0 1px 3px rgba(28, 25, 20, 0.05);
+  --shadow-md: 0 4px 14px rgba(28, 25, 20, 0.07);
+  --shadow-lg: 0 10px 36px rgba(28, 25, 20, 0.1);
+  --shadow-glow: 0 0 18px var(--accent-glow);
+}
+
+/* Açık modda okunabilirlik ve kontrast dengelemeleri */
+.light .feedback-correct {
+  color: #15803d;
+}
+
+.light .feedback-warning {
+  color: #b45309;
+}
+
+.light .feedback-not-quite {
+  color: #c2410c;
+}
+
+.light .feedback-wrong {
+  color: #dc2626;
+}
+
+.light .speak-btn {
+  background: var(--bg-secondary);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.light .speak-btn:hover {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+}
+
+.light .practice-multi-badge {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.light .wb-drop-zone {
+  background: rgba(38, 37, 34, 0.03);
 }
 
 /* --- Tailwind Theme Tokens --- */

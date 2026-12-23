@@ -4,6 +4,7 @@ Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
 ## 2026-12-23
+- Gunduz (Light) modu saf beyaz/soguk mavi parlaklik yerine goz yormayan sicak kagit ve kirik beyaz tonlarina (#f4f1ea arka plan, #faf8f4 kartlar, #262522 yumusak komur metin) guncellendi.
 - Footer'daki Portfolyo butonunun yanina goz yormayan sade bir "Hakkinda / About" butonu eklendi; tiklandiginda Ayarlar sayfasindaki Hakkinda bolumune smooth sekilde kaydiriyor.
 - Ayarlar sayfasindaki contact-wrapper bolumunden WhatsApp mockup karti kaldirilarak yerine Telegram (@nwexys) mockup karti eklendi.
 - Fiil gramer tablolarindaki gecmis zaman "я (ben)" ve "ты (sen)" satirlarina hafif "(eril / dişil)" ve "(masculine / feminine)" cinsiyet etiketleri eklendi.
