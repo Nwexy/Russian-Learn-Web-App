@@ -34,8 +34,7 @@ export function Footer() {
         <p className="footer-copyright">{t.footerTextExtra}</p>
         <div className="footer-links">
           <Link
-            href="/settings#about"
-            scroll={false}
+            href="/settings?scroll=about"
             onClick={handleAboutClick}
             className="footer-about-link"
             id="footer-about-link"

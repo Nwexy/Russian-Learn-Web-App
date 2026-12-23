@@ -45,29 +45,90 @@ export default function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isExporting, setIsExporting] = useState(false);
 
-  // /settings#about ile gelindiğinde Hakkında bölümüne yumuşak (smooth) kaydır
+  // /settings?scroll=about (veya #about) ile gelindiğinde sayfa en üstünden Hakkında bölümüne yumuşak (smooth) kaydır
   useEffect(() => {
-    const scrollToAbout = (resetTopFirst: boolean) => {
-      if (window.location.hash !== "#about") return;
-      const target = document.getElementById("about");
-      if (!target) return;
-      if (resetTopFirst) {
-        window.scrollTo({ top: 0, behavior: "auto" });
+    const params = new URLSearchParams(window.location.search);
+    const shouldScroll =
+      params.get("scroll") === "about" || window.location.hash === "#about";
+    if (!shouldScroll) return;
+
+    const target = document.getElementById("about");
+    if (!target) return;
+
+    const htmlEl = document.documentElement;
+    const prevScrollBehavior = htmlEl.style.scrollBehavior;
+
+    // 1. Önce sayfanın en üstüne anında konumlan (html scroll-behavior: smooth engelini aşarak)
+    htmlEl.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
+
+    // URL'yi temizle
+    if (params.get("scroll") === "about") {
+      window.history.replaceState(null, "", "/settings#about");
+    }
+
+    let rafId: number | null = null;
+    let cancelled = false;
+
+    const cancelAnimation = () => {
+      cancelled = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
-      const timer = setTimeout(() => {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
-      return () => clearTimeout(timer);
+      htmlEl.style.scrollBehavior = prevScrollBehavior;
     };
 
-    const cleanup = scrollToAbout(true);
-    const onHashChange = () => {
-      scrollToAbout(false);
-    };
-    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("wheel", cancelAnimation, { passive: true, once: true });
+    window.addEventListener("touchstart", cancelAnimation, { passive: true, once: true });
+
+    // 2. Kısa bir kare bekleyip yukarıdan aşağıya yumuşak (easeInOutCubic) kaydır
+    const startTimer = setTimeout(() => {
+      if (cancelled) return;
+      const targetTop = Math.max(
+        0,
+        target.getBoundingClientRect().top + window.scrollY - 80
+      );
+
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (prefersReduced || targetTop <= 0) {
+        window.scrollTo(0, targetTop);
+        htmlEl.style.scrollBehavior = prevScrollBehavior;
+        return;
+      }
+
+      const startY = window.scrollY;
+      const distance = targetTop - startY;
+      const duration = 800;
+      const startTime = performance.now();
+
+      const easeInOutCubic = (t: number) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      const step = (now: number) => {
+        if (cancelled) return;
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+        if (progress < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          rafId = null;
+          htmlEl.style.scrollBehavior = prevScrollBehavior;
+        }
+      };
+
+      rafId = requestAnimationFrame(step);
+    }, 180);
+
     return () => {
-      cleanup?.();
-      window.removeEventListener("hashchange", onHashChange);
+      clearTimeout(startTimer);
+      cancelAnimation();
+      window.removeEventListener("wheel", cancelAnimation);
+      window.removeEventListener("touchstart", cancelAnimation);
     };
   }, []);
   const [isImporting, setIsImporting] = useState(false);
