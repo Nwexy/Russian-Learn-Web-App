@@ -177,7 +177,7 @@ export function WordGrammarTableButton({
       <div className="block">
         <button
           type="button"
-          className="grammar-table-trigger"
+          className={isMistakeContext ? "grammar-table-trigger" : "grammar-table-trigger-subtle"}
           onClick={(e) => {
             e.stopPropagation();
             setOpen(true);
@@ -195,7 +195,13 @@ export function WordGrammarTableButton({
               <DialogTitle className="text-xl font-bold">
                 {item.ru}
               </DialogTitle>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              <span
+                className={
+                  isMistakeContext
+                    ? "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                    : "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-accent/10 text-accent border border-accent/25"
+                }
+              >
                 {kindLabel}
               </span>
               {meaning && (
