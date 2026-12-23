@@ -96,7 +96,7 @@ export interface Unit {
 }
 
 /** Alıştırma tipleri */
-export type ExerciseType = "multipleChoice" | "fillBlank" | "matching" | "listening" | "speaking" | "wordBank";
+export type ExerciseType = "multipleChoice" | "fillBlank" | "matching" | "listening" | "speaking" | "wordBank" | "dictation";
 
 /** Çoktan seçmeli soru varyantı (Faz 12.2) */
 export type MultipleChoiceVariant = "word" | "sentenceBlank";

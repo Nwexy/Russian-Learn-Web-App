@@ -28,6 +28,8 @@ export interface WordGrammarTableButtonProps {
     Partial<Pick<Item, "type" | "unitId" | "numberValue">>;
   userAnswer?: string;
   correctAnswer?: string;
+  /** Birden fazla yanlış kelimede düğmeyi ayırt etmek için opsiyonel ek etiket */
+  labelSuffix?: string;
 }
 
 const PRONOUN_HINTS: Record<string, { tr: string; en: string }> = {
@@ -55,6 +57,7 @@ export function WordGrammarTableButton({
   item,
   userAnswer,
   correctAnswer,
+  labelSuffix,
 }: WordGrammarTableButtonProps) {
   const { uiLang, translationLang, showPronunciation } = useLang();
   const t = getMessages(uiLang);
@@ -184,7 +187,9 @@ export function WordGrammarTableButton({
           }}
         >
           <Table2 className="w-3.5 h-3.5 shrink-0" />
-          <span>{t.openGrammarTable}</span>
+          <span>
+            {labelSuffix ? `${t.openGrammarTable} (${labelSuffix})` : t.openGrammarTable}
+          </span>
         </button>
       </div>
 

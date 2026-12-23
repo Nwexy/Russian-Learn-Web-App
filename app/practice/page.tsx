@@ -25,6 +25,7 @@ import {
   Unlock,
   RotateCcw,
   Mic,
+  Volume1,
   Volume2,
   Blocks,
   SlidersHorizontal,
@@ -57,8 +58,11 @@ import {
   generateListening,
   generateSpeaking,
   generateWordBank,
+  generateDictation,
   generateMixedPractice,
   compareRussianAnswer,
+  compareDictationAnswer,
+  countDictationWords,
 } from "@/lib/exercises";
 import type {
   MultipleChoiceQuestion,
@@ -67,6 +71,8 @@ import type {
   ListeningQuestion,
   SpeakingQuestion,
   WordBankQuestion,
+  DictationQuestion,
+  DictationCheckResult,
   MixedQuestion,
   AnswerWarningKind,
 } from "@/lib/exercises";
@@ -79,7 +85,7 @@ import {
 } from "@/lib/speech";
 import { recordMistake, removeMistakeByKey, getMistakeCount } from "@/lib/mistakes";
 import { PronunciationText } from "@/components/pronunciation-text";
-import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderAnswerWarningDiff } from "@/lib/exercises-ui";
+import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderAnswerWarningDiff, renderSignDiff } from "@/lib/exercises-ui";
 import { SpeakButton } from "@/components/SpeakButton";
 import { WordBankDnd } from "@/components/WordBankDnd";
 import { WordGrammarTableButton } from "@/components/WordGrammarTableButton";
@@ -231,7 +237,15 @@ export default function PracticePage() {
   const [wbRevealed, setWbRevealed] = useState(false);
   const [wbIsCorrect, setWbIsCorrect] = useState<boolean | null>(null);
 
+  // Dikte (Dictation) state (Tekil mod — Karışık Mod'a dahil değildir)
+  const [dictQuestions, setDictQuestions] = useState<DictationQuestion[]>([]);
+  const [dictIndex, setDictIndex] = useState(0);
+  const [dictAnswer, setDictAnswer] = useState("");
+  const [dictRevealed, setDictRevealed] = useState(false);
+  const [dictResult, setDictResult] = useState<DictationCheckResult | null>(null);
+
   const inputRef = useRef<HTMLInputElement>(null);
+  const dictTextareaRef = useRef<HTMLTextAreaElement>(null);
   const matchWrongTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const matchFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mixedMatchWrongTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -484,6 +498,19 @@ export default function PracticePage() {
           }
           break;
         }
+        case "dictation": {
+          const q = generateDictation(sessionPool, translationLang, qCount);
+          markUsed(q.map((x) => x.item.id));
+          setDictQuestions(q);
+          setDictIndex(0);
+          setDictAnswer("");
+          setDictRevealed(false);
+          setDictResult(null);
+          if (q.length > 0 && isTTSSupported()) {
+            speak(q[0].targetSentence);
+          }
+          break;
+        }
       }
     },
     [translationLang, ttsSupported, speechSupported, prepareMixedQuestion, selectedMixedModes, clearMatchTimers]
@@ -668,8 +695,17 @@ export default function PracticePage() {
   const startExercise = useCallback(() => {
     if (items.length === 0) return;
     if (exerciseType === "mixed" && selectedMixedModes.length < 2) return;
+    if (exerciseType === "dictation") {
+      if (!ttsSupported) return;
+      const hasDict = items.some((i) => {
+        if (!i.exampleRu || !i.exampleRu.trim()) return false;
+        const rawCount = i.exampleRu.trim().split(/\s+/).filter(Boolean).length;
+        return rawCount >= 3 && countDictationWords(i.exampleRu) >= 3;
+      });
+      if (!hasDict) return;
+    }
     initExerciseWith(items, exerciseType, questionCount);
-  }, [items, exerciseType, questionCount, selectedMixedModes, initExerciseWith]);
+  }, [items, exerciseType, questionCount, selectedMixedModes, ttsSupported, initExerciseWith]);
 
   /* ========================================
      KARIŞIK MOD (MIXED) HANDLERLARI
@@ -1401,6 +1437,100 @@ export default function PracticePage() {
     getMistakeCount().then(setMistakeCount).catch(() => { });
   };
 
+  /* ========================================
+     TEKİL DİKTE (DICTATION) HANDLERLARI
+     ======================================== */
+  const handleDictPlay = () => {
+    const q = dictQuestions[dictIndex];
+    if (q) speak(q.targetSentence);
+  };
+
+  const handleDictPlaySlow = () => {
+    const q = dictQuestions[dictIndex];
+    if (q) speak(q.targetSentence, "ru-RU", { rate: 0.7 });
+  };
+
+  const handleDictCheck = async () => {
+    if (dictRevealed || !dictAnswer.trim()) return;
+    const q = dictQuestions[dictIndex];
+    if (!q) return;
+
+    const result = compareDictationAnswer(dictAnswer, q.targetSentence, q.item);
+    setDictResult(result);
+    setDictRevealed(true);
+
+    if (result.isCorrect) {
+      setScore((s) => s + 1);
+      try {
+        await removeMistakeByKey("dictation", q.item.id);
+      } catch (err) {
+        console.error("removeMistakeByKey error:", err);
+      }
+    } else {
+      try {
+        await recordMistake({
+          exerciseType: "dictation",
+          itemId: q.item.id,
+          questionData: {
+            targetSentence: q.targetSentence,
+            translation: q.translation,
+            wordCount: q.wordCount,
+            item: q.item,
+          },
+          userAnswer: dictAnswer.trim(),
+          correctAnswer: q.targetSentence,
+        });
+      } catch (err) {
+        console.error("recordMistake error:", err);
+      }
+    }
+    getMistakeCount().then(setMistakeCount).catch(() => { });
+  };
+
+  const handleDictNext = () => {
+    setIsSkipped(false);
+    if (dictIndex + 1 >= dictQuestions.length) {
+      setPhase("result");
+    } else {
+      const nextIdx = dictIndex + 1;
+      setDictIndex(nextIdx);
+      setDictAnswer("");
+      setDictRevealed(false);
+      setDictResult(null);
+      if (isTTSSupported() && dictQuestions[nextIdx]) {
+        speak(dictQuestions[nextIdx].targetSentence);
+      }
+      setTimeout(() => dictTextareaRef.current?.focus(), 50);
+    }
+  };
+
+  const handleDictSkip = async () => {
+    if (dictRevealed) return;
+    const q = dictQuestions[dictIndex];
+    if (!q) return;
+    setIsSkipped(true);
+    setDictAnswer("");
+    setDictResult(compareDictationAnswer("", q.targetSentence, q.item));
+    setDictRevealed(true);
+    try {
+      await recordMistake({
+        exerciseType: "dictation",
+        itemId: q.item.id,
+        questionData: {
+          targetSentence: q.targetSentence,
+          translation: q.translation,
+          wordCount: q.wordCount,
+          item: q.item,
+        },
+        userAnswer: "",
+        correctAnswer: q.targetSentence,
+      });
+    } catch (err) {
+      console.error("recordMistake error:", err);
+    }
+    getMistakeCount().then(setMistakeCount).catch(() => { });
+  };
+
   /** Çoklu ünite tetikleyici buton metni */
   let triggerButtonText = "";
   if (isAllUnits) {
@@ -1621,7 +1751,9 @@ export default function PracticePage() {
                 ? listenQuestions.length
                 : exerciseType === "speaking"
                   ? speakingQuestions.length
-                  : wbQuestions.length;
+                  : exerciseType === "dictation"
+                    ? dictQuestions.length
+                    : wbQuestions.length;
     const pct = total > 0 ? Math.round((score / total) * 100) : 0;
 
     return (
@@ -1651,6 +1783,11 @@ export default function PracticePage() {
             >
               {t.tryAgain}
             </button>
+            {mistakeCount > 0 && (
+              <Link href="/practice/mistakes" className="practice-btn practice-btn-secondary">
+                {t.startMistakesReview} ({mistakeCount})
+              </Link>
+            )}
             <Link href="/" className="practice-btn practice-btn-secondary">
               {t.backToHome}
             </Link>
@@ -1670,7 +1807,13 @@ export default function PracticePage() {
       return hasRu && Boolean(trans && trans.trim().length > 0);
     });
 
-    const types: { key: ExerciseType; label: string; icon: React.ReactNode; desc: string }[] = [
+    const hasDictationItems = items.some((i) => {
+      if (!i.exampleRu || !i.exampleRu.trim()) return false;
+      const rawCount = i.exampleRu.trim().split(/\s+/).filter(Boolean).length;
+      return rawCount >= 3 && countDictationWords(i.exampleRu) >= 3;
+    });
+
+    const mixedEligibleTypes: { key: ExerciseType; label: string; icon: React.ReactNode; desc: string }[] = [
       { key: "multipleChoice", label: t.multipleChoice, icon: <Type className="w-6 h-6 text-foreground" />, desc: t.chooseAnswer },
       { key: "fillBlank", label: t.fillBlank, icon: <PenLine className="w-6 h-6 text-foreground" />, desc: t.typeYourAnswer },
       { key: "matching", label: t.matching, icon: <Link2 className="w-6 h-6 text-foreground" />, desc: t.matchPairs },
@@ -1679,7 +1822,18 @@ export default function PracticePage() {
       { key: "wordBank", label: t.sentenceBuilder, icon: <Blocks className="w-6 h-6 text-foreground" />, desc: t.tapWordsInOrder },
     ];
 
+    const types: { key: ExerciseType; label: string; icon: React.ReactNode; desc: string }[] = [
+      ...mixedEligibleTypes,
+      { key: "dictation", label: t.dictation, icon: <PenLine className="w-6 h-6 text-foreground" />, desc: t.dictationDesc },
+    ];
+
     const hasEnoughItems = items.length >= 2;
+    const isSelectedModeUnavailable =
+      (exerciseType === "mixed" && selectedMixedModes.length < 2) ||
+      (exerciseType === "listening" && !ttsSupported) ||
+      (exerciseType === "speaking" && !speechSupported) ||
+      (exerciseType === "wordBank" && !hasWordBankItems) ||
+      (exerciseType === "dictation" && (!ttsSupported || !hasDictationItems));
 
     return (
       <div className="page-container">
@@ -1790,13 +1944,14 @@ export default function PracticePage() {
                 )}
               </div>
 
-              {/* 6 Tekil Alıştırma Kartı */}
+              {/* 7 Tekil Alıştırma Kartı (Dikte dahil) */}
               {types.map((tp) => {
                 const isSelected = exerciseType === tp.key;
                 const isDisabled =
                   (tp.key === "listening" && !ttsSupported) ||
                   (tp.key === "speaking" && !speechSupported) ||
-                  (tp.key === "wordBank" && !hasWordBankItems);
+                  (tp.key === "wordBank" && !hasWordBankItems) ||
+                  (tp.key === "dictation" && (!ttsSupported || !hasDictationItems));
 
                 return (
                   <div
@@ -1827,7 +1982,11 @@ export default function PracticePage() {
                           ? t.micNotSupported
                           : tp.key === "wordBank"
                             ? t.noExampleSentences
-                            : t.ttsNotSupported}
+                            : tp.key === "dictation"
+                              ? !ttsSupported
+                                ? t.ttsNotSupported
+                                : t.noExampleSentences
+                              : t.ttsNotSupported}
                       </span>
                     )}
                   </div>
@@ -1839,12 +1998,12 @@ export default function PracticePage() {
             <div className="sticky bottom-6 z-40 w-full max-w-md mx-auto my-6 px-4 flex flex-col items-center gap-2 pointer-events-none">
               <button
                 type="button"
-                className={`pointer-events-auto w-full py-4 px-8 text-lg font-bold rounded-xl text-white transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${!hasEnoughItems || (exerciseType === "mixed" && selectedMixedModes.length < 2)
+                className={`pointer-events-auto w-full py-4 px-8 text-lg font-bold rounded-xl text-white transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${!hasEnoughItems || isSelectedModeUnavailable
                   ? "bg-muted text-muted-foreground opacity-60 cursor-not-allowed shadow-none"
                   : "bg-accent hover:opacity-95 shadow-lg shadow-accent/50 hover:shadow-xl hover:shadow-accent/60 active:scale-[0.99] animate-pulse"
                   }`}
                 onClick={startExercise}
-                disabled={!hasEnoughItems || (exerciseType === "mixed" && selectedMixedModes.length < 2)}
+                disabled={!hasEnoughItems || isSelectedModeUnavailable}
               >
                 <span>{t.start}</span>
               </button>
@@ -1855,7 +2014,7 @@ export default function PracticePage() {
               )}
             </div>
 
-            {/* Karışık Mod Seçimi Modal (Faz 11.7) */}
+            {/* Karışık Mod Seçimi Modal (Faz 11.7 — Dikte dahil edilmez) */}
             <Dialog open={isMixedModesDialogOpen} onOpenChange={setIsMixedModesDialogOpen}>
               <DialogContent className="sm:max-w-md">
                 <DialogHeader>
@@ -1864,7 +2023,7 @@ export default function PracticePage() {
                 </DialogHeader>
 
                 <div className="space-y-2.5 my-2">
-                  {types.map((tp) => {
+                  {mixedEligibleTypes.map((tp) => {
                     const isChecked = selectedMixedModes.includes(tp.key);
                     return (
                       <div
@@ -3376,6 +3535,206 @@ export default function PracticePage() {
               </div>
             </div>
             <button className="practice-btn practice-btn-primary" onClick={handleWbNext}>
+              {t.next}
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ========================================
+     RENDER — Tekil Dikte (Dictation)
+     ======================================== */
+  if (exerciseType === "dictation" && dictQuestions.length > 0) {
+    const q = dictQuestions[dictIndex];
+
+    return (
+      <div className="page-container">
+        {unitFilterSelector}
+        {renderProgressRow(
+          `${dictIndex + 1} / ${dictQuestions.length}`,
+          t.dictation,
+          !dictRevealed ? handleDictSkip : undefined
+        )}
+        <div className="review-progress-bar">
+          <div className="review-progress-fill" style={{ width: `${(dictIndex / dictQuestions.length) * 100}%` }} />
+        </div>
+
+        <div className="flashcard" style={{ paddingTop: "3.25rem" }}>
+          {renderQuestionUnitBadge(q.item.unitId)}
+          <div className="listen-btns flex-wrap">
+            <button type="button" className="listen-play-btn" onClick={handleDictPlay}>
+              <Volume2 className="w-6 h-6 shrink-0" />
+              <span>{t.play}</span>
+            </button>
+            <button
+              type="button"
+              className="listen-replay-btn inline-flex items-center gap-1.5"
+              onClick={handleDictPlaySlow}
+            >
+              <Volume1 className="w-4 h-4 shrink-0" />
+              <span>{t.playSlow}</span>
+            </button>
+          </div>
+          <p className="practice-instruction">
+            {t.dictationWordCount.replace("{count}", String(q.wordCount))}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 mb-4">
+          <textarea
+            ref={dictTextareaRef}
+            rows={3}
+            className={`practice-input w-full min-h-[5.5rem] sm:min-h-[6rem] resize-y leading-relaxed${
+              dictRevealed && dictResult?.warningKind === "sign"
+                ? " practice-input-warning"
+                : dictRevealed && dictResult?.isGrammarMistake
+                  ? " practice-input-not-quite"
+                  : ""
+            }`}
+            value={dictAnswer}
+            onChange={(e) => setDictAnswer(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !dictRevealed) {
+                e.preventDefault();
+                if (dictAnswer.trim()) handleDictCheck();
+              }
+            }}
+            placeholder={t.typeTheSentence}
+            disabled={dictRevealed}
+            autoFocus
+          />
+          {!dictRevealed && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                className="practice-btn practice-btn-primary w-full sm:w-auto min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={handleDictCheck}
+                disabled={!dictAnswer.trim()}
+              >
+                {t.check}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {dictRevealed && dictResult && (
+          <div className="practice-feedback items-start">
+            <div className="flex-1 min-w-0 space-y-1.5">
+              {/* 1. Tam Doğru */}
+              {dictResult.isCorrect && !dictResult.warningKind && (
+                <>
+                  <div className="feedback-correct">
+                    {t.correct} — {t.dictationCorrect}
+                  </div>
+                  <div className="text-base font-semibold text-emerald-600 dark:text-emerald-400">
+                    {q.targetSentence}
+                  </div>
+                </>
+              )}
+
+              {/* 2. ь/ъ Uyarılı Doğru */}
+              {dictResult.isCorrect && dictResult.warningKind === "sign" && (
+                <>
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="feedback-correct">{t.correct}</span>
+                    <span className="feedback-warning text-xs">
+                      ({t.correctWithSignWarning})
+                    </span>
+                  </div>
+                  <div className="text-sm sm:text-base">
+                    {renderSignDiff(
+                      dictResult.userWords.join(" "),
+                      dictResult.targetWords.join(" ")
+                    )}
+                  </div>
+                </>
+              )}
+
+              {/* 3. Not Quite (Yanlış Gramer Biçimi) */}
+              {!dictResult.isCorrect && dictResult.isGrammarMistake && (
+                <>
+                  <div className="feedback-not-quite">
+                    {t.notQuite} — {t.showCorrect}: {q.targetSentence}
+                  </div>
+                  <div className="space-y-0.5 text-sm">
+                    {dictResult.grammarPairs.map((gp) => (
+                      <div key={`${gp.index}-${gp.targetWord}`} className="text-orange-600 dark:text-orange-400 font-medium">
+                        — {gp.userWord} →{" "}
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                          {gp.targetWord}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {/* 4. Standart Yanlış veya Geçildi */}
+              {!dictResult.isCorrect && !dictResult.isGrammarMistake && (
+                <>
+                  <div className="feedback-wrong">
+                    {isSkipped ? `${t.skipped} (${t.wrong})` : t.wrong}
+                  </div>
+                  <div className="text-base leading-relaxed flex flex-wrap gap-x-1.5 gap-y-0.5">
+                    {dictResult.wordResults
+                      .filter((w) => w.status !== "extra")
+                      .map((w, idx) => (
+                        <span
+                          key={`${idx}-${w.word}`}
+                          className={
+                            w.status === "correct"
+                              ? "text-emerald-600 dark:text-emerald-400 font-semibold"
+                              : w.status === "sign"
+                                ? "text-amber-500 dark:text-amber-400 font-semibold"
+                                : "text-rose-600 dark:text-rose-400 font-bold"
+                          }
+                        >
+                          {w.word}
+                        </span>
+                      ))}
+                  </div>
+                  {!isSkipped && dictAnswer.trim() && (
+                    <div className="text-sm text-rose-500 dark:text-rose-400">
+                      {t.grammarYourAnswer}: {dictAnswer.trim()}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* Çeviri ve (cevaptan sonra) telaffuz */}
+              {q.translation && (
+                <div className="feedback-meaning">{q.translation}</div>
+              )}
+              {shouldShowPronunciation(dictRevealed) && (
+                <PronunciationText item={q.item} className="pronunciation-inline" />
+              )}
+
+              {/* Not Quite durumunda yanlış çekimli kelimeler için Gramer Tablosu butonları */}
+              {!dictResult.isCorrect &&
+                dictResult.isGrammarMistake &&
+                dictResult.grammarPairs.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {dictResult.grammarPairs.map((gp) => (
+                      <WordGrammarTableButton
+                        key={`dict-gt-${gp.index}-${gp.targetWord}`}
+                        item={gp.item}
+                        userAnswer={gp.userWord}
+                        correctAnswer={gp.targetWord}
+                        labelSuffix={
+                          dictResult.grammarPairs.length > 1 ? gp.targetWord : undefined
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+            </div>
+            <button
+              type="button"
+              className="practice-btn practice-btn-primary shrink-0"
+              onClick={handleDictNext}
+            >
               {t.next}
             </button>
           </div>

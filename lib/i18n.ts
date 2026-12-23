@@ -363,6 +363,14 @@ export interface Messages {
   correctWithConjugationWarning: string;
   mistakeFixedWithConjugationWarning: string;
 
+  // Faz 15.3 — Dikte (Dictation) Modu
+  dictation: string;
+  dictationDesc: string;
+  typeTheSentence: string;
+  dictationWordCount: string;
+  playSlow: string;
+  dictationCorrect: string;
+
   // Yazma — Doğru kelime / yanlış gramer biçimi ("Not Quite") ve kelime gramer tablosu
   notQuite: string;
   mistakeNotQuite: string;
@@ -752,6 +760,14 @@ const messages: Record<Lang, Messages> = {
     correctWithConjugationWarning: "Doğru (kişi zamirine göre fiil çekimine dikkat)",
     mistakeFixedWithConjugationWarning: "Doğru! Listeden düştü (fiil çekimine dikkat)",
 
+    // Faz 15.3 — Dikte (Dictation) Modu
+    dictation: "Dikte",
+    dictationDesc: "Cümleyi dinle ve yaz",
+    typeTheSentence: "Duyduğun cümleyi yaz",
+    dictationWordCount: "Bu cümlede {count} kelime var",
+    playSlow: "Yavaş Dinle",
+    dictationCorrect: "Doğru yazdın",
+
     // Yazma — Doğru kelime / yanlış gramer biçimi ("Not Quite") ve kelime gramer tablosu
     notQuite: "Tam Değil",
     mistakeNotQuite: "Tam Değil. Listede kaldı.",
@@ -1138,6 +1154,14 @@ const messages: Record<Lang, Messages> = {
     mistakeFixedWithSignWarning: "Correct! Removed from list (watch ь/ъ)",
     correctWithConjugationWarning: "Correct (watch verb conjugation for pronoun)",
     mistakeFixedWithConjugationWarning: "Correct! Removed from list (watch verb conjugation)",
+
+    // Faz 15.3 — Dictation Mode
+    dictation: "Dictation",
+    dictationDesc: "Listen to the sentence and type it",
+    typeTheSentence: "Type the sentence you hear",
+    dictationWordCount: "This sentence has {count} words",
+    playSlow: "Listen Slowly",
+    dictationCorrect: "You typed it correctly",
 
     // Typing — Right word, wrong grammar form ("Not Quite") & word grammar table
     notQuite: "Not Quite",

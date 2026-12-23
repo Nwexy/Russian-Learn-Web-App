@@ -66,6 +66,7 @@ if (typeof window !== "undefined") {
 
 export interface SpeakOptions {
   delayMs?: number;
+  rate?: number;
   onStart?: () => void;
   onEnd?: () => void;
   onError?: () => void;
@@ -404,8 +405,12 @@ export function playAudioFallback(
     const activeAudio = audio;
     currentFallbackAudio = activeAudio;
 
-    // Kısa kelimelerde çok hızlı geçmemesi için hafifçe yavaşlat
-    activeAudio.playbackRate = text.trim().length <= 5 ? 0.9 : 1.0;
+    // Kısa kelimelerde çok hızlı geçmemesi için hafifçe yavaşlat; özel rate verildiyse onu uygula
+    const defaultPlaybackRate = text.trim().length <= 5 ? 0.9 : 1.0;
+    activeAudio.playbackRate =
+      opts.rate !== undefined
+        ? Math.max(0.5, Math.min(2.0, opts.rate))
+        : defaultPlaybackRate;
 
     activeAudio.onplay = () => {
       if (expectedSpeakId !== undefined && expectedSpeakId !== currentSpeakId) {
@@ -505,7 +510,12 @@ export function speakWithResponsiveVoice(
 
   const isRu = lang.toLowerCase().includes("ru");
   const voiceName = isRu ? "Russian Female" : "UK English Female";
-  const rate = text.trim().length <= 5 ? 0.8 : 0.9;
+  const rate =
+    opts.rate !== undefined
+      ? Math.max(0.5, Math.min(1.5, opts.rate))
+      : text.trim().length <= 5
+        ? 0.8
+        : 0.9;
   let rvStarted = false;
 
   if (startWatchdog !== null) {
@@ -710,7 +720,10 @@ export function speak(
         }
 
         utterance.lang = lang;
-        utterance.rate = getSpeechRate(trimmedText);
+        utterance.rate =
+          opts.rate !== undefined
+            ? Math.max(0.5, Math.min(2.0, opts.rate))
+            : getSpeechRate(trimmedText);
 
         let utteranceStarted = false;
 

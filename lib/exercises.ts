@@ -17,7 +17,13 @@ import {
   getAcceptedBasePhraseForPronounExpression,
 } from "@/lib/verb-conjugation";
 import type { PersonalPronoun } from "@/lib/verb-conjugation";
-import { isWrongFormOfWord } from "@/lib/morphology";
+import {
+  isWrongFormOfWord,
+  getParadigm,
+  getParadigmForms,
+  formMatches,
+} from "@/lib/morphology";
+import { UNIT_MODULES } from "@/lib/units-registry";
 
 /* ========================================
    Soru tipleri
@@ -88,6 +94,52 @@ export interface WordBankQuestion {
   hint: string;              // Çeviri dilindeki ipucu (örn: "Bu yeşil çay.")
   targetWords: string[];     // Hedef kelimeler sırasıyla: ["Это", "зелёный", "чай."]
   shuffledWords: string[];   // Hedef kelimeler + 3-4 çeldirici kelime, karıştırılmış
+}
+
+/** Dikte (Dictation) sorusu (Faz 15.3) */
+export interface DictationQuestion {
+  item: Item;
+  targetSentence: string;
+  wordCount: number;
+  translation: string;
+  variant: "dictation";
+}
+
+/** Dikte kelime karşılaştırma durumu */
+export type DictationWordStatus =
+  | "correct"
+  | "sign"
+  | "wrongForm"
+  | "missing"
+  | "extra";
+
+/** Dikte cümlesindeki tek bir kelimenin sonucu (UI vurgulaması için) */
+export interface DictationWordResult {
+  word: string;
+  status: DictationWordStatus;
+}
+
+/** Dikte "Not Quite" modunda yanlış çekimli kelime çifti */
+export interface DictationGrammarPair {
+  index: number;
+  userWord: string;
+  targetWord: string;
+  item: Item;
+}
+
+/** Dikte uyarı / hata türü */
+export type DictationWarningKind = "sign" | "grammar" | "standard" | null;
+
+/** Dikte cevap karşılaştırma sonucu */
+export interface DictationCheckResult {
+  isCorrect: boolean;
+  isGrammarMistake: boolean;
+  warningKind: DictationWarningKind;
+  wrongWordIndexes: number[];
+  targetWords: string[];
+  userWords: string[];
+  grammarPairs: DictationGrammarPair[];
+  wordResults: DictationWordResult[];
 }
 
 /** Yazma cevap uyarı türü */
@@ -1212,4 +1264,541 @@ export function generateMixedPractice(
   }
 
   return shuffle(questions).slice(0, count);
+}
+
+/* ========================================
+   Dikte (Dictation) — Faz 15.3
+   ======================================== */
+
+/** Dikte karşılaştırmasında göz ardı edilen kapalı sınıf (edat/bağlaç/zamir) kelimeler */
+const DICTATION_CLOSED_CLASS = new Set<string>([
+  "я", "ты", "он", "она", "оно", "мы", "вы", "они",
+  "мой", "моя", "мое", "мои", "твой", "твоя", "твое", "твои",
+  "его", "ее", "наш", "наша", "наше", "наши", "ваш", "ваша", "ваше", "ваши", "их",
+  "это", "этот", "эта", "эти", "тот", "та", "то", "те",
+  "в", "во", "на", "с", "со", "к", "ко", "о", "об", "от", "до", "из", "у",
+  "за", "под", "над", "при", "для", "без", "по", "про", "через", "между",
+  "и", "а", "но", "или", "не", "ни", "ли", "бы", "же", "да", "нет",
+  "как", "что", "где", "кто", "когда", "почему", "куда", "откуда",
+  "очень", "тоже", "еще", "уже", "здесь", "там", "тут", "всегда", "никогда",
+]);
+
+/**
+ * Dikte cümlesini noktalama işaretlerinden arındırıp ekranda gösterilecek kelime dizisine böler.
+ * Tek başına duran uzun/kısa tireleri (— / – / -) eler, kelime içi tireleri (по-русски) korur.
+ */
+export function tokenizeDictationDisplay(sentence: string): string[] {
+  if (!sentence) return [];
+  return sentence
+    .replace(/[.,!?—–;:"'«»()[\]…]/g, " ")
+    .split(/\s+/)
+    .map((w) => w.replace(/^-+|-+$/g, "").trim())
+    .filter(Boolean);
+}
+
+/**
+ * Dikte cümlesindeki gerçek kelime sayısını döndürür.
+ */
+export function countDictationWords(sentence: string): number {
+  return tokenizeDictationDisplay(sentence).length;
+}
+
+/**
+ * Tek bir dikte kelimesini karşılaştırma için normalize eder:
+ * küçük harf, noktalama temizliği (. , ! ? — – - ; : " ' « » ( ) [ ]), ё → е.
+ */
+function normalizeDictationWord(word: string): string {
+  return word
+    .toLowerCase()
+    .replace(/[.,!?—–\-;:"'«»()[\]…]/g, "")
+    .replace(/ё/g, "е")
+    .trim();
+}
+
+function stripDictationSigns(word: string): string {
+  return word.replace(/[ьъ]/g, "");
+}
+
+function isSignOnlyWordDiff(userNorm: string, targetNorm: string): boolean {
+  if (!userNorm || !targetNorm || userNorm === targetNorm) return false;
+  const hasSign = /[ьъ]/.test(userNorm) || /[ьъ]/.test(targetNorm);
+  return hasSign && stripDictationSigns(userNorm) === stripDictationSigns(targetNorm);
+}
+
+/** Müfredattaki tüm çekimli kelime formları -> kaynak Item ters indeksi (tembel önbellek) */
+let dictationMorphologyIndex: Map<string, Item[]> | null = null;
+
+function getDictationMorphologyIndex(): Map<string, Item[]> {
+  if (dictationMorphologyIndex) return dictationMorphologyIndex;
+  const idx = new Map<string, Item[]>();
+
+  const add = (key: string, it: Item) => {
+    if (!key) return;
+    const list = idx.get(key);
+    if (list) {
+      if (!list.some((x) => x.id === it.id)) list.push(it);
+    } else {
+      idx.set(key, [it]);
+    }
+  };
+
+  for (const unit of UNIT_MODULES) {
+    for (const raw of unit.items) {
+      if (raw.type !== "word") continue;
+      const it: Item = {
+        id: raw.id,
+        unitId: unit.id,
+        type: raw.type,
+        ru: raw.ru,
+        tr: raw.tr,
+        en: raw.en,
+        exampleRu: raw.exampleRu,
+        exampleTr: raw.exampleTr,
+        exampleEn: raw.exampleEn,
+        pronunciationEn: raw.pronunciationEn,
+        numberValue: raw.numberValue,
+        hexCode: raw.hexCode,
+        tags: raw.tags,
+      };
+      const paradigm = getParadigm(it);
+      if (!paradigm) continue;
+
+      const seen = new Set<string>();
+      const register = (form: string) => {
+        const k = normalizeDictationWord(form);
+        if (k && !seen.has(k)) {
+          seen.add(k);
+          add(k, it);
+        }
+        const loose = stripDictationSigns(k);
+        if (loose && !seen.has(loose)) {
+          seen.add(loose);
+          add(loose, it);
+        }
+      };
+
+      register(it.ru);
+      for (const f of getParadigmForms(paradigm)) register(f);
+      if (isVerbItem(it)) {
+        for (const vf of getKnownVerbForms(it.ru)) register(vf);
+      }
+    }
+  }
+
+  dictationMorphologyIndex = idx;
+  return idx;
+}
+
+function itemHasWordForm(word: string, candidate: Item): boolean {
+  const paradigm = getParadigm(candidate);
+  if (!paradigm) return false;
+  const wNorm = normalizeDictationWord(word);
+  if (!wNorm) return false;
+  if (isVerbItem(candidate)) {
+    if (normalizeDictationWord(candidate.ru) === wNorm) return true;
+    if (getKnownVerbForms(candidate.ru).some((f) => formMatches(f, word))) return true;
+  }
+  return getParadigmForms(paradigm).some((f) => formMatches(f, word));
+}
+
+function isWrongFormForItem(
+  userWord: string,
+  targetWord: string,
+  candidate: Item
+): boolean {
+  if (!itemHasWordForm(targetWord, candidate)) return false;
+  if (isWrongFormOfWord(userWord, candidate)) return true;
+  if (isVerbItem(candidate)) {
+    const uNorm = normalizeDictationWord(userWord);
+    if (normalizeDictationWord(candidate.ru) === uNorm) return true;
+    if (getKnownVerbForms(candidate.ru).some((f) => formMatches(f, userWord))) return true;
+  }
+  return false;
+}
+
+const ADJ_ENDINGS = [
+  "ого", "его", "ому", "ему", "ыми", "ими",
+  "ый", "ий", "ой", "ая", "яя", "ое", "ее",
+  "ые", "ие", "ую", "юю", "ым", "им", "ей",
+  "ом", "ем", "ых", "их",
+];
+
+const NOUN_ENDINGS = [
+  "ами", "ями", "ов", "ев", "ей", "ам", "ям", "ах", "ях",
+  "ом", "ем", "ой", "ую", "юю", "ью",
+  "а", "я", "у", "ю", "е", "и", "ы", "о", "ь",
+];
+
+/**
+ * Kullanıcının yazdığı tek bir kelimenin, hedef kelimenin yanlış bir gramer biçimi
+ * (hâl, cinsiyet, çoğul veya fiil çekimi) olup olmadığını belirler.
+ * Eşleşirse o kelimenin WordGrammarTableButton için kullanılabilecek Item kaydını döndürür.
+ */
+function findWrongGrammarFormItem(
+  userWord: string,
+  targetWord: string,
+  primaryItem?: Item
+): Item | null {
+  const uNorm = normalizeDictationWord(userWord);
+  const tNorm = normalizeDictationWord(targetWord);
+  if (!uNorm || !tNorm || uNorm === tNorm) return null;
+  if (tNorm.length < 3 || uNorm.length < 2) return null;
+  if (DICTATION_CLOSED_CLASS.has(tNorm) || DICTATION_CLOSED_CLASS.has(uNorm)) {
+    return null;
+  }
+
+  // 1. Önce sorunun ana kelimesi (primaryItem) üzerinde kontrol et
+  if (primaryItem && isWrongFormForItem(userWord, targetWord, primaryItem)) {
+    return primaryItem;
+  }
+
+  // 2. Müfredattaki tüm ünite kelimelerinin çekim indeksinde ara
+  const morphIndex = getDictationMorphologyIndex();
+  const candidates = [
+    ...(morphIndex.get(tNorm) || []),
+    ...(morphIndex.get(stripDictationSigns(tNorm)) || []),
+  ];
+  const checkedIds = new Set<string>();
+  for (const cand of candidates) {
+    if (checkedIds.has(cand.id)) continue;
+    checkedIds.add(cand.id);
+    if (isWrongFormForItem(userWord, targetWord, cand)) {
+      return cand;
+    }
+  }
+
+  // 3. Müfredat dışı cümle içi çekimli kelimeler için sentetik kök kontrolü
+  const makeSynthetic = (lemma: string, tags?: string[]): Item => ({
+    id: `dict-syn-${lemma}`,
+    unitId: primaryItem?.unitId || "",
+    type: "word",
+    ru: lemma,
+    tags,
+  });
+
+  // 3a. Hedef kelimenin kendisi zaten yalın/mastar formdaysa
+  const directSyn = makeSynthetic(tNorm);
+  if (isWrongFormForItem(userWord, targetWord, directSyn)) {
+    return directSyn;
+  }
+
+  // 3b. Sıfat çekimi kök çıkarımı (örn. интересную <-> интересной -> интересный)
+  for (const ending of ADJ_ENDINGS) {
+    if (tNorm.endsWith(ending) && tNorm.length - ending.length >= 3) {
+      const stem = tNorm.slice(0, -ending.length);
+      if (!uNorm.startsWith(stem)) continue;
+      for (const nomEnd of ["ый", "ий", "ой"]) {
+        const syn = makeSynthetic(stem + nomEnd, ["adjective"]);
+        if (isWrongFormForItem(userWord, targetWord, syn)) {
+          return syn;
+        }
+      }
+    }
+  }
+
+  // 3c. İsim çekimi kök çıkarımı (örn. книгу <-> книге -> книга)
+  const triedNounLemmas = new Set<string>();
+  for (const ending of NOUN_ENDINGS) {
+    if (tNorm.endsWith(ending) && tNorm.length - ending.length >= 3) {
+      const stem = tNorm.slice(0, -ending.length);
+      if (!uNorm.startsWith(stem)) continue;
+      for (const nomEnd of ["", "а", "я", "о", "е", "ь"]) {
+        const lemma = stem + nomEnd;
+        if (lemma.length < 3 || triedNounLemmas.has(lemma)) continue;
+        triedNounLemmas.add(lemma);
+        const syn = makeSynthetic(lemma);
+        if (isWrongFormForItem(userWord, targetWord, syn)) {
+          return syn;
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Dikte (Dictation) soruları üretir.
+ * Yalnızca exampleRu alanı dolu VE en az 3 kelime içeren öğeleri havuza alır,
+ * selectBalancedItems ile dengeli seçer ve Fisher-Yates ile karıştırır.
+ *
+ * @param items - Kelime öğeleri
+ * @param lang  - Çeviri dili (translationLang)
+ * @param count - Soru sayısı (varsayılan 10)
+ */
+export function generateDictation(
+  items: Item[],
+  lang: Lang = "tr",
+  count: number = 10
+): DictationQuestion[] {
+  const eligible = deduplicateItems(items).filter((item) => {
+    if (!item.exampleRu || !item.exampleRu.trim()) return false;
+    const rawCount = item.exampleRu.trim().split(/\s+/).filter(Boolean).length;
+    const cleanCount = countDictationWords(item.exampleRu);
+    return rawCount >= 3 && cleanCount >= 3;
+  });
+
+  if (eligible.length === 0) return [];
+
+  const questionCount = Math.min(count, eligible.length);
+  const selected = shuffle(selectBalancedItems(eligible, questionCount));
+
+  return selected.map((item) => {
+    const targetSentence = item.exampleRu!.trim();
+    return {
+      item,
+      targetSentence,
+      wordCount: countDictationWords(targetSentence),
+      translation: getExampleText(item, lang),
+      variant: "dictation" as const,
+    };
+  });
+}
+
+/**
+ * Kullanıcının dikte cevabını hedef cümleyle karşılaştırır:
+ *  1. Normalize (küçük harf, trim, çoklu boşluk, noktalama temizliği, ё → е)
+ *  2. Kelime dizisine böl
+ *  3. Sıraya duyarlı tam eşleşme -> isCorrect: true, warningKind: null
+ *  4. ь/ъ toleransı -> isCorrect: true, warningKind: "sign"
+ *  5. "Not Quite" (yanlış gramer biçimi / fiil çekimi) -> isCorrect: false, isGrammarMistake: true, warningKind: "grammar"
+ *  6. Standart yanlış (eksik/fazla kelime, yanlış sıra, farklı kelime) -> isCorrect: false, warningKind: "standard"
+ */
+export function compareDictationAnswer(
+  userInput: string,
+  targetSentence: string,
+  item?: Item
+): DictationCheckResult {
+  const targetDisplayWords = tokenizeDictationDisplay(targetSentence);
+  const targetNormWords = targetDisplayWords.map(normalizeDictationWord);
+  const userDisplayWords = tokenizeDictationDisplay(userInput || "");
+  const userNormWords = userDisplayWords.map(normalizeDictationWord);
+
+  // Boş cevap -> tüm hedef kelimeler eksik
+  if (userNormWords.length === 0) {
+    return {
+      isCorrect: false,
+      isGrammarMistake: false,
+      warningKind: "standard",
+      wrongWordIndexes: targetDisplayWords.map((_, i) => i),
+      targetWords: targetDisplayWords,
+      userWords: [],
+      grammarPairs: [],
+      wordResults: targetDisplayWords.map((word) => ({ word, status: "missing" })),
+    };
+  }
+
+  // Tireli kelime ("по-русски") boşlukla yazıldıysa ("по русски") tam eşleşme olarak kabul et
+  const hasHyphenInTarget = targetDisplayWords.some((w) => w.includes("-"));
+  if (hasHyphenInTarget && userNormWords.length !== targetNormWords.length) {
+    const splitHyphenNorm = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[.,!?—–\-;:"'«»()[\]…]/g, " ")
+        .replace(/ё/g, "е")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+    const tSplit = splitHyphenNorm(targetSentence);
+    const uSplit = splitHyphenNorm(userInput);
+    if (tSplit.length === uSplit.length && tSplit.every((w, i) => w === uSplit[i])) {
+      return {
+        isCorrect: true,
+        isGrammarMistake: false,
+        warningKind: null,
+        wrongWordIndexes: [],
+        targetWords: targetDisplayWords,
+        userWords: userDisplayWords,
+        grammarPairs: [],
+        wordResults: targetDisplayWords.map((word) => ({ word, status: "correct" })),
+      };
+    }
+  }
+
+  // Adım 3 — Tam eşleşme (sıraya duyarlı)
+  if (
+    userNormWords.length === targetNormWords.length &&
+    userNormWords.every((w, i) => w === targetNormWords[i])
+  ) {
+    return {
+      isCorrect: true,
+      isGrammarMistake: false,
+      warningKind: null,
+      wrongWordIndexes: [],
+      targetWords: targetDisplayWords,
+      userWords: userDisplayWords,
+      grammarPairs: [],
+      wordResults: targetDisplayWords.map((word) => ({ word, status: "correct" })),
+    };
+  }
+
+  // Adım 4 — ь/ъ toleransı (kelime sayısı aynı ve farklar yalnızca ь/ъ işaretlerinden)
+  if (userNormWords.length === targetNormWords.length) {
+    let allExactOrSign = true;
+    let hasSignDiff = false;
+    const signWordResults: DictationWordResult[] = [];
+
+    for (let i = 0; i < targetNormWords.length; i++) {
+      if (userNormWords[i] === targetNormWords[i]) {
+        signWordResults.push({ word: targetDisplayWords[i], status: "correct" });
+      } else if (isSignOnlyWordDiff(userNormWords[i], targetNormWords[i])) {
+        hasSignDiff = true;
+        signWordResults.push({ word: targetDisplayWords[i], status: "sign" });
+      } else {
+        allExactOrSign = false;
+        break;
+      }
+    }
+
+    if (allExactOrSign && hasSignDiff) {
+      return {
+        isCorrect: true,
+        isGrammarMistake: false,
+        warningKind: "sign",
+        wrongWordIndexes: [],
+        targetWords: targetDisplayWords,
+        userWords: userDisplayWords,
+        grammarPairs: [],
+        wordResults: signWordResults,
+      };
+    }
+  }
+
+  // Adım 5 — "Not Quite" (kelime sayısı aynı ve farklı kelimelerin TAMAMI yanlış gramer biçimi)
+  if (userNormWords.length === targetNormWords.length) {
+    let allValidOrGrammar = true;
+    const wrongWordIndexes: number[] = [];
+    const grammarPairs: DictationGrammarPair[] = [];
+    const grammarWordResults: DictationWordResult[] = [];
+
+    for (let i = 0; i < targetNormWords.length; i++) {
+      if (userNormWords[i] === targetNormWords[i]) {
+        grammarWordResults.push({ word: targetDisplayWords[i], status: "correct" });
+      } else if (isSignOnlyWordDiff(userNormWords[i], targetNormWords[i])) {
+        grammarWordResults.push({ word: targetDisplayWords[i], status: "sign" });
+      } else {
+        const matchedItem = findWrongGrammarFormItem(
+          userDisplayWords[i],
+          targetDisplayWords[i],
+          item
+        );
+        if (matchedItem) {
+          wrongWordIndexes.push(i);
+          grammarPairs.push({
+            index: i,
+            userWord: userDisplayWords[i],
+            targetWord: targetDisplayWords[i],
+            item: matchedItem,
+          });
+          grammarWordResults.push({ word: targetDisplayWords[i], status: "wrongForm" });
+        } else {
+          allValidOrGrammar = false;
+          break;
+        }
+      }
+    }
+
+    if (allValidOrGrammar && grammarPairs.length > 0) {
+      return {
+        isCorrect: false,
+        isGrammarMistake: true,
+        warningKind: "grammar",
+        wrongWordIndexes,
+        targetWords: targetDisplayWords,
+        userWords: userDisplayWords,
+        grammarPairs,
+        wordResults: grammarWordResults,
+      };
+    }
+  }
+
+  // Adım 6 — Standart yanlış: LCS hizalaması ile sıraya duyarlı kelime sonuçları üret
+  const m = targetNormWords.length;
+  const n = userNormWords.length;
+  const wordsMatchForLcs = (ti: number, ui: number) =>
+    targetNormWords[ti] === userNormWords[ui] ||
+    isSignOnlyWordDiff(userNormWords[ui], targetNormWords[ti]);
+
+  const dp: number[][] = Array.from({ length: m + 1 }, () =>
+    new Array<number>(n + 1).fill(0)
+  );
+  for (let i = m - 1; i >= 0; i--) {
+    for (let j = n - 1; j >= 0; j--) {
+      if (wordsMatchForLcs(i, j)) {
+        dp[i][j] = 1 + dp[i + 1][j + 1];
+      } else {
+        dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+  }
+
+  const matchedPairs: Array<{ ti: number; ui: number }> = [];
+  let ti = 0;
+  let ui = 0;
+  while (ti < m && ui < n) {
+    if (wordsMatchForLcs(ti, ui)) {
+      matchedPairs.push({ ti, ui });
+      ti++;
+      ui++;
+    } else if (dp[ti + 1][ui] >= dp[ti][ui + 1]) {
+      ti++;
+    } else {
+      ui++;
+    }
+  }
+
+  const wordResults: DictationWordResult[] = [];
+  const wrongWordIndexes: number[] = [];
+  let prevT = 0;
+  let prevU = 0;
+
+  const processGap = (endT: number, endU: number) => {
+    const tLen = endT - prevT;
+    const uLen = endU - prevU;
+    const pairedLen = Math.min(tLen, uLen);
+
+    for (let k = 0; k < pairedLen; k++) {
+      const tIdx = prevT + k;
+      const uIdx = prevU + k;
+      wrongWordIndexes.push(tIdx);
+      const isGrammar = Boolean(
+        findWrongGrammarFormItem(userDisplayWords[uIdx], targetDisplayWords[tIdx], item)
+      );
+      wordResults.push({
+        word: targetDisplayWords[tIdx],
+        status: isGrammar ? "wrongForm" : "missing",
+      });
+    }
+    for (let k = pairedLen; k < tLen; k++) {
+      const tIdx = prevT + k;
+      wrongWordIndexes.push(tIdx);
+      wordResults.push({ word: targetDisplayWords[tIdx], status: "missing" });
+    }
+    for (let k = pairedLen; k < uLen; k++) {
+      wordResults.push({ word: userDisplayWords[prevU + k], status: "extra" });
+    }
+  };
+
+  for (const pair of matchedPairs) {
+    processGap(pair.ti, pair.ui);
+    const exact = targetNormWords[pair.ti] === userNormWords[pair.ui];
+    wordResults.push({
+      word: targetDisplayWords[pair.ti],
+      status: exact ? "correct" : "sign",
+    });
+    prevT = pair.ti + 1;
+    prevU = pair.ui + 1;
+  }
+  processGap(m, n);
+
+  return {
+    isCorrect: false,
+    isGrammarMistake: false,
+    warningKind: "standard",
+    wrongWordIndexes,
+    targetWords: targetDisplayWords,
+    userWords: userDisplayWords,
+    grammarPairs: [],
+    wordResults,
+  };
 }
