@@ -26,6 +26,7 @@ import { speak, isTTSSupported, initVoices } from "@/lib/tts";
 import { PronunciationText } from "@/components/pronunciation-text";
 import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderAnswerWarningDiff } from "@/lib/exercises-ui";
 import { SpeakButton } from "@/components/SpeakButton";
+import { WordGrammarTableButton } from "@/components/WordGrammarTableButton";
 import type { Item } from "@/types";
 
 /** Oturumdaki soru sayısı */
@@ -62,6 +63,7 @@ export default function UnitPracticePage() {
   const [revealed, setRevealed] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [warningKind, setWarningKind] = useState<AnswerWarningKind | null>(null);
+  const [isGrammarMistake, setIsGrammarMistake] = useState(false);
   const [isSkipped, setIsSkipped] = useState(false);
   const [mcSelected, setMcSelected] = useState<number | null>(null);
   const [answer, setAnswer] = useState("");
@@ -137,6 +139,7 @@ export default function UnitPracticePage() {
     setRevealed(false);
     setIsCorrect(null);
     setWarningKind(null);
+    setIsGrammarMistake(false);
     setIsSkipped(false);
     setMcSelected(null);
     setAnswer("");
@@ -180,10 +183,12 @@ export default function UnitPracticePage() {
     questionData: Record<string, unknown>,
     userAnswer: string,
     correctAnswer: string,
-    kind: AnswerWarningKind | null = null
+    kind: AnswerWarningKind | null = null,
+    grammarMistake: boolean = false
   ) => {
     setIsCorrect(correct);
     setWarningKind(kind);
+    setIsGrammarMistake(grammarMistake);
     setRevealed(true);
     if (correct) {
       setScore((s) => s + 1);
@@ -370,7 +375,11 @@ export default function UnitPracticePage() {
     </>
   );
 
-  const wrongLabel = isSkipped ? `${t.skipped} (${t.wrong})` : t.wrong;
+  const wrongLabel = isSkipped
+    ? `${t.skipped} (${t.wrong})`
+    : isGrammarMistake
+      ? t.notQuite
+      : t.wrong;
 
   /** Ortak geri bildirim: doğru/yanlış + anlam + okunuş + tam cümle çevirisi */
   const feedback = (item: Item | null, wrongText?: string, fullTranslation?: string) => (
@@ -382,7 +391,9 @@ export default function UnitPracticePage() {
               ? warningKind
                 ? "feedback-warning"
                 : "feedback-correct"
-              : "feedback-wrong"
+              : isGrammarMistake
+                ? "feedback-not-quite"
+                : "feedback-wrong"
           }
         >
           {isCorrect
@@ -411,6 +422,13 @@ export default function UnitPracticePage() {
         ) : null}
         {item && shouldShowPronunciation(revealed) && (
           <PronunciationText item={item} className="pronunciation-inline" />
+        )}
+        {!isCorrect && isGrammarMistake && item && wrongText && (
+          <WordGrammarTableButton
+            item={item}
+            userAnswer={answer}
+            correctAnswer={wrongText}
+          />
         )}
       </div>
       <button className="practice-btn practice-btn-primary" onClick={next}>
@@ -505,7 +523,11 @@ export default function UnitPracticePage() {
     const fb = q.data;
     const handleCheck = async () => {
       if (revealed) return;
-      const { isCorrect: correct, warningKind: kind } = compareRussianAnswer(answer, fb.correctWord, fb.acceptedBaseWord);
+      const {
+        isCorrect: correct,
+        warningKind: kind,
+        isGrammarMistake: grammarMistake,
+      } = compareRussianAnswer(answer, fb.correctWord, fb.acceptedBaseWord, fb.item);
       await settle(
         correct,
         "fillBlank",
@@ -519,7 +541,8 @@ export default function UnitPracticePage() {
         },
         answer.trim(),
         fb.correctWord,
-        kind
+        kind,
+        grammarMistake
       );
     };
 
@@ -535,7 +558,8 @@ export default function UnitPracticePage() {
                 isCorrect,
                 fb.correctWord,
                 answer,
-                warningKind
+                warningKind,
+                isGrammarMistake
               )}
             </span>
             <SpeakButton
@@ -554,7 +578,13 @@ export default function UnitPracticePage() {
           <input
             ref={inputRef}
             type="text"
-            className={`practice-input${revealed && warningKind ? " practice-input-warning" : ""}`}
+            className={`practice-input${
+              revealed && warningKind
+                ? " practice-input-warning"
+                : revealed && isGrammarMistake
+                  ? " practice-input-not-quite"
+                  : ""
+            }`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleCheck(); }}
@@ -693,8 +723,21 @@ export default function UnitPracticePage() {
     const handlePlay = () => speak(ls.correctWord);
     const handleListenCheck = async () => {
       if (revealed) return;
-      const { isCorrect: correct, warningKind: kind } = compareRussianAnswer(answer, ls.correctWord);
-      await settle(correct, "listening", ls.item.id, { correctWord: ls.correctWord }, answer.trim(), ls.correctWord, kind);
+      const {
+        isCorrect: correct,
+        warningKind: kind,
+        isGrammarMistake: grammarMistake,
+      } = compareRussianAnswer(answer, ls.correctWord, undefined, ls.item);
+      await settle(
+        correct,
+        "listening",
+        ls.item.id,
+        { correctWord: ls.correctWord },
+        answer.trim(),
+        ls.correctWord,
+        kind,
+        grammarMistake
+      );
     };
 
     return (
@@ -716,7 +759,13 @@ export default function UnitPracticePage() {
           <input
             ref={inputRef}
             type="text"
-            className={`practice-input${revealed && warningKind ? " practice-input-warning" : ""}`}
+            className={`practice-input${
+              revealed && warningKind
+                ? " practice-input-warning"
+                : revealed && isGrammarMistake
+                  ? " practice-input-not-quite"
+                  : ""
+            }`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleListenCheck(); }}

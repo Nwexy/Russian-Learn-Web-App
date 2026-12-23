@@ -3,6 +3,10 @@
 Tüm önemli değişiklikler bu dosyada tutulur.
 Format: tarih + kısa maddeler.
 
+## 2026-12-23
+- Yazma modlarinda (Practice, Mistakes ve Unite Practice — Fill in the Blank ve Listening) kelime dogru yazilip gramer cekimi/hali yanlis secildiginde (orn. "новый" yerine "новой") cevap yanlis kabul edilerek kirmizi-turuncu "Not Quite / Tam Degil" geri bildirimi gosterildi.
+- Gramer hatasi olan yanlis cevaplarin altina turuncu-sari "Open Grammar Table / Gramer Tablosunu Ac" butonu ve yalnizca o kelimenin (sifat, isim veya fiil) cekim tablosunu TR/EN olarak gosteren modal panel eklendi (/grammar bolumune dokunulmadan).
+
 ## 2026-12-17
 - Multiple Choice sorularinda Sayilar unitesinden (unit-02) gelen sorulara yalnizca sayilar, diger unitelerden gelen sorulara ise yalnizca sayi olmayan kelimeler sik olarak eklenecek sekilde ayrim yapildi.
 - Kisi zamiri (я, ты, он, она, оно, мы, вы, они) iceren fiil sorularinda (Multiple Choice cumleli sorular ve Fill in the Blank) cevaplar kisi zamirine gore cekimli hale getirildi (orn. "она слушает").

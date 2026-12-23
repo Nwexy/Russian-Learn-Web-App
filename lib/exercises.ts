@@ -17,6 +17,7 @@ import {
   getAcceptedBasePhraseForPronounExpression,
 } from "@/lib/verb-conjugation";
 import type { PersonalPronoun } from "@/lib/verb-conjugation";
+import { isWrongFormOfWord } from "@/lib/morphology";
 
 /* ========================================
    Soru tipleri
@@ -98,6 +99,8 @@ export interface AnswerCheckResult {
   isSignWarning: boolean;
   isConjugationWarning: boolean;
   warningKind: AnswerWarningKind | null;
+  /** Kelime doğru ama gramer çekimi/hâli yanlış (cevap YANLIŞ sayılır, "Not Quite" + tablo gösterilir) */
+  isGrammarMistake: boolean;
 }
 
 /**
@@ -107,12 +110,15 @@ export interface AnswerCheckResult {
  *   doğru kabul edilir ve warningKind = "sign" döner.
  * - Kişi zamirli fiil sorularında kullanıcı çekim yerine mastar formu (örn. "я работать" / "слушать")
  *   yazdıysa (ь/ъ eksik olsa bile): doğru kabul edilir ve warningKind = "conjugation" döner.
- * - Diğer tüm durumlarda yanlış döner.
+ * - Kullanıcı doğru kelimenin yanlış gramer formunu yazdıysa (örn. "новый" yerine "новой"):
+ *   YANLIŞ kabul edilir (isCorrect = false) ve isGrammarMistake = true döner.
+ * - Diğer tüm durumlarda standart yanlış döner.
  */
 export function compareRussianAnswer(
   userInput: string,
   expected: string,
-  acceptedBaseForm?: string
+  acceptedBaseForm?: string,
+  item?: Pick<Item, "ru" | "en" | "tags"> & Partial<Pick<Item, "type" | "unitId" | "numberValue">>
 ): AnswerCheckResult {
   const normalizeBase = (s: string) =>
     s.trim().toLowerCase().replace(/\s+/g, " ").replace(/ё/g, "е");
@@ -126,6 +132,7 @@ export function compareRussianAnswer(
       isSignWarning: false,
       isConjugationWarning: false,
       warningKind: null,
+      isGrammarMistake: false,
     };
   }
 
@@ -135,6 +142,7 @@ export function compareRussianAnswer(
       isSignWarning: false,
       isConjugationWarning: false,
       warningKind: null,
+      isGrammarMistake: false,
     };
   }
 
@@ -148,6 +156,7 @@ export function compareRussianAnswer(
       isSignWarning: true,
       isConjugationWarning: false,
       warningKind: "sign",
+      isGrammarMistake: false,
     };
   }
 
@@ -160,8 +169,20 @@ export function compareRussianAnswer(
         isSignWarning: false,
         isConjugationWarning: true,
         warningKind: "conjugation",
+        isGrammarMistake: false,
       };
     }
+  }
+
+  // Kelime doğru ama gramer biçimi (hâl/cinsiyet/çoğul/çekim) yanlış -> "Not Quite" (cevap yine yanlış)
+  if (item && isWrongFormOfWord(userInput, item)) {
+    return {
+      isCorrect: false,
+      isSignWarning: false,
+      isConjugationWarning: false,
+      warningKind: null,
+      isGrammarMistake: true,
+    };
   }
 
   return {
@@ -169,6 +190,7 @@ export function compareRussianAnswer(
     isSignWarning: false,
     isConjugationWarning: false,
     warningKind: null,
+    isGrammarMistake: false,
   };
 }
 

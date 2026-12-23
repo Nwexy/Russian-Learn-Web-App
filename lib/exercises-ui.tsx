@@ -355,7 +355,8 @@ export function renderSentenceWithBlank(
   isCorrect: boolean | null,
   correctWord: string,
   userAnswer?: string,
-  warningKind?: boolean | AnswerWarningKind | null
+  warningKind?: boolean | AnswerWarningKind | null,
+  isGrammarMistake?: boolean
 ): React.ReactNode {
   if (!sentence) return null;
 
@@ -408,7 +409,7 @@ export function renderSentenceWithBlank(
     );
   }
 
-  // Submitted: Yanlış cevap
+  // Submitted: Yanlış cevap (gramer hatasıysa kırmızı-turuncu, diğer yanlışlarda kırmızı)
   const trimmedUser = (userAnswer || "").trim();
 
   return (
@@ -416,7 +417,13 @@ export function renderSentenceWithBlank(
       {before}
       <span className="inline-flex items-baseline gap-1.5">
         {trimmedUser && (
-          <span className="text-rose-500 line-through font-semibold decoration-2">
+          <span
+            className={`${
+              isGrammarMistake
+                ? "text-orange-500 dark:text-orange-400"
+                : "text-rose-500"
+            } line-through font-semibold decoration-2`}
+          >
             {trimmedUser}
           </span>
         )}

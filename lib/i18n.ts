@@ -362,6 +362,41 @@ export interface Messages {
   mistakeFixedWithSignWarning: string;
   correctWithConjugationWarning: string;
   mistakeFixedWithConjugationWarning: string;
+
+  // Yazma — Doğru kelime / yanlış gramer biçimi ("Not Quite") ve kelime gramer tablosu
+  notQuite: string;
+  mistakeNotQuite: string;
+  openGrammarTable: string;
+  grammarTableTitle: string;
+  grammarTableDesc: string;
+  grammarWordTypeAdjective: string;
+  grammarWordTypeNoun: string;
+  grammarWordTypeVerb: string;
+  grammarColCase: string;
+  grammarColPronoun: string;
+  grammarColMasculine: string;
+  grammarColFeminine: string;
+  grammarColNeuter: string;
+  grammarColPlural: string;
+  grammarColSingular: string;
+  grammarColPresent: string;
+  grammarColFuture: string;
+  grammarColPast: string;
+  grammarCaseNom: string;
+  grammarCaseNomHint: string;
+  grammarCaseGen: string;
+  grammarCaseGenHint: string;
+  grammarCaseDat: string;
+  grammarCaseDatHint: string;
+  grammarCaseAcc: string;
+  grammarCaseAccHint: string;
+  grammarCaseIns: string;
+  grammarCaseInsHint: string;
+  grammarCasePrep: string;
+  grammarCasePrepHint: string;
+  grammarAnimate: string;
+  grammarInanimate: string;
+  grammarYourAnswer: string;
 }
 
 /** Tüm çeviriler */
@@ -713,6 +748,41 @@ const messages: Record<Lang, Messages> = {
     mistakeFixedWithSignWarning: "Doğru! Listeden düştü (ь/ъ harfine dikkat)",
     correctWithConjugationWarning: "Doğru (kişi zamirine göre fiil çekimine dikkat)",
     mistakeFixedWithConjugationWarning: "Doğru! Listeden düştü (fiil çekimine dikkat)",
+
+    // Yazma — Doğru kelime / yanlış gramer biçimi ("Not Quite") ve kelime gramer tablosu
+    notQuite: "Tam Değil",
+    mistakeNotQuite: "Tam Değil. Listede kaldı.",
+    openGrammarTable: "Gramer Tablosunu Aç",
+    grammarTableTitle: "Kelime Gramer Tablosu",
+    grammarTableDesc: "Doğru kelimeyi yazdınız ancak cümledeki gramer biçimi farklı.",
+    grammarWordTypeAdjective: "Sıfat",
+    grammarWordTypeNoun: "İsim",
+    grammarWordTypeVerb: "Fiil",
+    grammarColCase: "İsmin Hâli (Padej)",
+    grammarColPronoun: "Kişi Zamiri",
+    grammarColMasculine: "Eril",
+    grammarColFeminine: "Dişil",
+    grammarColNeuter: "Nötr",
+    grammarColPlural: "Çoğul",
+    grammarColSingular: "Tekil",
+    grammarColPresent: "Şimdiki Zaman",
+    grammarColFuture: "Gelecek Zaman",
+    grammarColPast: "Geçmiş Zaman",
+    grammarCaseNom: "Yalın Hâl",
+    grammarCaseNomHint: "Kim? Ne?",
+    grammarCaseGen: "-in Hâli / Tamlayan",
+    grammarCaseGenHint: "Kimin? Neyin?",
+    grammarCaseDat: "-e Hâli / Yönelme",
+    grammarCaseDatHint: "Kime? Neye?",
+    grammarCaseAcc: "-i Hâli / Belirtme",
+    grammarCaseAccHint: "Kimi? Neyi?",
+    grammarCaseIns: "İle Hâli / Araç",
+    grammarCaseInsHint: "Kiminle? Neyle?",
+    grammarCasePrep: "-de Hâli / Bulunma",
+    grammarCasePrepHint: "Kimde? Neyde?",
+    grammarAnimate: "canlı",
+    grammarInanimate: "cansız",
+    grammarYourAnswer: "Senin cevabın",
   },
 
   en: {
@@ -1062,6 +1132,41 @@ const messages: Record<Lang, Messages> = {
     mistakeFixedWithSignWarning: "Correct! Removed from list (watch ь/ъ)",
     correctWithConjugationWarning: "Correct (watch verb conjugation for pronoun)",
     mistakeFixedWithConjugationWarning: "Correct! Removed from list (watch verb conjugation)",
+
+    // Typing — Right word, wrong grammar form ("Not Quite") & word grammar table
+    notQuite: "Not Quite",
+    mistakeNotQuite: "Not Quite. Stays on list.",
+    openGrammarTable: "Open Grammar Table",
+    grammarTableTitle: "Word Grammar Table",
+    grammarTableDesc: "You wrote the right word, but in the wrong grammatical form.",
+    grammarWordTypeAdjective: "Adjective",
+    grammarWordTypeNoun: "Noun",
+    grammarWordTypeVerb: "Verb",
+    grammarColCase: "Case",
+    grammarColPronoun: "Pronoun",
+    grammarColMasculine: "Masculine",
+    grammarColFeminine: "Feminine",
+    grammarColNeuter: "Neuter",
+    grammarColPlural: "Plural",
+    grammarColSingular: "Singular",
+    grammarColPresent: "Present Tense",
+    grammarColFuture: "Future Tense",
+    grammarColPast: "Past Tense",
+    grammarCaseNom: "Nominative",
+    grammarCaseNomHint: "Who? What?",
+    grammarCaseGen: "Genitive",
+    grammarCaseGenHint: "Of whom? Of what?",
+    grammarCaseDat: "Dative",
+    grammarCaseDatHint: "To whom? To what?",
+    grammarCaseAcc: "Accusative",
+    grammarCaseAccHint: "Whom? What?",
+    grammarCaseIns: "Instrumental",
+    grammarCaseInsHint: "With whom? With what?",
+    grammarCasePrep: "Prepositional",
+    grammarCasePrepHint: "About whom? Where?",
+    grammarAnimate: "animate",
+    grammarInanimate: "inanimate",
+    grammarYourAnswer: "Your answer",
   },
 };
 

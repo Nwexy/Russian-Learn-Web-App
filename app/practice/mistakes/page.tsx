@@ -22,6 +22,7 @@ import { PronunciationText } from "@/components/pronunciation-text";
 import { shouldShowPronunciation, renderHighlightedText, renderSentenceWithBlank, renderMcHint, renderAnswerWarningDiff } from "@/lib/exercises-ui";
 import { SpeakButton } from "@/components/SpeakButton";
 import { WordBankDnd } from "@/components/WordBankDnd";
+import { WordGrammarTableButton } from "@/components/WordGrammarTableButton";
 import { Mic, Volume2, BookOpen, SkipForward } from "lucide-react";
 import {
   isSpeechRecognitionSupported,
@@ -60,6 +61,7 @@ export default function MistakesPage() {
   const [revealed, setRevealed] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [warningKind, setWarningKind] = useState<AnswerWarningKind | null>(null);
+  const [isGrammarMistake, setIsGrammarMistake] = useState(false);
   const [isSkipped, setIsSkipped] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
 
@@ -88,6 +90,7 @@ export default function MistakesPage() {
     setRevealed(false);
     setIsCorrect(null);
     setWarningKind(null);
+    setIsGrammarMistake(false);
     setIsSkipped(false);
     setFeedbackMsg("");
     setMcSelected(null);
@@ -208,6 +211,9 @@ export default function MistakesPage() {
       mistake.exerciseType === "listening" ||
       /[а-яА-ЯёЁ]/.test(correctAns);
 
+    const linkedItem =
+      itemsMap.get(mistake.itemId) || (mistake.questionData?.item as Item | undefined);
+
     const allowConjugationTolerance = mistake.exerciseType === "fillBlank";
     let resolvedBaseWord: string | undefined;
     if (allowConjugationTolerance) {
@@ -217,24 +223,31 @@ export default function MistakesPage() {
         const fromPhrase = getAcceptedBasePhraseForPronounExpression(correctAns);
         if (fromPhrase) {
           resolvedBaseWord = fromPhrase;
-        } else {
-          const linkedItem = itemsMap.get(mistake.itemId);
-          if (linkedItem && isVerbItem(linkedItem) && correctAns.trim().toLowerCase() !== linkedItem.ru.trim().toLowerCase()) {
-            resolvedBaseWord = linkedItem.ru;
-          }
+        } else if (
+          linkedItem &&
+          isVerbItem(linkedItem) &&
+          correctAns.trim().toLowerCase() !== linkedItem.ru.trim().toLowerCase()
+        ) {
+          resolvedBaseWord = linkedItem.ru;
         }
       }
     }
 
-    const { isCorrect: correct, warningKind: kind } = isRussianTyping
-      ? compareRussianAnswer(userAns, correctAns, resolvedBaseWord)
+    const {
+      isCorrect: correct,
+      warningKind: kind,
+      isGrammarMistake: grammarMistake,
+    } = isRussianTyping
+      ? compareRussianAnswer(userAns, correctAns, resolvedBaseWord, linkedItem)
       : {
           isCorrect: userAns.trim().toLowerCase() === correctAns.trim().toLowerCase(),
           warningKind: null as AnswerWarningKind | null,
+          isGrammarMistake: false,
         };
 
     setIsCorrect(correct);
     setWarningKind(kind);
+    setIsGrammarMistake(grammarMistake);
     setRevealed(true);
 
     if (correct) {
@@ -254,7 +267,9 @@ export default function MistakesPage() {
         }
       }
     } else {
-      setFeedbackMsg(`${t.mistakeStillWrong} — ${t.showCorrect}: ${correctAns}`);
+      setFeedbackMsg(
+        `${grammarMistake ? t.mistakeNotQuite : t.mistakeStillWrong} — ${t.showCorrect}: ${correctAns}`
+      );
       try {
         await recordMistake({
           exerciseType: mistake.exerciseType,
@@ -715,7 +730,8 @@ export default function MistakesPage() {
                 isCorrect,
                 correctWord,
                 answer,
-                warningKind
+                warningKind,
+                isGrammarMistake
               )}
             </span>
             <SpeakButton
@@ -735,7 +751,13 @@ export default function MistakesPage() {
           <input
             ref={inputRef}
             type="text"
-            className={`practice-input${revealed && warningKind ? " practice-input-warning" : ""}`}
+            className={`practice-input${
+              revealed && warningKind
+                ? " practice-input-warning"
+                : revealed && isGrammarMistake
+                  ? " practice-input-not-quite"
+                  : ""
+            }`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleCheck(); }}
@@ -759,7 +781,9 @@ export default function MistakesPage() {
                     ? warningKind
                       ? "feedback-warning"
                       : "feedback-correct"
-                    : "feedback-wrong"
+                    : isGrammarMistake
+                      ? "feedback-not-quite"
+                      : "feedback-wrong"
                 }
               >
                 {feedbackMsg}
@@ -772,6 +796,13 @@ export default function MistakesPage() {
               {renderFeedbackMeaning(currentItem, correctWord, qd.hint as string)}
               {currentItem && shouldShowPronunciation(revealed) && (
                 <PronunciationText item={currentItem} className="pronunciation-inline" />
+              )}
+              {!isCorrect && isGrammarMistake && currentItem && (
+                <WordGrammarTableButton
+                  item={currentItem}
+                  userAnswer={answer}
+                  correctAnswer={correctWord}
+                />
               )}
             </div>
             <button className="practice-btn practice-btn-primary" onClick={nextQuestion}>
@@ -907,7 +938,13 @@ export default function MistakesPage() {
           <input
             ref={inputRef}
             type="text"
-            className={`practice-input${revealed && warningKind ? " practice-input-warning" : ""}`}
+            className={`practice-input${
+              revealed && warningKind
+                ? " practice-input-warning"
+                : revealed && isGrammarMistake
+                  ? " practice-input-not-quite"
+                  : ""
+            }`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !revealed) handleCheck(); }}
@@ -931,7 +968,9 @@ export default function MistakesPage() {
                     ? warningKind
                       ? "feedback-warning"
                       : "feedback-correct"
-                    : "feedback-wrong"
+                    : isGrammarMistake
+                      ? "feedback-not-quite"
+                      : "feedback-wrong"
                 }
               >
                 {feedbackMsg}
@@ -944,6 +983,13 @@ export default function MistakesPage() {
               {renderFeedbackMeaning(currentItem, correctWord)}
               {currentItem && shouldShowPronunciation(revealed) && (
                 <PronunciationText item={currentItem} className="pronunciation-inline" />
+              )}
+              {!isCorrect && isGrammarMistake && currentItem && (
+                <WordGrammarTableButton
+                  item={currentItem}
+                  userAnswer={answer}
+                  correctAnswer={correctWord}
+                />
               )}
             </div>
             <button className="practice-btn practice-btn-primary" onClick={nextQuestion}>
@@ -1179,7 +1225,13 @@ export default function MistakesPage() {
         <input
           ref={inputRef}
           type="text"
-          className={`practice-input${revealed && warningKind ? " practice-input-warning" : ""}`}
+          className={`practice-input${
+            revealed && warningKind
+              ? " practice-input-warning"
+              : revealed && isGrammarMistake
+                ? " practice-input-not-quite"
+                : ""
+          }`}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !revealed) checkAnswer(answer, mistake.correctAnswer, mistake); }}
@@ -1203,7 +1255,9 @@ export default function MistakesPage() {
                   ? warningKind
                     ? "feedback-warning"
                     : "feedback-correct"
-                  : "feedback-wrong"
+                  : isGrammarMistake
+                    ? "feedback-not-quite"
+                    : "feedback-wrong"
               }
             >
               {feedbackMsg}
@@ -1216,6 +1270,13 @@ export default function MistakesPage() {
             {renderFeedbackMeaning(currentItem)}
             {currentItem && shouldShowPronunciation(revealed) && (
               <PronunciationText item={currentItem} className="pronunciation-inline" />
+            )}
+            {!isCorrect && isGrammarMistake && currentItem && (
+              <WordGrammarTableButton
+                item={currentItem}
+                userAnswer={answer}
+                correctAnswer={mistake.correctAnswer}
+              />
             )}
           </div>
           <button className="practice-btn practice-btn-primary" onClick={nextQuestion}>
